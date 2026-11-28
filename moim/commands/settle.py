@@ -5,7 +5,7 @@ run 은 자료를 바꿨으면 True 를 돌려준다(통합 실행 틀이 그때
 인자 해석은 common/cliutil.py 의 _members(참여자), _weights(비율), _period(기간)를 쓴다.
 """
 
-from ..common import money, textfmt
+from ..common import dates, money, textfmt
 from ..common.cliutil import _members, _period
 from ..features import settle
 
@@ -22,6 +22,9 @@ def add_parser(sub, period_args):
     period_args(transfers)
     lock = grp.add_parser("lock", help="정산 확정(잔액 합이 0일 때만). 확정 기간의 지출은 추가·수정·삭제할 수 없다")
     period_args(lock)
+    st = grp.add_parser("statement", help="한 사람의 정산 내역서(지출별 내 부담과 잔액 요약)")
+    st.add_argument("person", help="이름")
+    period_args(st)
     tr = grp.add_parser("transfer", help="이미 보낸 송금 기록(부분 정산). 잔액에 보낸·받은 송금으로 들어간다")
     tr.add_argument("date", help="보낸 날 YYYY-MM-DD")
     tr.add_argument("frm", metavar="from", help="보낸 사람")
@@ -50,6 +53,25 @@ def balance_lines(rows):
         lines.append("잔액 합계: 0")
     else:
         lines.append(f"잔액 합계: {money.fmt(total)} (경고: 0이 아닙니다. 자료를 확인하십시오)")
+    return lines
+
+
+STATEMENT_HEADERS = ["날짜", "번호", "메모", "지출 금액", "내 부담"]
+
+
+def statement_lines(person, start, end, items, row):
+    """statement 결과와 그 사람의 balances 행을 화면 줄 목록으로. 마지막 줄은 잔액 요약."""
+    lines = [f"[{person} 정산 내역서 {dates.fmt(start)} ~ {dates.fmt(end)}]"]
+    if items:
+        body = [[day, f"{eid}번", memo, won, share] for day, eid, memo, won, share in items]
+        lines += textfmt.table(STATEMENT_HEADERS, body, numeric={1, 3, 4}).split("\n")
+    else:
+        lines.append("이 기간에 부담한 지출이 없습니다")
+    r = row or {"paid": 0, "owed": 0, "sent": 0, "received": 0, "balance": 0}
+    b = r["balance"]
+    state = "받을 돈" if b > 0 else "보낼 돈" if b < 0 else "정산 끝"
+    lines.append(f"부담 {money.fmt(r['owed'])}원, 낸 돈 {money.fmt(r['paid'])}원, 보낸 송금 {money.fmt(r['sent'])}원, "
+                 f"받은 송금 {money.fmt(r['received'])}원 → 잔액 {money.fmt(b)}원 ({state})")
     return lines
 
 
@@ -93,6 +115,13 @@ def run(c, args, cfg, store, out):
             return False
         out(f"정산 확정: {lock['start']} ~ {lock['end']} (이 기간의 지출은 추가·수정·삭제·되살리기를 할 수 없고, 다른 날짜의 지출을 이 기간으로 옮길 수도 없습니다)")
         return True
+    if c == "statement":
+        start, end = _period(args)
+        items = settle.statement(store, start, end, args.person)
+        row = settle.balances(store, start, end).get(args.person)
+        for line in statement_lines(args.person, start, end, items, row):
+            out(line)
+        return False
     if c == "transfer":
         t = settle.record_transfer(store, args.date, args.frm, args.to, args.amount)
         out(f"송금 기록: {t['date']} {t['from']} -> {t['to']} {money.fmt(t['amount'])}원 (남은 잔액은 settle balance 로 확인)")

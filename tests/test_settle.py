@@ -1195,3 +1195,89 @@ class RecordTransferTest(StoreCase):
         lines.clear()
         cli.main(["--config", config, "settle", "transfers", "--month", "2026-11"], out=lines.append)
         self.assertEqual(lines, ["이서연 -> 김민수 30,000원"])   # 박지훈은 다 보냈다
+
+
+class StatementTest(StoreCase):
+    """settle.statement 와 명령 settle statement. 공고문 기능 4 선택 "정산 내역서"."""
+
+    KIM, LEE, PARK = "김민수", "이서연", "박지훈"
+
+    def setUp(self):
+        super().setUp()
+        ins = ledger.insert
+        ins(self.store, "2026-11-30", self.KIM, 10000, [self.KIM, self.LEE, self.PARK], "택시")   # 1번: 3334/3333/3333
+        ins(self.store, "2026-11-01", self.LEE, 9000, [self.LEE, self.PARK], "점심")              # 2번
+        ins(self.store, "2026-11-12", self.KIM, 6000, [self.LEE, self.PARK], "간식")              # 3번: 김민수는 내기만
+        ins(self.store, "2026-11-12", self.PARK, 3000, [self.KIM, self.PARK], "음료", weights={self.KIM: 2, self.PARK: 1})
+        ins(self.store, "2026-12-01", self.KIM, 5000, [self.KIM, self.LEE], "다음 달")            # 5번: 기간 밖
+        ins(self.store, "2026-10-31", self.KIM, 5000, [self.KIM, self.LEE], "지난달")             # 6번: 기간 밖
+
+    def st(self, person, start="2026-11-01", end="2026-11-30"):
+        return settle.statement(self.store, start, end, person)
+
+    def test_rows_in_date_order(self):
+        # [(날짜, 번호, 메모, 지출 금액, 내 부담액)], 날짜·번호 순, 양 끝 날짜 포함, 기간 밖 제외
+        self.assertEqual(self.st(self.PARK), [("2026-11-01", 2, "점심", 9000, 4500), ("2026-11-12", 3, "간식", 6000, 3000),
+                                              ("2026-11-12", 4, "음료", 3000, 1000), ("2026-11-30", 1, "택시", 10000, 3333)])
+
+    def test_payer_only_not_in_statement_and_weights(self):
+        self.assertEqual(self.st(self.KIM), [("2026-11-12", 4, "음료", 3000, 2000), ("2026-11-30", 1, "택시", 10000, 3334)])
+
+    def test_sum_equals_balances_owed(self):
+        # 규약 2: 내 부담은 money.split 값이라 합하면 balances 의 부담과 같다
+        rows = settle.balances(self.store, "2026-11-01", "2026-11-30")
+        for name in (self.KIM, self.LEE, self.PARK):
+            self.assertEqual(sum(r[4] for r in self.st(name)), rows[name]["owed"], name)
+
+    def test_deleted_and_empty(self):
+        self.store.get_expense(2)["deleted"] = True   # 규약 6-1
+        self.assertNotIn(2, [r[1] for r in self.st(self.PARK)])
+        self.assertEqual(self.st(self.PARK, "2026-11-02", "2026-11-11"), [])
+        self.store.data["expenses"][0]["memo"] = None   # 옛 자료의 메모 null
+        self.assertEqual(self.st(self.KIM)[-1][2], "")
+        self.store.data["expenses"][0]["memo"] = 5      # 손으로 고친 메모도 문자열로
+        self.assertEqual(self.st(self.KIM)[-1][2], "5")
+
+    def test_broken_expense_message(self):
+        # member_shares(settle balance)와 같은 문구: 트레이스백 대신 "N번 지출을 나눌 수 없습니다"
+        del self.store.get_expense(3)["members"]
+        for f in (lambda: self.st(self.PARK), lambda: queries.member_shares(self.store, "2026-11-01", "2026-11-30")):
+            with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다: 'members'$"):
+                f()
+        self.store.get_expense(3)["members"] = None
+        with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다"):
+            self.st(self.PARK)
+
+    def test_rejects(self):
+        with self.assertRaisesRegex(ValueError, "명부에 없는 사람입니다: 없는사람"):
+            self.st("없는사람")
+        with self.assertRaisesRegex(ValueError, "시작일이 끝일보다 늦음"):
+            self.st(self.KIM, "2026-11-30", "2026-11-01")
+        with self.assertRaisesRegex(ValueError, "날짜가 잘못되었습니다"):
+            self.st(self.KIM, "2026-11-31", "2026-12-01")
+
+    def run_cli(self, *argv):
+        self.store.save()
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        lines = []
+        code = cli.main(["--config", config, "settle", "statement", *argv], out=lines.append)
+        return code, lines
+
+    def test_command_output(self):
+        settle.record_transfer(self.store, "2026-11-20", self.PARK, self.KIM, 2000)
+        code, lines = self.run_cli(self.PARK, "--month", "2026-11")
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[0], "[박지훈 정산 내역서 2026-11-01 ~ 2026-11-30]")
+        self.assertEqual(lines[1].split(), ["날짜", "번호", "메모", "지출", "금액", "내", "부담"])
+        self.assertEqual(lines[3].split(), ["2026-11-01", "2번", "점심", "9,000", "4,500"])
+        self.assertEqual(len(lines), 8)   # 제목·머리·구분선·4줄·요약
+        self.assertEqual(lines[-1], "부담 11,833원, 낸 돈 3,000원, 보낸 송금 2,000원, 받은 송금 0원 → 잔액 -6,833원 (보낼 돈)")
+
+    def test_command_empty_and_unchanged(self):
+        before = json.dumps(self.store.data, ensure_ascii=False, sort_keys=True)
+        code, lines = self.run_cli(self.KIM, "--start", "2026-11-02", "--end", "2026-11-11")
+        self.assertEqual((code, lines), (0, ["[김민수 정산 내역서 2026-11-02 ~ 2026-11-11]", "이 기간에 부담한 지출이 없습니다",
+                                             "부담 0원, 낸 돈 0원, 보낸 송금 0원, 받은 송금 0원 → 잔액 0원 (정산 끝)"]))
+        self.assertEqual(json.dumps(Store(self.store.path).load().data, ensure_ascii=False, sort_keys=True), before)
