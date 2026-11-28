@@ -22,6 +22,9 @@ def add_parser(sub, period_args):
     period_args(transfers)
     lock = grp.add_parser("lock", help="정산 확정(잔액 합이 0일 때만). 확정 기간의 지출은 추가·수정·삭제할 수 없다")
     period_args(lock)
+    cmp = grp.add_parser("compare", help="이전 정산과 비교(두 달의 사람별 잔액과 차이)")
+    cmp.add_argument("--month", required=True, help="지금 정산의 달 YYYY-MM")
+    cmp.add_argument("--prev", help="비교할 이전 정산의 달 YYYY-MM (생략하면 바로 전 달)")
     st = grp.add_parser("statement", help="한 사람의 정산 내역서(지출별 내 부담과 잔액 요약)")
     st.add_argument("person", help="이름")
     period_args(st)
@@ -75,6 +78,22 @@ def statement_lines(person, start, end, items, row):
     return lines
 
 
+COMPARE_HEADERS = ["이름", "이전 잔액", "지금 잔액", "차이"]
+
+
+def _signed(won):
+    return f"+{money.fmt(won)}" if won > 0 else money.fmt(won)
+
+
+def compare_lines(prev, month, result):
+    """compare 결과를 화면 줄 목록으로. 차이는 + 부호를 붙인다(늘면 +, 줄면 -)."""
+    lines = [f"[정산 비교 {prev} → {month}]"]
+    if not result:
+        return lines + ["두 달 모두 정산할 지출·송금이 없습니다"]
+    body = [[name, old, new, _signed(diff)] for name, (old, new, diff) in result.items()]
+    return lines + textfmt.table(COMPARE_HEADERS, body, numeric={1, 2, 3}).split("\n")
+
+
 def transfers_lines(transfers):
     """minimal_transfers 결과를 화면 줄 목록으로. 스켈레톤 PDF 8절 송금 목록 화면과 같은 모양."""
     if not transfers:
@@ -115,6 +134,14 @@ def run(c, args, cfg, store, out):
             return False
         out(f"정산 확정: {lock['start']} ~ {lock['end']} (이 기간의 지출은 추가·수정·삭제·되살리기를 할 수 없고, 다른 날짜의 지출을 이 기간으로 옮길 수도 없습니다)")
         return True
+    if c == "compare":
+        ym = dates.parse_month(args.month)
+        prev = dates.parse_month(args.prev) if args.prev else dates.prev_month(*ym)
+        result = settle.compare(settle.balances(store, *dates.month_range(*prev)),
+                                settle.balances(store, *dates.month_range(*ym)))
+        for line in compare_lines("%04d-%02d" % prev, "%04d-%02d" % ym, result):
+            out(line)
+        return False
     if c == "statement":
         start, end = _period(args)
         items = settle.statement(store, start, end, args.person)

@@ -1281,3 +1281,70 @@ class StatementTest(StoreCase):
         self.assertEqual((code, lines), (0, ["[김민수 정산 내역서 2026-11-02 ~ 2026-11-11]", "이 기간에 부담한 지출이 없습니다",
                                              "부담 0원, 낸 돈 0원, 보낸 송금 0원, 받은 송금 0원 → 잔액 0원 (정산 끝)"]))
         self.assertEqual(json.dumps(Store(self.store.path).load().data, ensure_ascii=False, sort_keys=True), before)
+
+
+class CompareTest(StoreCase):
+    """settle.compare 와 명령 settle compare. 공고문 기능 4 선택 "이전 정산과 비교"."""
+
+    KIM, LEE, PARK = "김민수", "이서연", "박지훈"
+
+    @staticmethod
+    def rows(**balances):
+        return {name: {"paid": 0, "owed": 0, "sent": 0, "received": 0, "balance": b} for name, b in balances.items()}
+
+    def test_diff_and_order(self):
+        old = self.rows(김민수=20000, 이서연=-10000, 박지훈=-10000)
+        new = self.rows(이서연=15000, 김민수=-5000, 최유진=-10000)
+        self.assertEqual(list(settle.compare(old, new).items()),
+                         [(self.KIM, (20000, -5000, -25000)), (self.LEE, (-10000, 15000, 25000)),
+                          (self.PARK, (-10000, 0, 10000)), ("최유진", (0, -10000, -10000))])
+
+    def test_empty_and_same(self):
+        self.assertEqual(settle.compare({}, {}), {})
+        same = self.rows(김민수=3, 이서연=-3)
+        self.assertEqual(settle.compare(same, same), {self.KIM: (3, 3, 0), self.LEE: (-3, -3, 0)})
+
+    def test_does_not_change_rows(self):
+        old, new = self.rows(김민수=1, 이서연=-1), self.rows(김민수=2, 이서연=-2)
+        before = (json.dumps(old), json.dumps(new))
+        settle.compare(old, new)
+        self.assertEqual((json.dumps(old), json.dumps(new)), before)
+
+    def test_rejects_broken(self):
+        for old, new, msg in [(None, {}, "정산 결과 형식"), ({}, [], "정산 결과 형식"),
+                              ({self.KIM: {}}, {}, "김민수의 잔액이 없습니다"), ({}, {self.KIM: 5}, "김민수의 잔액이 없습니다"),
+                              ({self.KIM: {"balance": 1.5}}, {}, "원 단위 정수가 아닙니다"),
+                              ({}, {self.KIM: {"balance": True}}, "원 단위 정수가 아닙니다")]:
+            with self.subTest(old=old, new=new), self.assertRaisesRegex(ValueError, msg):
+                settle.compare(old, new)
+
+    def run_cli(self, *argv):
+        self.store.save()
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        lines = []
+        return cli.main(["--config", config, "settle", "compare", *argv], out=lines.append), lines
+
+    def test_command_with_real_balances(self):
+        members = [self.KIM, self.LEE, self.PARK]
+        ledger.insert(self.store, "2026-11-30", self.KIM, 30000, members)   # 11월: 김 +20,000 / 이·박 -10,000
+        ledger.insert(self.store, "2026-12-01", self.LEE, 30000, members)   # 12월: 이 +20,000 / 김·박 -10,000
+        ledger.insert(self.store, "2026-12-31", self.KIM, 15000, [self.KIM, self.LEE, self.PARK])
+        code, lines = self.run_cli("--month", "2026-12")   # --prev 생략 → 바로 전 달
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[0], "[정산 비교 2026-11 → 2026-12]")
+        self.assertEqual([line.split() for line in lines[3:]], [[self.KIM, "20,000", "0", "-20,000"],
+                                                                [self.LEE, "-10,000", "15,000", "+25,000"],
+                                                                [self.PARK, "-10,000", "-15,000", "-5,000"]])
+        self.assertEqual(settle.balance_sum(settle.balances(self.store, "2026-12-01", "2026-12-31")), 0)
+
+    def test_command_prev_option_year_boundary_and_empty(self):
+        ledger.insert(self.store, "2026-10-15", self.KIM, 2000, [self.KIM, self.LEE])
+        code, lines = self.run_cli("--month", "2027-01", "--prev", "2026-10")
+        self.assertEqual(code, 0)
+        self.assertEqual(lines[0], "[정산 비교 2026-10 → 2027-01]")
+        self.assertEqual(lines[3].split(), [self.KIM, "1,000", "0", "-1,000"])
+        self.assertEqual(self.run_cli("--month", "2027-01")[1],   # 1월의 바로 전 달은 2026-12
+                         ["[정산 비교 2026-12 → 2027-01]", "두 달 모두 정산할 지출·송금이 없습니다"])
+        self.assertEqual(self.run_cli("--month", "2026-13")[0], 1)
