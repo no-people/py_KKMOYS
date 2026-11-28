@@ -22,6 +22,11 @@ def add_parser(sub, period_args):
     period_args(transfers)
     lock = grp.add_parser("lock", help="정산 확정(잔액 합이 0일 때만). 확정 기간의 지출은 추가·수정·삭제할 수 없다")
     period_args(lock)
+    tr = grp.add_parser("transfer", help="이미 보낸 송금 기록(부분 정산). 잔액에 보낸·받은 송금으로 들어간다")
+    tr.add_argument("date", help="보낸 날 YYYY-MM-DD")
+    tr.add_argument("frm", metavar="from", help="보낸 사람")
+    tr.add_argument("to", help="받은 사람")
+    tr.add_argument("amount", help="금액(원). 쉼표 가능")
     radd = grp.add_parser("recurring-add", help="반복 지출 등록(매달 같은 날. 그달에 없는 날은 말일)")
     radd.add_argument("day", type=int, help="매달 날짜 1~31")
     radd.add_argument("payer", help="낸 사람")
@@ -87,6 +92,10 @@ def run(c, args, cfg, store, out):
             out(f"이미 확정된 기간입니다: {lock['start']} ~ {lock['end']}")
             return False
         out(f"정산 확정: {lock['start']} ~ {lock['end']} (이 기간의 지출은 추가·수정·삭제·되살리기를 할 수 없고, 다른 날짜의 지출을 이 기간으로 옮길 수도 없습니다)")
+        return True
+    if c == "transfer":
+        t = settle.record_transfer(store, args.date, args.frm, args.to, args.amount)
+        out(f"송금 기록: {t['date']} {t['from']} -> {t['to']} {money.fmt(t['amount'])}원 (남은 잔액은 settle balance 로 확인)")
         return True
     if c == "recurring-add":
         r = settle.add_recurring(store, args.day, args.payer, args.amount, _members(args.members), args.memo, args.start)

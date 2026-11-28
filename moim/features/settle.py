@@ -19,7 +19,7 @@ import copy
 import datetime as dt
 
 from ..common import dates, ledger, money
-from ..common.queries import expense_shares, expenses_in, is_locked, member_shares, person_paid
+from ..common.queries import expense_shares, expenses_in, is_locked, is_member_active, member_shares, person_paid
 
 
 def _transfers_in(store, start, end):
@@ -126,8 +126,37 @@ def minimal_transfers(rows):
 
 
 def record_transfer(store, date, frm, to, amount):
-    """이미 보낸 송금을 기록한다(부분 정산)."""
-    raise NotImplementedError("이 함수를 구현한다")
+    """이미 보낸 송금을 기록한다(부분 정산).
+
+    frm 이 to 에게 amount 원을 보냈다. 금액은 원 단위 사사오입(규약 1), 0원 이하는 거부.
+    두 사람 모두 명부에 있고 그날 회원이어야 한다(규약 4·6-2 를 송금에도 같게). 같은 사람끼리는 거부.
+    정산이 확정된 기간의 날짜면 거부한다: 송금도 그 기간의 잔액을 바꾸기 때문이다(규약 6 의 취지).
+    store.data["transfers"] 에 {"date", "from", "to", "amount"} 를 덧붙이고 그 기록을 돌려준다. 저장하지 않는다.
+    """
+    day = dates.fmt(date)
+    for name in (frm, to):
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"이름이 잘못되었습니다: {name!r}")
+    if frm == to:
+        raise ValueError(f"보낸 사람과 받은 사람이 같습니다: {frm}")
+    try:
+        won = money.to_won(amount)
+    except (ArithmeticError, ValueError):   # "Infinity"·"NaN" 은 Decimal 오류나 영어 메시지가 나온다
+        raise ValueError(f"금액 형식이 잘못되었습니다: {amount}") from None
+    if won <= 0:
+        raise ValueError(f"송금액은 0원보다 커야 합니다: {won}")
+    for name in (frm, to):
+        if store.member(name) is None:
+            raise ValueError(f"명부에 없는 사람입니다: {name}")
+        if not is_member_active(store, name, day):
+            raise ValueError(f"그날 회원이 아닙니다: {name} ({day})")
+    if is_locked(store, day):
+        raise ValueError(f"정산이 확정된 기간입니다: {day}")
+    _transfers_in(store, dt.date.min, dt.date.max)   # 이미 있는 기록 전체 형식 검사(깨졌으면 덧붙이지 않음)
+    items = store.data.get("transfers") or []          # 옛 자료의 "transfers": null 은 빈 목록
+    t = {"date": day, "from": frm, "to": to, "amount": won}
+    store.data["transfers"] = items + [t]
+    return t
 
 
 def lock_period(store, start, end):

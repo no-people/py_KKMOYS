@@ -1102,3 +1102,96 @@ class RecurringTest(StoreCase):
     @staticmethod
     def _args(**kw):
         return argparse.Namespace(**kw)
+
+
+class RecordTransferTest(StoreCase):
+    """settle.record_transfer 와 명령 settle transfer. 공고문 기능 4 선택 "이미 보낸 송금 반영(부분 정산)"."""
+
+    KIM, LEE, PARK = "김민수", "이서연", "박지훈"
+
+    def setUp(self):
+        super().setUp()
+        ledger.insert(self.store, "2026-11-12", self.KIM, 90000, [self.KIM, self.LEE, self.PARK])
+
+    def rec(self, date="2026-11-20", frm=PARK, to=KIM, amount=30000):
+        return settle.record_transfer(self.store, date, frm, to, amount)
+
+    def test_record_format(self):
+        t = self.rec(date=dt.date(2026, 11, 20), amount="30,000원")
+        self.assertEqual(t, {"date": "2026-11-20", "from": self.PARK, "to": self.KIM, "amount": 30000})
+        self.assertEqual(self.store.data["transfers"], [t])
+        self.assertEqual(self.rec(amount="0.5")["amount"], 1)   # 규약 1 사사오입
+        self.assertEqual(len(self.store.data["transfers"]), 2)
+
+    def test_partial_settlement_in_balances(self):
+        # 잔액 = 낸 돈 − 부담 + 보낸 송금 − 받은 송금. 일부만 보내면 남은 만큼만 송금 목록에 나온다
+        self.rec(amount=10000)
+        rows = settle.balances(self.store, "2026-11-01", "2026-11-30")
+        self.assertEqual((rows[self.PARK]["sent"], rows[self.PARK]["balance"]), (10000, -20000))
+        self.assertEqual((rows[self.KIM]["received"], rows[self.KIM]["balance"]), (10000, 50000))
+        self.assertEqual(settle.balance_sum(rows), 0)
+        self.assertEqual(settle.minimal_transfers(rows), [(self.LEE, self.KIM, 30000), (self.PARK, self.KIM, 20000)])
+        self.rec(amount=20000)
+        self.rec(frm=self.LEE, amount=30000)
+        self.assertEqual(settle.minimal_transfers(settle.balances(self.store, "2026-11-01", "2026-11-30")), [])
+
+    def test_rejects(self):
+        cases = [({"frm": self.KIM}, "보낸 사람과 받은 사람이 같습니다"), ({"frm": " "}, "이름이 잘못되었습니다"),
+                 ({"to": None}, "이름이 잘못되었습니다"), ({"date": "2026-11-31"}, "날짜가 잘못되었습니다"),
+                 ({"frm": "없는사람"}, "명부에 없는 사람입니다: 없는사람"),
+                 ({"date": "2026-08-31"}, "그날 회원이 아닙니다: 박지훈 \\(2026-08-31\\)")]
+        cases += [({"amount": a}, "금액 형식이 잘못되었습니다") for a in ("abc", "NaN", "Infinity", True, None)]
+        cases += [({"amount": a}, "송금액은 0원보다 커야 합니다") for a in (0, -1, "0.4")]
+        for kw, msg in cases:
+            with self.subTest(kw=kw), self.assertRaisesRegex(ValueError, msg):
+                self.rec(**kw)
+        self.assertEqual(self.store.data["transfers"], [])   # 거부하면 아무것도 남기지 않는다
+
+    def test_left_member_until_left_day(self):
+        # 규약 4: 탈퇴일 당일까지 회원
+        self.store.member(self.PARK)["left"] = "2026-11-25"
+        self.rec(date="2026-11-25")
+        with self.assertRaisesRegex(ValueError, "그날 회원이 아닙니다: 박지훈 \\(2026-11-26\\)"):
+            self.rec(date="2026-11-26")
+        with self.assertRaisesRegex(ValueError, "그날 회원이 아닙니다: 박지훈"):
+            self.rec(date="2026-11-26", frm=self.KIM, to=self.PARK)   # 받는 사람도 검사
+
+    def test_locked_period_refused(self):
+        settle.lock_period(self.store, "2026-11-01", "2026-11-30")
+        for day in ("2026-11-01", "2026-11-30"):
+            with self.assertRaisesRegex(ValueError, f"정산이 확정된 기간입니다: {day}"):
+                self.rec(date=day)
+        self.assertEqual(self.store.data["transfers"], [])
+        self.rec(date="2026-12-01")   # 확정 기간 뒤 날짜는 된다
+
+    def test_old_and_broken_transfers(self):
+        self.store.data["transfers"] = None
+        self.rec()
+        self.assertEqual(len(self.store.data["transfers"]), 1)
+        del self.store.data["transfers"]
+        self.rec()
+        self.assertEqual(len(self.store.data["transfers"]), 1)
+        self.store.data["transfers"] = {"x": 1}
+        with self.assertRaisesRegex(ValueError, "transfers 형식이 잘못되었습니다"):
+            self.rec()
+        good = {"date": "2026-10-01", "from": self.PARK, "to": self.KIM, "amount": 1}   # 기간과 상관없이 전체 검사
+        for broken in ("junk", {**good, "amount": 0}, {**good, "to": self.PARK}, {**good, "date": "10월"}):
+            self.store.data["transfers"] = [good, broken]
+            with self.assertRaisesRegex(ValueError, "2번째 송금 기록이 잘못되었습니다"):
+                self.rec()
+            self.assertEqual(len(self.store.data["transfers"]), 2)   # 깨진 목록에 덧붙이지 않는다
+
+    def test_command_and_cli(self):
+        self.store.save()
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        lines = []
+        code = cli.main(["--config", config, "settle", "transfer", "2026-11-20", self.PARK, self.KIM, "30,000"],
+                        out=lines.append)
+        self.assertEqual((code, lines), (0, ["송금 기록: 2026-11-20 박지훈 -> 김민수 30,000원 (남은 잔액은 settle balance 로 확인)"]))
+        self.assertEqual(Store(self.store.path).load().data["transfers"],
+                         [{"date": "2026-11-20", "from": self.PARK, "to": self.KIM, "amount": 30000}])
+        lines.clear()
+        cli.main(["--config", config, "settle", "transfers", "--month", "2026-11"], out=lines.append)
+        self.assertEqual(lines, ["이서연 -> 김민수 30,000원"])   # 박지훈은 다 보냈다
