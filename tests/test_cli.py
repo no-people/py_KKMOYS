@@ -298,26 +298,40 @@ class CliLogTest(LogCase):
         self.assertEqual((code, err), (0, ""), err)
         self.assertTrue(lines[0].startswith("지출 추가 1번: "), lines)
         self.assertIn("36,000원", lines[0])   # 금액은 money.fmt 쉼표(규격 8-1 예)
-        self.assert_log([("INFO", line) for line in lines])
+        self.assert_log([("INFO", "실행: exp add 2026-11-12 김민수 36000 '김민수;이서연;박지훈' --memo 저녁")]
+                        + [("INFO", line) for line in lines])   # 명령줄(--config 뺌) 다음 화면 줄
 
     def test_lines_appended(self):
         self.call("member", "add", "최유진", "2026-11-01")
         self.call("member", "leave", "최유진", "2026-11-20")
-        self.assert_log([("INFO", "명부 추가: 최유진 (가입일 2026-11-01)"),
+        self.assert_log([("INFO", "실행: member add 최유진 2026-11-01"), ("INFO", "명부 추가: 최유진 (가입일 2026-11-01)"),
+                         ("INFO", "실행: member leave 최유진 2026-11-20"),
                          ("INFO", "탈퇴 기록: 최유진 (탈퇴일 2026-11-20, 그날까지 회원)")])
 
-    def test_read_only_not_logged(self):
-        code, _, _ = self.call("exp", "list")
+    def test_read_only_command_logged(self):
+        # 공고문 "실행한 명령과 오류를 날짜별 로그 파일에 기록": 조회 명령도 명령줄을 남긴다(화면 줄은 남기지 않음)
+        code, lines, _ = self.call("exp", "list")
         self.assertEqual(code, 0)
-        self.assertFalse(os.path.exists(self.log_dir))   # 빈 로그 파일·폴더도 만들지 않는다
-        self.call("member", "add", "최유진", "2026-11-01")   # 같은 설정에서 바꾸는 명령은 남는다
-        self.assert_log([("INFO", "명부 추가: 최유진 (가입일 2026-11-01)")])
+        self.assertTrue(lines)
+        self.assert_log([("INFO", "실행: exp list")])
+        self.call("settle", "balance", "--month", "2026-11")
+        self.assertEqual(self.log_lines()[-1].split(" ", 3)[3], "실행: settle balance --month 2026-11")
+
+    def test_command_line_without_config(self):
+        self.assertEqual(cli.command_line(["--config", "a b/c.json", "exp", "list"]), "exp list")
+        for argv in (["--conf", "/u/me/c.json", "exp", "list"], ["--co", "x", "exp", "list"], ["--confi=x", "exp", "list"]):
+            self.assertEqual(cli.command_line(argv), "exp list", argv)   # argparse 가 받는 줄임도 뺀다
+        # 명령 묶음 이름 뒤의 인자는 건드리지 않는다(하위 명령 옵션·값)
+        self.assertEqual(cli.command_line(["exp", "add", "--category", "--co"]), "exp add --category --co")
+        self.assertEqual(cli.command_line(["--config=c.json", "exp", "add", "--memo", "회의 후 저녁"]),
+                         "exp add --memo '회의 후 저녁'")   # 띄어쓰기 든 인자는 따옴표로
 
     def test_error_logged(self):
         code, _, err = self.call("exp", "add", "2026-11-12", "김민수", "0", ";".join(NAMES))
         self.assertEqual(code, 1)
         reason = err[len("오류: "):].rstrip("\n")
-        self.assert_log([("ERROR", f"exp add 실패: {reason}")])
+        self.assert_log([("INFO", "실행: exp add 2026-11-12 김민수 0 '김민수;이서연;박지훈'"),   # 실패해도 명령줄을 남김
+                         ("ERROR", f"exp add 실패: {reason}")])
 
     def test_error_saved_nothing_logged_as_error_only(self):
         def change_then_fail(c, args, cfg, store, out):
@@ -325,13 +339,14 @@ class CliLogTest(LogCase):
             raise ValueError("정산이 확정된 기간입니다: 2026-11-12")
         with mock.patch.object(expenses, "run", side_effect=change_then_fail):
             self.assertEqual(self.call("exp")[0], 1)
-        self.assert_log([("ERROR", "exp 실패: 정산이 확정된 기간입니다: 2026-11-12")])
+        self.assert_log([("INFO", "실행: exp"), ("ERROR", "exp 실패: 정산이 확정된 기간입니다: 2026-11-12")])
 
-    def test_save_failure_not_logged_as_info(self):
+    def test_save_failure_logs_command_not_output(self):
         with mock.patch.object(Store, "save", side_effect=PermissionError(13, "Permission denied", self.store.path)):
             code, _, _ = self.call("member", "add", "최유진", "2026-11-01")
         self.assertEqual(code, 1)
-        self.assert_log([("ERROR", f"member add 실패: 파일에 접근할 권한이 없습니다: {self.store.path}")])
+        self.assert_log([("INFO", "실행: member add 최유진 2026-11-01"),   # 저장 못 한 화면 줄(명부 추가)은 남기지 않음
+                         ("ERROR", f"member add 실패: 파일에 접근할 권한이 없습니다: {self.store.path}")])
 
     def test_broken_config_not_logged(self):
         with open(self.config, "w", encoding="utf-8") as f:
@@ -341,7 +356,7 @@ class CliLogTest(LogCase):
         with open(self.config, "w", encoding="utf-8") as f:
             json.dump({"data": "data.json", "log_dir": "logs"}, f)
         self.call("member", "add", "최유진", "2026-11-01")   # 같은 설정에서 바꾸는 명령은 남는다
-        self.assert_log([("INFO", "명부 추가: 최유진 (가입일 2026-11-01)")])
+        self.assert_log([("INFO", "실행: member add 최유진 2026-11-01"), ("INFO", "명부 추가: 최유진 (가입일 2026-11-01)")])
 
     def test_broken_data_file_logged(self):
         with open(self.store.path, "w", encoding="utf-8") as f:
@@ -349,7 +364,7 @@ class CliLogTest(LogCase):
         code, _, err = self.call("exp", "list")
         self.assertEqual(code, 1)
         reason = err[len("오류: "):].rstrip("\n")
-        self.assert_log([("ERROR", f"exp list 실패: {reason}")])
+        self.assert_log([("INFO", "실행: exp list"), ("ERROR", f"exp list 실패: {reason}")])
 
     def test_multiline_output_one_line(self):
         def change(c, args, cfg, store, out):
@@ -357,12 +372,12 @@ class CliLogTest(LogCase):
             return True
         with mock.patch.object(expenses, "run", side_effect=change):
             self.call("exp")
-        self.assert_log([("INFO", "첫 줄 둘째 줄")])
+        self.assert_log([("INFO", "실행: exp"), ("INFO", "첫 줄 둘째 줄")])
 
     def test_change_without_output(self):
         with mock.patch.object(expenses, "run", return_value=True):
             self.call("exp")
-        self.assert_log([("INFO", "exp 저장")])
+        self.assert_log([("INFO", "실행: exp"), ("INFO", "exp 저장")])
 
     def test_log_failure_is_warning_only(self):
         # 로그 폴더 자리에 파일이 있어 로그를 못 남겨도, 저장한 명령은 성공(0)이고 경고 한 줄만
@@ -375,6 +390,24 @@ class CliLogTest(LogCase):
         self.assertEqual(err.count("\n"), 1)
         self.store.load()
         self.assertIn("최유진", [m["name"] for m in self.store.data["members"]])
+
+    def test_read_only_with_log_failure_warns(self):
+        # 조회 명령도 이제 로그를 남기므로, 로그 폴더를 못 쓰면 경고 한 줄(종료 코드·화면은 그대로)
+        with open(self.log_dir, "w", encoding="utf-8") as f:
+            f.write("")
+        code, lines, err = self.call("exp", "list")
+        self.assertEqual(code, 0)
+        self.assertTrue(lines)
+        self.assertTrue(err.startswith("경고: 로그를 남기지 못했습니다: "), err)
+        self.assertEqual(err.count("\n"), 1)
+
+    def test_abbreviated_config_path_not_logged(self):
+        self.call("member", "add", "최유진", "2026-11-01")
+        lines, err = [], io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(cli.main(["--conf", self.config, "exp", "list"], out=lines.append), 0)
+        self.assertEqual(self.log_lines()[-1].split(" ", 3)[3], "실행: exp list")
+        self.assertNotIn(self.config, "".join(self.log_lines()))
 
     def test_log_write_failure_is_warning_only(self):
         # 파일을 연 뒤 쓰기가 실패해도(디스크 가득 참 등) 트레이스백 없이 경고 한 줄
@@ -396,14 +429,15 @@ class CliLogTest(LogCase):
         self.assertEqual((code, err), (1, "오류: 0원 이하 지출은 받지 않습니다: 0\n"))
         os.remove(self.log_dir)   # 로그 폴더를 쓸 수 있게 되면 같은 오류가 ERROR 로 남는다
         self.call("exp", "add", "2026-11-12", "김민수", "0", ";".join(NAMES))
-        self.assert_log([("ERROR", "exp add 실패: 0원 이하 지출은 받지 않습니다: 0")])
+        self.assert_log([("INFO", "실행: exp add 2026-11-12 김민수 0 '김민수;이서연;박지훈'"),
+                         ("ERROR", "exp add 실패: 0원 이하 지출은 받지 않습니다: 0")])
 
     def test_init_not_logged(self):
         os.remove(self.config)
         self.assertEqual(self.call("init")[0], 0)
-        self.assertFalse(os.path.exists(self.log_dir))
+        self.assertFalse(os.path.exists(self.log_dir))   # init 은 설정을 읽기 전이라 log_dir 를 모른다
         self.call("member", "add", "최유진", "2026-11-01")   # 같은 설정에서 바꾸는 명령은 남는다
-        self.assert_log([("INFO", "명부 추가: 최유진 (가입일 2026-11-01)")])
+        self.assert_log([("INFO", "실행: member add 최유진 2026-11-01"), ("INFO", "명부 추가: 최유진 (가입일 2026-11-01)")])
 
 
 class CliRecoverTest(LogCase):
@@ -455,7 +489,7 @@ class CliRecoverTest(LogCase):
         self.assertTrue(any("이서연" in line for line in lines))   # 명령은 되살린 자료로 실행
         with open(broken[0], encoding="utf-8") as f:
             self.assertEqual(f.read(), '{"members": [\n')   # 깨진 파일은 그대로 옆에 남김
-        self.assert_log([("WARNING", notice)])
+        self.assert_log([("WARNING", notice), ("INFO", "실행: member list")])
 
     def test_recover_then_change(self):
         self.break_data()
@@ -463,7 +497,7 @@ class CliRecoverTest(LogCase):
         self.assertEqual(code, 0)
         self.assertEqual(self.names(), NAMES + ["정하늘"])
         lines = self.log_lines()
-        self.assertEqual([line.split(" ", 3)[2] for line in lines], ["WARNING", "INFO"])
+        self.assertEqual([line.split(" ", 3)[2] for line in lines], ["WARNING", "INFO", "INFO"])   # 복구·명령줄·화면 줄
 
     def test_last_save_missing_after_recover(self):
         # 백업은 저장 직전 자료: 마지막 저장(최유진 추가)은 되살린 자료에 없다. 안내 문장이 이를 알린다
@@ -481,7 +515,7 @@ class CliRecoverTest(LogCase):
         self.assertTrue(warn.startswith("경고: 자료 파일이 깨져 마지막 저장 직전 백업으로 되돌렸습니다: "), warn)
         self.assertEqual(error, "오류: 이미 명부에 있는 사람입니다: 김민수")
         self.assertEqual(self.names(), NAMES)   # 되살린 자료는 저장되어 있다
-        self.assertEqual([line.split(" ", 3)[2] for line in self.log_lines()], ["WARNING", "ERROR"])
+        self.assertEqual([line.split(" ", 3)[2] for line in self.log_lines()], ["WARNING", "INFO", "ERROR"])
 
     def test_save_failure_after_recover_restores_broken_file(self):
         self.break_data()
@@ -545,7 +579,7 @@ class CliRecoverTest(LogCase):
         self.assertEqual(self.broken_files(), [])   # 깨진 파일은 옮기지 않는다
         with open(self.store.path, encoding="utf-8") as f:
             self.assertEqual(f.read(), '{"members": [\n')
-        self.assertEqual([line.split(" ", 3)[2] for line in self.log_lines()], ["ERROR"])
+        self.assertEqual([line.split(" ", 3)[2] for line in self.log_lines()], ["INFO", "ERROR"])
 
     def test_missing_data_file_not_recovered(self):
         # 자료 파일이 없는 것은 깨진 것이 아니다: 빈 자료로 시작(Store.load)
