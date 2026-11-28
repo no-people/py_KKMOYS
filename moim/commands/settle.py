@@ -7,6 +7,7 @@ run 은 자료를 바꿨으면 True 를 돌려준다(통합 실행 틀이 그때
 
 from ..common import dates, money, textfmt
 from ..common.cliutil import _members, _period
+from ..common.queries import expense_shares
 from ..features import settle
 
 GROUP = 'settle'
@@ -22,6 +23,9 @@ def add_parser(sub, period_args):
     period_args(transfers)
     lock = grp.add_parser("lock", help="정산 확정(잔액 합이 0일 때만). 확정 기간의 지출은 추가·수정·삭제할 수 없다")
     period_args(lock)
+    ex = grp.add_parser("exclude", help="특정 지출에서 특정 사람 빼기(그 사람 몫을 남은 참여자가 나눈다)")
+    ex.add_argument("eid", help="지출 번호")
+    ex.add_argument("name", help="뺄 사람")
     cmp = grp.add_parser("compare", help="이전 정산과 비교(두 달의 사람별 잔액과 차이)")
     cmp.add_argument("--month", required=True, help="지금 정산의 달 YYYY-MM")
     cmp.add_argument("--prev", help="비교할 이전 정산의 달 YYYY-MM (생략하면 바로 전 달)")
@@ -133,6 +137,12 @@ def run(c, args, cfg, store, out):
             out(f"이미 확정된 기간입니다: {lock['start']} ~ {lock['end']}")
             return False
         out(f"정산 확정: {lock['start']} ~ {lock['end']} (이 기간의 지출은 추가·수정·삭제·되살리기를 할 수 없고, 다른 날짜의 지출을 이 기간으로 옮길 수도 없습니다)")
+        return True
+    if c == "exclude":
+        e = settle.exclude_member(store, args.eid, args.name)
+        share = expense_shares(store.data["history"][-1]["before"])[args.name]   # 방금 남긴 "exclude" 이력의 바꾸기 전
+        out(f"{e['id']}번 지출에서 {args.name} 제외: 참여자 {len(e['members']) + 1}명 → {len(e['members'])}명 "
+            f"({args.name} 몫 {money.fmt(share)}원을 남은 사람이 나눔)")
         return True
     if c == "compare":
         ym = dates.parse_month(args.month)

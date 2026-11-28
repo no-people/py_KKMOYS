@@ -1348,3 +1348,99 @@ class CompareTest(StoreCase):
         self.assertEqual(self.run_cli("--month", "2027-01")[1],   # 1월의 바로 전 달은 2026-12
                          ["[정산 비교 2026-12 → 2027-01]", "두 달 모두 정산할 지출·송금이 없습니다"])
         self.assertEqual(self.run_cli("--month", "2026-13")[0], 1)
+
+
+class ExcludeMemberTest(StoreCase):
+    """settle.exclude_member 와 명령 settle exclude. 공고문 기능 4 선택 "특정 지출에서 특정 사람 빼기"."""
+
+    KIM, LEE, PARK = "김민수", "이서연", "박지훈"
+
+    def setUp(self):
+        super().setUp()
+        self.e = ledger.insert(self.store, "2026-11-12", self.KIM, 10000, [self.KIM, self.LEE, self.PARK], "저녁")
+
+    def shares(self):
+        return queries.expense_shares(self.store.get_expense(self.e["id"]))
+
+    def test_share_moves_to_rest(self):
+        self.assertEqual(self.shares(), {self.KIM: 3334, self.LEE: 3333, self.PARK: 3333})
+        e = settle.exclude_member(self.store, self.e["id"], self.PARK)
+        self.assertIs(e, self.store.get_expense(1))
+        self.assertEqual(e["members"], [self.KIM, self.LEE])
+        self.assertEqual(self.shares(), {self.KIM: 5000, self.LEE: 5000})   # 규약 2: money.split 이 다시 나눔
+        rows = settle.balances(self.store, "2026-11-01", "2026-11-30")
+        self.assertNotIn(self.PARK, rows)
+        self.assertEqual(settle.balance_sum(rows), 0)
+
+    def test_history_exclude_before_after(self):
+        settle.exclude_member(self.store, "1", self.LEE)   # 번호는 문자열도 됨(명령 인자)
+        h = self.store.data["history"][-1]
+        self.assertEqual((h["id"], h["action"]), (1, "exclude"))
+        self.assertEqual(h["before"]["members"], [self.KIM, self.LEE, self.PARK])
+        self.assertEqual(h["after"]["members"], [self.KIM, self.PARK])
+
+    def test_weights_and_payer(self):
+        e = ledger.insert(self.store, "2026-11-13", self.KIM, 1000, [self.KIM, self.LEE, self.PARK],
+                          weights={self.KIM: 1, self.LEE: 2, self.PARK: 1})
+        settle.exclude_member(self.store, e["id"], self.KIM)   # 낸 사람도 참여자에서 뺄 수 있다(규약 6-2)
+        self.assertEqual((e["payer"], e["members"], e["weights"]), (self.KIM, [self.LEE, self.PARK], {self.LEE: 2, self.PARK: 1}))
+        self.assertEqual(queries.expense_shares(e), {self.LEE: 667, self.PARK: 333})
+        self.assertEqual(settle.balances(self.store, "2026-11-13", "2026-11-13")[self.KIM]["balance"], 1000)
+
+    def test_rejects_and_unchanged(self):
+        self.store.data["expenses"].append(dict(self.e, id=2, members=[self.KIM], deleted=False))
+        self.store.data["next_id"] = 3
+        cases = [(9, self.KIM, "9번 지출이 없습니다"), ("abc", self.KIM, "지출 번호가 잘못되었습니다"),
+                 (True, self.KIM, "지출 번호가 잘못되었습니다"), (1, "최유진", "1번 지출의 참여자가 아닙니다: 최유진"),
+                 (2, self.KIM, "2번 지출의 참여자가 김민수 한 명뿐이라 뺄 수 없습니다")]
+        for eid, name, msg in cases:
+            with self.subTest(eid=eid), self.assertRaisesRegex(ValueError, msg):
+                settle.exclude_member(self.store, eid, name)
+        self.store.get_expense(1)["deleted"] = True
+        with self.assertRaisesRegex(ValueError, "삭제된 지출입니다: 1번"):
+            settle.exclude_member(self.store, 1, self.PARK)
+        self.assertEqual(self.store.get_expense(1)["members"], [self.KIM, self.LEE, self.PARK])
+        self.assertEqual(len(self.store.data["history"]), 1)   # insert 의 add 이력만
+
+    def test_locked_period_refused(self):
+        settle.lock_period(self.store, "2026-11-12", "2026-11-12")   # 하루만 확정해도 막힘(규약 6)
+        with self.assertRaisesRegex(ValueError, "정산이 확정된 기간입니다: 2026-11-12"):
+            settle.exclude_member(self.store, 1, self.PARK)
+        self.assertEqual(len(self.store.get_expense(1)["members"]), 3)
+        self.store.data["locks"] = [{"start": "2026-11-30", "end": "2026-11-01"}]   # 깨진 locks
+        with self.assertRaisesRegex(ValueError, "^1번 지출: "):
+            settle.exclude_member(self.store, 1, self.PARK)
+
+    def test_broken_amount_or_weights_unchanged(self):
+        # 깨진 지출은 트레이스백 대신 이유를 담은 ValueError, 지출·이력은 그대로
+        e = self.store.get_expense(1)
+        for field, value, msg in [("weights", "abc", "^1번 지출의 비율 형식이 잘못되었습니다: 'abc'$"),
+                                  ("weights", [1, 2], "^1번 지출의 비율 형식이 잘못되었습니다"),
+                                  ("amount", "abc", "^1번 지출을 나눌 수 없습니다: 금액 형식이 잘못되었습니다: abc$"),
+                                  ("weights", {self.KIM: 1, self.LEE: 0, self.PARK: 1}, "^1번 지출을 나눌 수 없습니다")]:
+            old = e[field]
+            e[field] = value
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, msg):
+                settle.exclude_member(self.store, 1, self.PARK)
+            self.assertEqual(e["members"], [self.KIM, self.LEE, self.PARK])
+            e[field] = old
+        self.assertEqual(len(self.store.data["history"]), 1)
+
+    def test_history_failure_leaves_expense(self):
+        self.store.data["history"] = "깨짐"
+        with self.assertRaisesRegex(ValueError, "history 형식"):
+            settle.exclude_member(self.store, 1, self.PARK)
+        self.assertEqual(self.store.get_expense(1)["members"], [self.KIM, self.LEE, self.PARK])
+
+    def test_command_and_cli(self):
+        self.store.save()
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        lines = []
+        code = cli.main(["--config", config, "settle", "exclude", "1", self.PARK], out=lines.append)
+        self.assertEqual((code, lines), (0, ["1번 지출에서 박지훈 제외: 참여자 3명 → 2명 (박지훈 몫 3,333원을 남은 사람이 나눔)"]))
+        saved = Store(self.store.path).load().data
+        self.assertEqual(saved["expenses"][0]["members"], [self.KIM, self.LEE])
+        self.assertEqual(saved["history"][-1]["action"], "exclude")
+        self.assertEqual(cli.main(["--config", config, "settle", "exclude", "1", self.PARK], out=lines.append), 1)
