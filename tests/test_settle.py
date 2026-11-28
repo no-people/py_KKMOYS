@@ -1043,6 +1043,15 @@ class RecurringTest(StoreCase):
         self.assertEqual(skipped, [(1, "2026-12", "정산이 확정된 기간입니다: 2026-12-31")])
         self.assertEqual(self.store.data["recurring"][0]["made"], ["2026-11", "2027-01"])   # 12월은 남김
 
+    def test_broken_locks_is_error_not_skip(self):
+        # locks 가 깨졌으면 record_transfer·exclude_member·lock_period 처럼 오류로 멈춘다(건너뜀·종료 코드 0 이 아님)
+        self.add()
+        for broken in ("2026-12", [{"start": "2026-12-01"}], ["x"]):
+            self.store.data["locks"] = broken
+            with self.subTest(locks=broken), self.assertRaisesRegex(ValueError, "locks 형식|확정 기간이 잘못"):
+                settle.run_recurring_report(self.store, "2026-12-31")
+            self.assertEqual((self.store.data["expenses"], self.store.data["recurring"][0]["made"]), ([], []))
+
     def test_left_member_month_skipped(self):
         self.add()
         self.store.member(self.PARK)["left"] = "2026-12-15"   # 탈퇴일 당일까지 회원(규약 4)
