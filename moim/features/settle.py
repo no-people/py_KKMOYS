@@ -183,8 +183,28 @@ def lock_period(store, start, end):
 
 
 def statement(store, start, end, person):
-    """정산 내역서: 그 사람이 어떤 지출에 얼마를 부담했는지. [(날짜, 번호, 메모, 지출 금액, 내 부담액)]"""
-    raise NotImplementedError("이 함수를 구현한다")
+    """정산 내역서: 그 사람이 어떤 지출에 얼마를 부담했는지. [(날짜, 번호, 메모, 지출 금액, 내 부담액)]
+
+    기간(양 끝 포함) 안에서 person 이 참여자인 지출만, 날짜·번호 순(queries.expenses_in). 삭제 표시된 지출은 빠진다.
+    내 부담액은 expense_shares(money.split) 값이라 합하면 balances 의 owed 와 같다. 낸 사람이어도 참여자가 아니면 없다.
+    명부에 없는 사람이거나 시작일이 끝일보다 늦으면 ValueError.
+    """
+    start, end = dates.parse(start), dates.parse(end)
+    if start > end:
+        raise ValueError(f"기간이 잘못되었습니다(시작일이 끝일보다 늦음): {dates.fmt(start)} ~ {dates.fmt(end)}")
+    if not isinstance(person, str) or store.member(person) is None:
+        raise ValueError(f"명부에 없는 사람입니다: {person}")
+    rows = []
+    for e in expenses_in(store, start, end):
+        try:   # 깨진 지출은 member_shares(규격 3-9)와 같은 문구로 안내
+            shares = expense_shares(e)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"{e.get('id')}번 지출을 나눌 수 없습니다: {exc}") from None
+        if person in shares:
+            memo = e.get("memo")
+            rows.append((e["date"], e["id"], "" if memo is None else str(memo), money.to_won(e["amount"]),
+                         shares[person]))
+    return rows
 
 
 def exclude_member(store, eid, name):
