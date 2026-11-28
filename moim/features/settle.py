@@ -214,8 +214,47 @@ def statement(store, start, end, person):
 
 
 def exclude_member(store, eid, name):
-    """특정 지출에서 특정 사람을 뺀다(그 사람 몫을 남은 사람이 나눈다)."""
-    raise NotImplementedError("이 함수를 구현한다")
+    """특정 지출에서 특정 사람을 뺀다(그 사람 몫을 남은 사람이 나눈다).
+
+    참여자(members)와 비율(weights)에서 name 을 빼면, 부담은 money.split 이 남은 참여자에게 다시 나눈다(규약 2).
+    낸 사람은 그대로다(낸 사람이 참여자일 필요는 없다, 규약 6-2). 지출 변경이므로 history 에 "exclude" 로
+    바꾸기 전과 뒤를 남긴다(규약 7, 규격 history 행). 이력을 먼저 남겨 실패하면 지출도 그대로다. 저장하지 않는다.
+    거부: 없는 지출, 삭제된 지출, 확정 기간의 지출(규약 6), 참여자가 아닌 사람, 남는 참여자가 없을 때.
+    돌려주는 값: 바뀐 지출(dict).
+    """
+    if isinstance(eid, bool):
+        raise ValueError(f"지출 번호가 잘못되었습니다: {eid!r}")
+    try:
+        eid = int(str(eid).strip())
+    except ValueError:
+        raise ValueError(f"지출 번호가 잘못되었습니다: {eid!r}") from None
+    e = store.get_expense(eid)
+    if e.get("deleted"):
+        raise ValueError(f"삭제된 지출입니다: {eid}번 (되살린 뒤 고치세요)")
+    try:
+        locked = is_locked(store, e["date"])
+    except ValueError as exc:   # 날짜·locks 가 깨졌으면 잠기지 않은 것으로 넘기지 않는다
+        raise ValueError(f"{eid}번 지출: {exc}") from None
+    if locked:
+        raise ValueError(f"정산이 확정된 기간입니다: {dates.fmt(e['date'])}")
+    members = e.get("members")
+    if not isinstance(members, list) or name not in members:
+        raise ValueError(f"{eid}번 지출의 참여자가 아닙니다: {name}")
+    rest = [m for m in members if m != name]
+    if not rest:
+        raise ValueError(f"{eid}번 지출의 참여자가 {name} 한 명뿐이라 뺄 수 없습니다")
+    weights = e.get("weights")
+    if weights is not None and not isinstance(weights, dict):
+        raise ValueError(f"{eid}번 지출의 비율 형식이 잘못되었습니다: {weights!r}")
+    after = dict(e, members=rest,
+                 weights=None if weights is None else {k: v for k, v in weights.items() if k != name})
+    try:   # 바꾼 뒤에도 나눌 수 있는지 먼저 본다(금액·비율이 깨졌으면 아무것도 바꾸지 않음). 문구는 member_shares 와 같게
+        expense_shares(after)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"{eid}번 지출을 나눌 수 없습니다: {exc}") from None
+    store.record("exclude", eid, e, after)   # 이력 먼저(실패하면 지출도 그대로)
+    e["members"], e["weights"] = after["members"], after["weights"]
+    return e
 
 
 def compare(old_rows, new_rows):
