@@ -87,6 +87,17 @@ def balance_sum(rows):
     return sum(row["balance"] for row in rows.values())
 
 
+def _row_balance(name, row):
+    """추가 함수: balances 한 줄의 잔액(원 단위 int). 깨져 있으면 이유를 담은 ValueError (규격 0장 오류 약속)."""
+    try:
+        balance = row["balance"]
+    except (KeyError, TypeError):
+        raise ValueError(f"{name}의 잔액이 없습니다: {row!r}") from None
+    if type(balance) is not int:
+        raise ValueError(f"{name}의 잔액이 원 단위 정수가 아닙니다: {balance!r}")
+    return balance
+
+
 def minimal_transfers(rows):
     """송금 횟수를 줄인 '누가 누구에게 얼마' 목록. 가장 많이 보낼 사람이 가장 많이 받을 사람에게 보내는 방식.
 
@@ -96,12 +107,7 @@ def minimal_transfers(rows):
     """
     debtors, creditors = [], []   # [남은 금액, rows 안 순서, 이름]
     for i, (name, row) in enumerate(rows.items()):
-        try:
-            balance = row["balance"]
-        except (KeyError, TypeError):   # 잔액 줄이 깨져 있어도 이유를 담은 ValueError 로 (규격 0장 오류 약속)
-            raise ValueError(f"{name}의 잔액이 없습니다: {row!r}") from None
-        if type(balance) is not int:
-            raise ValueError(f"{name}의 잔액이 원 단위 정수가 아닙니다: {balance!r}")
+        balance = _row_balance(name, row)
         if balance < 0:
             debtors.append([-balance, i, name])
         elif balance > 0:
@@ -213,8 +219,21 @@ def exclude_member(store, eid, name):
 
 
 def compare(old_rows, new_rows):
-    """이전 정산과 비교: {이름: (이전 잔액, 지금 잔액, 차이)}"""
-    raise NotImplementedError("이 함수를 구현한다")
+    """이전 정산과 비교: {이름: (이전 잔액, 지금 잔액, 차이)}
+
+    old_rows·new_rows: balances 의 결과. 차이 = 지금 잔액 − 이전 잔액(원 단위 int).
+    한쪽 정산에만 있는 사람은 다른 쪽 잔액을 0 으로 본다. 순서: 이전 정산 순서, 그 뒤에 지금 정산에만 있는 사람.
+    정산 결과가 사전이 아니거나 잔액이 없는·정수가 아닌 줄이 있으면 ValueError.
+    """
+    for rows in (old_rows, new_rows):
+        if not isinstance(rows, dict):
+            raise ValueError(f"정산 결과 형식이 잘못되었습니다: {rows!r}")
+    out = {}
+    for name in list(old_rows) + [n for n in new_rows if n not in old_rows]:
+        old = _row_balance(name, old_rows[name]) if name in old_rows else 0
+        new = _row_balance(name, new_rows[name]) if name in new_rows else 0
+        out[name] = (old, new, new - old)
+    return out
 
 
 def _month_text(ym):
