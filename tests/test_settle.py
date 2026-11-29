@@ -1197,8 +1197,7 @@ class RecordTransferTest(StoreCase):
     def test_rejects(self):
         cases = [({"frm": self.KIM}, "보낸 사람과 받은 사람이 같습니다"), ({"frm": " "}, "이름이 잘못되었습니다"),
                  ({"to": None}, "이름이 잘못되었습니다"), ({"date": "2026-11-31"}, "날짜가 잘못되었습니다"),
-                 ({"frm": "없는사람"}, "명부에 없는 사람입니다: 없는사람"),
-                 ({"date": "2026-08-31"}, "그날 회원이 아닙니다: 박지훈 \\(2026-08-31\\)")]
+                 ({"frm": "없는사람"}, "명부에 없는 사람입니다: 없는사람"), ({"to": "없는사람"}, "명부에 없는 사람입니다: 없는사람")]
         cases += [({"amount": a}, "금액 형식이 잘못되었습니다") for a in ("abc", "NaN", "Infinity", True, None)]
         cases += [({"amount": a}, "송금액은 0원보다 커야 합니다") for a in (0, -1, "0.4")]
         for kw, msg in cases:
@@ -1206,14 +1205,18 @@ class RecordTransferTest(StoreCase):
                 self.rec(**kw)
         self.assertEqual(self.store.data["transfers"], [])   # 거부하면 아무것도 남기지 않는다
 
-    def test_left_member_until_left_day(self):
-        # 규약 4: 탈퇴일 당일까지 회원
-        self.store.member(self.PARK)["left"] = "2026-11-25"
-        self.rec(date="2026-11-25")
-        with self.assertRaisesRegex(ValueError, "그날 회원이 아닙니다: 박지훈 \\(2026-11-26\\)"):
-            self.rec(date="2026-11-26")
-        with self.assertRaisesRegex(ValueError, "그날 회원이 아닙니다: 박지훈"):
-            self.rec(date="2026-11-26", frm=self.KIM, to=self.PARK)   # 받는 사람도 검사
+    def test_left_member_can_settle_after_leaving(self):
+        # 명부에만 있으면 된다: 탈퇴한 뒤에도 남은 잔액을 갚거나(보냄) 돌려받는(받음) 송금을 기록할 수 있다
+        self.store.member(self.PARK)["left"] = "2026-11-15"
+        self.rec(date="2026-11-30")
+        self.rec(date="2026-12-10", frm=self.KIM, to=self.PARK, amount=1000)
+        self.rec(date="2026-08-31")   # 가입일(2026-09-01) 전 날짜도 명부에 있으면 기록
+        self.assertEqual(len(self.store.data["transfers"]), 3)
+        rows = settle.balances(self.store, "2026-11-01", "2026-11-30")
+        self.assertEqual(rows[self.PARK]["sent"], 30000)   # 탈퇴 뒤 송금도 그 기간 잔액에 반영
+        # 송금은 송금 날짜가 든 기간에 반영: 12-10 송금은 12월, 08-31 송금은 8월
+        self.assertEqual(settle.balances(self.store, "2026-12-01", "2026-12-31")[self.PARK]["received"], 1000)
+        self.assertEqual(settle.balances(self.store, "2026-08-01", "2026-08-31")[self.PARK]["sent"], 30000)
 
     def test_locked_period_refused(self):
         settle.lock_period(self.store, "2026-11-01", "2026-11-30")

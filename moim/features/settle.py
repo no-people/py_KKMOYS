@@ -19,7 +19,7 @@ import copy
 import datetime as dt
 
 from ..common import dates, ledger, money
-from ..common.queries import expense_shares, expenses_in, is_locked, is_member_active, member_shares, person_paid
+from ..common.queries import expense_shares, expenses_in, is_locked, member_shares, person_paid
 
 
 def _transfers_in(store, start, end):
@@ -145,7 +145,9 @@ def record_transfer(store, date, frm, to, amount):
     """이미 보낸 송금을 기록한다(부분 정산).
 
     frm 이 to 에게 amount 원을 보냈다. 금액은 원 단위 사사오입(규약 1), 0원 이하는 거부.
-    두 사람 모두 명부에 있고 그날 회원이어야 한다(규약 4·6-2 를 송금에도 같게). 같은 사람끼리는 거부.
+    두 사람 모두 명부에 있어야 한다. 그날 회원인지(가입일·탈퇴일)는 보지 않는다: 규약 4·6-2 는 지출의 낸 사람·참여자에
+    대한 규칙이고, 탈퇴한 사람도 탈퇴 뒤에 남은 잔액을 갚거나 돌려받는 송금을 기록할 수 있어야 한다.
+    송금은 송금 날짜가 든 기간의 잔액에 반영된다. 같은 사람끼리는 거부.
     정산이 확정된 기간의 날짜면 거부한다: 송금도 그 기간의 잔액을 바꾸기 때문이다(규약 6 의 취지).
     store.data["transfers"] 에 {"date", "from", "to", "amount"} 를 덧붙이고 그 기록을 돌려준다. 저장하지 않는다.
     """
@@ -164,8 +166,6 @@ def record_transfer(store, date, frm, to, amount):
     for name in (frm, to):
         if store.member(name) is None:
             raise ValueError(f"명부에 없는 사람입니다: {name}")
-        if not is_member_active(store, name, day):
-            raise ValueError(f"그날 회원이 아닙니다: {name} ({day})")
     if is_locked(store, day):
         raise ValueError(f"정산이 확정된 기간입니다: {day}")
     _transfers_in(store, dt.date.min, dt.date.max)   # 이미 있는 기록 전체 형식 검사(깨졌으면 덧붙이지 않음)
