@@ -946,6 +946,21 @@ class TransfersFormatTest(StoreCase):
         self.assertEqual(loaded, [t])
         self.assertIs(type(loaded[0]["amount"]), int)
 
+    def test_broken_record_message_and_scope(self):
+        # locks·recurring 과 같은 문구("자료 파일의 N번째 …이 잘못되었습니다: 한국어 이유"), 기간 밖 기록도 검사
+        good = {"date": "2026-11-12", "from": "박지훈", "to": "김민수", "amount": 1000}
+        cases = [("junk", "항목이 사전\\(dict\\)이 아닙니다"), ({"date": "2026-12-05"}, "date·from·to·amount 가 있어야 합니다"),
+                 ({**good, "date": "2026-12-05", "amount": "abc"}, "금액 형식이 잘못되었습니다: abc"),
+                 ({**good, "date": "2026-12-05", "amount": "Infinity"}, "금액 형식이 잘못되었습니다: Infinity"),
+                 ({**good, "date": "12월"}, "날짜가 잘못되었습니다")]
+        for broken, reason in cases:
+            self.store.data["transfers"] = [good, broken]
+            for f in (lambda: settle.balances(self.store, "2026-11-01", "2026-11-30"),
+                      lambda: settle.lock_period(self.store, "2026-11-01", "2026-11-30")):
+                with self.subTest(broken=broken), self.assertRaisesRegex(ValueError, "^자료 파일의 2번째 송금 기록이 잘못되었습니다: " + reason):
+                    f()
+        self.assertEqual(self.store.data["locks"], [])
+
     def test_old_file_without_transfers(self):
         # transfers 가 생기기 전의 옛 자료 파일도 읽으면 기본값 [] 로 채워진다
         with open(self.path("old.json"), "w", encoding="utf-8") as f:

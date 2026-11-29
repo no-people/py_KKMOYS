@@ -23,30 +23,40 @@ from ..common.queries import expense_shares, expenses_in, is_locked, is_member_a
 
 
 def _transfers_in(store, start, end):
-    """추가 함수: 기간 안의 송금 기록 [(보낸 사람, 받은 사람, 원)]. "transfers": null 이나 키가 없으면 빈 목록."""
+    """추가 함수: 기간 안의 송금 기록 [(보낸 사람, 받은 사람, 원)]. "transfers": null 이나 키가 없으면 빈 목록.
+
+    locks·recurring 처럼 기간과 상관없이 모든 기록을 먼저 검사한다. 깨진 기록이 있으면
+    "자료 파일의 N번째 송금 기록이 잘못되었습니다: 이유" ValueError.
+    """
     items = store.data.get("transfers")
     if items is None:
         return []
     if not isinstance(items, list):
         raise ValueError("자료 파일의 transfers 형식이 잘못되었습니다")
-    out = []
+    checked = []
     for i, t in enumerate(items, 1):
         try:
-            if not dates.in_period(t["date"], start, end):
-                continue
+            if not isinstance(t, dict):
+                raise ValueError("항목이 사전(dict)이 아닙니다")
+            if not all(k in t for k in ("date", "from", "to", "amount")):
+                raise ValueError("date·from·to·amount 가 있어야 합니다")
+            day = dates.parse(t["date"])
             frm, to = t["from"], t["to"]
             for name in (frm, to):
                 if not isinstance(name, str) or not name.strip():
                     raise ValueError(f"이름이 잘못되었습니다: {name!r}")
             if frm == to:
                 raise ValueError(f"보낸 사람과 받은 사람이 같습니다: {frm}")
-            won = money.to_won(t["amount"])
+            try:
+                won = money.to_won(t["amount"])
+            except (ArithmeticError, ValueError):   # "Infinity"·"NaN" 도 같은 한국어 문구로
+                raise ValueError(f"금액 형식이 잘못되었습니다: {t['amount']}") from None
             if won <= 0:
                 raise ValueError(f"송금액은 0원보다 커야 합니다: {won}")
-            out.append((frm, to, won))
-        except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
-            raise ValueError(f"{i}번째 송금 기록이 잘못되었습니다: {exc}") from None
-    return out
+        except ValueError as exc:
+            raise ValueError(f"자료 파일의 {i}번째 송금 기록이 잘못되었습니다: {exc}") from None
+        checked.append((day, frm, to, won))
+    return [(frm, to, won) for day, frm, to, won in checked if dates.in_period(day, start, end)]
 
 
 def _ordered(store, names):
