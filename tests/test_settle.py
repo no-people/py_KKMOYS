@@ -930,6 +930,18 @@ class LockPeriodTest(StoreCase):
         lock = settle.lock_period(self.store, dt.date(2028, 2, 1), dt.date(2028, 2, 29))
         self.assertEqual(lock, {"start": "2028-02-01", "end": "2028-02-29"})
 
+    def test_broken_lock_item_without_is_locked_check(self):
+        # 공통 is_locked 가 형식 검사를 하지 않는 판(채점 때 정상 판으로 바꿔 끼움)이어도 트레이스백 대신 ValueError
+        with mock.patch.object(settle, "is_locked", return_value=False):
+            good = {"start": "2026-11-01", "end": "2026-11-30"}
+            for broken, msg in [(["x"], "확정 기간이 잘못되었습니다: 'x'"), ([{"start": "2026-11-01"}], "날짜가 잘못되었습니다"),
+                                ([None], "확정 기간이 잘못되었습니다: None"),
+                                ([good, "x"], "확정 기간이 잘못되었습니다: 'x'"),   # 같은 기간이 앞에 있어도 뒤를 검사
+                                ("2026-11", "^자료 파일의 locks 형식이 잘못되었습니다$"), (5, "locks 형식"), ({"a": 1}, "locks 형식")]:
+                self.store.data["locks"] = broken
+                with self.subTest(locks=broken), self.assertRaisesRegex(ValueError, msg):
+                    settle.lock_period(self.store, "2026-11-01", "2026-11-30")
+
     def test_old_locks_null_or_missing(self):
         self.store.data["locks"] = None
         settle.lock_period(self.store, "2026-11-01", "2026-11-30")

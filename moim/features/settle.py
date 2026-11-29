@@ -175,6 +175,14 @@ def record_transfer(store, date, frm, to, amount):
     return t
 
 
+def _same_lock(item, start, end):
+    """추가 함수: locks 항목이 start~end 와 같은 기간인가. 깨진 항목은 KeyError·TypeError 대신 ValueError.
+    (queries.is_locked 가 형식 검사를 하지 않는 판이어도 lock_period 가 트레이스백을 내지 않게)"""
+    if not isinstance(item, dict):
+        raise ValueError(f"자료 파일의 확정 기간이 잘못되었습니다: {item!r}")
+    return dates.parse(item.get("start")) == start and dates.parse(item.get("end")) == end
+
+
 def lock_period(store, start, end):
     """정산을 확정한다. 이 기간의 지출은 더 이상 추가·수정·삭제할 수 없다.
 
@@ -188,8 +196,11 @@ def lock_period(store, start, end):
         raise ValueError(f"기간이 잘못되었습니다(시작일이 끝일보다 늦음): {dates.fmt(start)} ~ {dates.fmt(end)}")
     is_locked(store, start)   # 이미 있는 locks 의 형식을 검사한다(목록 아님·깨진 항목이면 ValueError)
     locks = store.data.get("locks") or []
+    if not isinstance(locks, list):   # is_locked 가 형식 검사를 하지 않는 판이어도 같은 문구로
+        raise ValueError("자료 파일의 locks 형식이 잘못되었습니다")
+    same = [_same_lock(x, start, end) for x in locks]   # 모든 항목을 먼저 검사(앞에서 멈추지 않게)
     lock = {"start": dates.fmt(start), "end": dates.fmt(end)}
-    if any(dates.parse(x["start"]) == start and dates.parse(x["end"]) == end for x in locks):
+    if any(same):
         return lock   # 같은 기간을 다시 확정해도 오류 없이 그대로
     total = balance_sum(balances(store, start, end))
     if total != 0:
