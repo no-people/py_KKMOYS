@@ -298,6 +298,15 @@ class ExpenseSharesTest(StoreCase):
         # 규격 3-8 예: 100원, 낸 사람 이서연 → 남는 1원은 이서연
         self.assertEqual(queries.expense_shares(self._e()), {"김민수": 33, "이서연": 34, "박지훈": 33})
 
+    def test_broken_expense_value_error(self):
+        # 규격 3-8 오류: 사전이 아니거나 amount·members·payer 가 없으면 KeyError·TypeError 가 아니라 ValueError
+        for e, msg in [("x", "^지출 형식이 잘못되었습니다: 'x'$"), (None, "^지출 형식이 잘못되었습니다: None$"),
+                       ({"amount": 1, "members": ["가"]}, "^지출에 payer 항목이 없습니다$"),
+                       ({"payer": "가"}, "^지출에 amount·members 항목이 없습니다$")]:
+            with self.subTest(e=e), self.assertRaisesRegex(ValueError, msg):
+                queries.expense_shares(e)
+        self.assertEqual(queries.expense_shares({"amount": 2, "members": ["가", "나"], "payer": "가"}), {"가": 1, "나": 1})
+
     def test_weights_used(self):
         e = self._e(amount=101, payer="박지훈", weights={"김민수": 2, "이서연": 1, "박지훈": 1})
         self.assertEqual(queries.expense_shares(e), {"김민수": 50, "이서연": 25, "박지훈": 26})
@@ -1292,7 +1301,7 @@ class StatementTest(StoreCase):
         # member_shares(settle balance)와 같은 문구: 트레이스백 대신 "N번 지출을 나눌 수 없습니다"
         del self.store.get_expense(3)["members"]
         for f in (lambda: self.st(self.PARK), lambda: queries.member_shares(self.store, "2026-11-01", "2026-11-30")):
-            with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다: 'members'$"):
+            with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다: 지출에 members 항목이 없습니다$"):
                 f()
         self.store.get_expense(3)["members"] = None
         with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다"):
