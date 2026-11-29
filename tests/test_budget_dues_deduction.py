@@ -3,6 +3,7 @@ import copy
 import contextlib
 import io
 import json
+from unittest import mock
 
 from helpers import NAMES, StoreCase
 from moim import cli
@@ -20,9 +21,10 @@ class DuesDeductionTest(StoreCase):
         with open(self.store.path, "rb") as stream:
             before = stream.read()
         lines, error = [], io.StringIO()
-        with contextlib.redirect_stderr(error):
+        with contextlib.redirect_stderr(error), mock.patch("moim.cli.Store.save", autospec=True) as save:
             code = cli.main(["--config", path, "budget", "deduction", *args],
                             out=lines.append)
+            save.assert_not_called()
         with open(self.store.path, "rb") as stream:
             self.assertEqual(stream.read(), before)
         return code, lines, error.getvalue()
@@ -41,12 +43,12 @@ class DuesDeductionTest(StoreCase):
 
     def test_membership_endpoints_and_roster_order(self):
         self.store.data["members"] = [
-            {"name": "말일가입", "joined": "2028-02-29", "left": None},
             {"name": "초일탈퇴", "joined": "2026-09-01", "left": "2028-02-01"},
+            {"name": "말일가입", "joined": "2028-02-29", "left": None},
             {"name": "중간회원", "joined": "2028-02-02", "left": "2028-02-28"}]
         result = budget.dues_deduction(self.store, self.cfg, (2028, 2))
-        self.assertEqual(result, {"말일가입": 20000, "초일탈퇴": 20000})
-        self.assertEqual(list(result), ["말일가입", "초일탈퇴"])
+        self.assertEqual(result, {"초일탈퇴": 20000, "말일가입": 20000})
+        self.assertEqual(list(result), ["초일탈퇴", "말일가입"])
 
     def test_other_month_payments_do_not_reduce_this_month(self):
         self.pay(KIM, 20000, "2026-10-31")
@@ -57,7 +59,8 @@ class DuesDeductionTest(StoreCase):
     def test_empty_old_payments_and_zero_due(self):
         for old in (None, []):
             self.store.data["payments"] = old
-            self.assertEqual(len(budget.dues_deduction(self.store, self.cfg, "2026-11")), 3)
+            self.assertEqual(budget.dues_deduction(self.store, self.cfg, "2026-11"),
+                             {KIM: 20000, LEE: 20000, PARK: 20000})
             self.assertEqual(self.store.data["payments"], old)
         self.cfg["dues"]["monthly"] = 0
         self.assertEqual(budget.dues_deduction(self.store, self.cfg, "2026-11"), {})
@@ -102,3 +105,18 @@ class DuesDeductionTest(StoreCase):
         self.assertEqual((code, lines), (1, []))
         self.assertEqual(len(error.splitlines()), 1)
         self.assertTrue(error.startswith("오류: "))
+
+    def test_one_won_short_zero_payment_and_unknown_member(self):
+        self.pay(KIM, 19999)
+        self.pay(LEE, 0)
+        self.pay("명부밖", 999999)
+        self.assertEqual(budget.dues_deduction(self.store, self.cfg, "2026-11"),
+                         {KIM: 1, LEE: 20000, PARK: 20000})
+
+    def test_previous_month_leave_and_next_month_join_are_excluded(self):
+        self.store.data["members"] = [
+            {"name": "전월탈퇴", "joined": "2026-01-01", "left": "2027-01-31"},
+            {"name": "다음달가입", "joined": "2027-03-01", "left": None},
+            {"name": "이번달회원", "joined": "2027-02-01", "left": None}]
+        self.assertEqual(budget.dues_deduction(self.store, self.cfg, "2027-02"),
+                         {"이번달회원": 20000})
