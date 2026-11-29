@@ -235,6 +235,32 @@ class ClassifyTest(unittest.TestCase):
         categorize.add_rule(self.rules, "교통", ["저녁"], priority=1)
         self.assertEqual(categorize.classify(_expense(1, "저녁"), self.rules), "교통")
 
+    def test_priority_not_registration_order(self):
+        # 우선순위가 높은 규칙을 먼저 등록해도 나중 등록해도 결과는 같다
+        rules = []
+        categorize.add_rule(rules, "교통", ["저녁"], priority=1)
+        categorize.add_rule(rules, "식비", ["저녁"])
+        self.assertEqual(categorize.classify(_expense(1, "저녁"), rules), "교통")
+
+    def test_first_among_highest(self):
+        # 가장 높은 우선순위끼리 같으면 그중 먼저 등록한 규칙(맨 앞의 낮은 규칙이 아님)
+        categorize.add_rule(self.rules, "교통", ["저녁"], priority=2)
+        categorize.add_rule(self.rules, "물품", ["저녁"], priority=2)
+        self.assertEqual(categorize.classify(_expense(1, "저녁"), self.rules), "교통")
+
+    def test_negative_and_missing_priority(self):
+        # 음수 우선순위는 기본값 0 보다 낮고, 손으로 고친 규칙에 priority 가 없으면 0 으로 본다
+        rules = [{"category": "교통", "keywords": ["저녁"], "priority": -1},
+                 {"category": "물품", "keywords": ["저녁"]}]
+        self.assertEqual(categorize.classify(_expense(1, "저녁"), rules), "물품")
+
+    def test_keyword_ignores_case(self):
+        # 키워드의 영문 대소문자는 구분하지 않는다(#68 의견 4)
+        categorize.add_rule(self.rules, "교통", ["Taxi"])
+        for memo in ("TAXI 귀가", "taxi", "Taxi"):
+            with self.subTest(memo=memo):
+                self.assertEqual(categorize.classify(_expense(1, memo), self.rules), "교통")
+
     def test_no_match_is_none(self):
         for memo in ("현수막", ""):
             with self.subTest(memo=memo):
@@ -273,6 +299,33 @@ class ApplyRulesTest(StoreCase):
         last = self.store.data["history"][-1]
         self.assertEqual((last["id"], last["action"], last["before"]["category"], last["after"]["category"]),
                          (3, "edit", "교통", "식비"))
+
+    def test_reapply_after_rules_changed(self):
+        # 규칙을 바꾼 뒤 다시 분류하면 이미 분류된 지출도 새 규칙을 따르고, 고정된 지출은 그대로(확장 필수)
+        self.store.data["expenses"] += [_expense(1, "저녁"), _expense(2, "회의 후 저녁"),
+                                        _expense(3, "저녁", "장소", category_fixed=True)]
+        categorize.apply_rules(self.store, self.rules)
+        categorize.add_rule(self.rules, "회식", ["저녁"], priority=1)
+        self.assertEqual(categorize.apply_rules(self.store, self.rules), [(1, "식비", "회식"), (2, "식비", "회식")])
+        self.assertEqual([e["category"] for e in self.store.data["expenses"]], ["회식", "회식", "장소"])
+
+    def test_error_midway_changes_nothing(self):
+        # 뒤쪽 지출의 금액·분류 형식이 잘못되면 ValueError, 앞쪽 지출도 바뀌지 않고 이력도 없다(#68 의견 3)
+        for bad in (_expense(2, "저녁", amount="abc"), _expense(2, "저녁", 5)):
+            with self.subTest(bad=bad):
+                self.store.data["expenses"] = [_expense(1, "저녁"), bad]
+                with self.assertRaises(ValueError):
+                    categorize.apply_rules(self.store, self.rules)
+                self.assertIsNone(self.store.data["expenses"][0]["category"])
+                self.assertEqual(self.store.data["history"], [])
+
+    def test_broken_history_changes_nothing(self):
+        # 이력 칸이 깨져 있으면 ValueError, 지출은 바뀌지 않는다
+        self.store.data["expenses"].append(_expense(1, "저녁"))
+        self.store.data["history"] = "깨짐"
+        with self.assertRaises(ValueError):
+            categorize.apply_rules(self.store, self.rules)
+        self.assertIsNone(self.store.data["expenses"][0]["category"])
 
 
 class SetCategoryTest(StoreCase):
@@ -343,7 +396,7 @@ class UncategorizedTest(StoreCase):
 
 
 class CatCommandTest(StoreCase):
-    """명령 cat — add·remove·list·apply·uncat. cli.main([...]) 으로 실행한다."""
+    """명령 cat — add·remove·list·apply·uncat·set·unfix. cli.main([...]) 으로 실행한다."""
 
     def setUp(self):
         super().setUp()
@@ -396,6 +449,43 @@ class CatCommandTest(StoreCase):
     def test_uncat(self):
         self.assertEqual(self.cat("uncat"), ["1번  2026-11-12  9,000원  김민수  회의 후 저녁",
                                              "2번  2026-11-12  36,000원  김민수  현수막", "미분류 2건"])
+
+    def test_set_then_apply_keeps_fixed(self):
+        # 직접 지정은 앞뒤 공백을 떼고 고정한 뒤 저장, 다시 분류해도 그대로(확장 필수 "직접 지정 + 고정")
+        self.assertEqual(self.cat("set", "2", " 물품 "), ["분류 지정 2번: 물품 (고정, cat unfix 2 로 풀기)"])
+        e = self.saved()[1]
+        self.assertEqual((e["category"], e["category_fixed"]), ("물품", True))
+        self.cat("add", "식비", "--keywords", "저녁", "현수막")
+        self.assertEqual(self.cat("apply"), ["1번: 미분류 → 식비", "1건을 다시 분류했습니다"])
+        self.assertEqual([e["category"] for e in self.saved()], ["식비", "물품", "장소"])
+
+    def test_unfix_then_apply_follows_rule(self):
+        # 고정을 풀면 분류 이름은 그대로 저장되고, 다음 다시 분류 때 규칙을 따른다
+        self.assertEqual(self.cat("unfix", "3"), ["분류 고정 풀기 3번: 장소 (다음 cat apply 때 규칙을 따름)"])
+        e = self.saved()[2]
+        self.assertEqual((e["category"], e["category_fixed"]), ("장소", False))
+        self.cat("add", "식비", "--keywords", "저녁")
+        self.assertEqual(self.cat("apply"), ["1번: 미분류 → 식비", "3번: 장소 → 식비", "2건을 다시 분류했습니다"])
+
+    def test_set_without_rules_setting(self):
+        # set·unfix 는 규칙 파일을 쓰지 않으므로 설정에 rules 가 없어도 된다
+        with open(self.config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f, ensure_ascii=False)
+        self.assertEqual(self.cat("set", "1", "식비"), ["분류 지정 1번: 식비 (고정, cat unfix 1 로 풀기)"])
+        self.assertEqual(self.cat("unfix", "1"), ["분류 고정 풀기 1번: 식비 (다음 cat apply 때 규칙을 따름)"])
+
+    def test_set_unfix_bad_input_error_message(self):
+        # 없는 번호·빈 분류·고정 안 된 지출은 "오류: 이유" 한 줄과 종료 코드 1, 자료는 그대로
+        for argv, reason in ((("set", "9", "식비"), "9번 지출이 없습니다"),
+                             (("set", "1", " "), "분류 이름을 입력하세요"),
+                             (("unfix", "1"), "고정되지 않은 지출입니다: 1번")):
+            with self.subTest(argv=argv):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    code = cli.main(["--config", self.config, "cat", *argv], out=print)
+                self.assertEqual((code, err.getvalue()), (1, f"오류: {reason}\n"))
+        self.assertEqual([(e["category"], e.get("category_fixed")) for e in self.saved()],
+                         [(None, None), (None, None), ("장소", True)])
 
 
 class SummaryTest(StoreCase):
