@@ -1,7 +1,9 @@
 """기능 4 정산 테스트. 공통 함수 queries.is_locked 와 자료 항목 locks 포함."""
 
 import argparse
+import contextlib
 import datetime as dt
+import io
 import json
 from unittest import mock
 
@@ -488,6 +490,30 @@ class BalancesTest(StoreCase):
 
     def rows(self):
         return settle.balances(self.store, self.S, self.E)
+
+    def test_broken_expense_one_line_error(self):
+        # 금액이 Infinity·낸 사람 키 없음이어도 트레이스백 대신 member_shares 의 "N번 지출을 나눌 수 없습니다"
+        e = self._add("2026-11-12", self.KIM, 3000)
+        for key, value, msg in [("amount", "Infinity", "^1번 지출을 나눌 수 없습니다: 금액 형식이 잘못되었습니다: Infinity$"),
+                                ("payer", None, "^1번 지출을 나눌 수 없습니다: ")]:
+            old = e[key]
+            if value is None:
+                del e[key]
+            else:
+                e[key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, msg):
+                self.rows()
+            e[key] = old
+        e["amount"] = "Infinity"
+        self.store.save()
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = cli.main(["--config", config, "settle", "balance", "--month", "2026-11"], out=[].append)
+        self.assertEqual((code, err.getvalue()),
+                         (1, "오류: 1번 지출을 나눌 수 없습니다: 금액 형식이 잘못되었습니다: Infinity\n"))
 
     def test_basic_balance(self):
         # 기본 테스트 F4 test_balance 와 같은 값: 9,000 을 3명이 → 김민수 낸 돈 9000, 부담 3000, 잔액 6000
@@ -1410,6 +1436,12 @@ class ExcludeMemberTest(StoreCase):
         self.assertEqual((e["payer"], e["members"], e["weights"]), (self.KIM, [self.LEE, self.PARK], {self.LEE: 2, self.PARK: 1}))
         self.assertEqual(queries.expense_shares(e), {self.LEE: 667, self.PARK: 333})
         self.assertEqual(settle.balances(self.store, "2026-11-13", "2026-11-13")[self.KIM]["balance"], 1000)
+
+    def test_missing_date_is_value_error(self):
+        del self.store.get_expense(1)["date"]   # 깨진 자료: 트레이스백(KeyError) 대신 이유를 담은 ValueError
+        with self.assertRaisesRegex(ValueError, "^1번 지출: 날짜가 잘못되었습니다"):
+            settle.exclude_member(self.store, 1, self.PARK)
+        self.assertEqual(len(self.store.get_expense(1)["members"]), 3)
 
     def test_rejects_and_unchanged(self):
         self.store.data["expenses"].append(dict(self.e, id=2, members=[self.KIM], deleted=False))

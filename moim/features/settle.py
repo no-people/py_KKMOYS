@@ -77,8 +77,8 @@ def balances(store, start, end):
     start, end = dates.parse(start), dates.parse(end)
     if start > end:
         raise ValueError(f"기간이 잘못되었습니다(시작일이 끝일보다 늦음): {dates.fmt(start)} ~ {dates.fmt(end)}")
+    owed = member_shares(store, start, end)   # 먼저: 깨진 지출을 "N번 지출을 나눌 수 없습니다" 로 알린다(규격 3-9)
     paid = person_paid(store, start, end)
-    owed = member_shares(store, start, end)
     sent, received = {}, {}
     for frm, to, won in _transfers_in(store, start, end):
         sent[frm] = sent.get(frm, 0) + won
@@ -242,11 +242,11 @@ def exclude_member(store, eid, name):
     if e.get("deleted"):
         raise ValueError(f"삭제된 지출입니다: {eid}번 (되살린 뒤 고치세요)")
     try:
-        locked = is_locked(store, e["date"])
+        locked = is_locked(store, e.get("date"))   # 날짜가 없으면 parse 가 ValueError
     except ValueError as exc:   # 날짜·locks 가 깨졌으면 잠기지 않은 것으로 넘기지 않는다
         raise ValueError(f"{eid}번 지출: {exc}") from None
     if locked:
-        raise ValueError(f"정산이 확정된 기간입니다: {dates.fmt(e['date'])}")
+        raise ValueError(f"정산이 확정된 기간입니다: {dates.fmt(e.get('date'))}")
     members = e.get("members")
     if not isinstance(members, list) or name not in members:
         raise ValueError(f"{eid}번 지출의 참여자가 아닙니다: {name}")
