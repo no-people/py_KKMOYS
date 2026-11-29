@@ -30,6 +30,18 @@ class TestCsvio(unittest.TestCase):
             f.write("날짜,금액\n2026-11-01,1000\n")
         self.assertEqual(csvio.detect_encoding(cp949_path), "cp949")
 
+    def test_detect_encoding_64kb_multibyte_and_truncated_utf8(self):
+        boundary_path = self._path("boundary_utf8.csv")
+        with open(boundary_path, "wb") as f:
+            f.write(b"a" * 65535 + "가\n".encode("utf-8"))
+        self.assertEqual(csvio.detect_encoding(boundary_path), "utf-8-sig")
+
+        truncated_path = self._path("truncated_utf8.csv")
+        with open(truncated_path, "wb") as f:
+            f.write("날짜,금액\n2026-11-01,".encode("utf-8") + "가".encode("utf-8")[:2])
+        with self.assertRaises(ValueError):
+            csvio.detect_encoding(truncated_path)
+
     def test_detect_encoding_invalid_and_missing(self):
         bad_path = self._path("broken.csv")
         with open(bad_path, "wb") as f:
@@ -55,6 +67,17 @@ class TestCsvio(unittest.TestCase):
         self.assertEqual(first_row, (2, {"date": "2026-11-01", "memo": "점심", "amount": "12000"}))
         self.assertEqual(second_row, (4, {"date": "2026-11-02", "memo": "커피", "amount": "4500"}))
 
+    def test_read_csv_rows_skips_all_empty_cells_row(self):
+        path = self._path("all_empty_cells.csv")
+        content = "날짜,내용,출금액\n2026-11-01,점심,12000\n,,\n2026-11-02,커피,4500\n"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+
+        _, rows = csvio.read_csv_rows(path, mapping={"날짜": "date", "내용": "memo", "출금액": "amount"})
+        first_row, second_row = rows
+        self.assertEqual(first_row, (2, {"date": "2026-11-01", "memo": "점심", "amount": "12000"}))
+        self.assertEqual(second_row, (4, {"date": "2026-11-02", "memo": "커피", "amount": "4500"}))
+
     def test_read_csv_rows_line_number_after_multiline_cell(self):
         path = self._path("multiline.csv")
         content = '날짜,메모,금액\n2026-11-01,"첫째 줄\n둘째 줄",15000\n2026-11-02,다음 행,8000\n'
@@ -65,6 +88,41 @@ class TestCsvio(unittest.TestCase):
         first_row, second_row = rows
         self.assertEqual(first_row, (2, {"date": "2026-11-01", "memo": "첫째 줄\n둘째 줄", "amount": "15000"}))
         self.assertEqual(second_row, (4, {"date": "2026-11-02", "memo": "다음 행", "amount": "8000"}))
+
+    def test_read_csv_rows_mapping_column_missing(self):
+        path = self._path("missing_col.csv")
+        with open(path, "w", encoding="cp949", newline="") as f:
+            f.write("거래일자,적요,입금액\n2026-11-01,회비,20000\n")
+
+        with self.assertRaises(ValueError) as cm:
+            csvio.read_csv_rows(path, mapping={"거래일자": "date", "출금액": "out"})
+        self.assertIn("열이 없습니다: 출금액", str(cm.exception))
+
+        empty_path = self._path("empty_with_map.csv")
+        with open(empty_path, "w", encoding="utf-8") as f:
+            f.write("")
+        with self.assertRaises(ValueError) as cm_empty:
+            csvio.read_csv_rows(empty_path, mapping={"출금액": "out"})
+        self.assertIn("열이 없습니다: 출금액", str(cm_empty.exception))
+
+    def test_read_csv_rows_bank_spec_example(self):
+        path = self._path("bank_spec.csv")
+        content = (
+            "거래일자,적요,출금액,입금액,잔액\n"
+            "2026-11-01,점심 식대,12000,,188000\n"
+            "2026-11-02,김민수 회비,,20000,208000\n"
+        )
+        with open(path, "w", encoding="cp949", newline="") as f:
+            f.write(content)
+
+        enc, rows = csvio.read_csv_rows(
+            path,
+            mapping={"거래일자": "date", "적요": "memo", "출금액": "out", "입금액": "in"},
+        )
+        self.assertEqual(enc, "cp949")
+        first_row, second_row = rows
+        self.assertEqual(first_row, (2, {"date": "2026-11-01", "memo": "점심 식대", "out": "12000", "in": "", "잔액": "188000"}))
+        self.assertEqual(second_row, (3, {"date": "2026-11-02", "memo": "김민수 회비", "out": "", "in": "20000", "잔액": "208000"}))
 
     def test_read_csv_rows_header_trim_reordered_columns_and_explicit_encoding(self):
         path = self._path("reordered_cp949.csv")
@@ -82,6 +140,13 @@ class TestCsvio(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             csvio.read_csv_rows(path, encoding="utf-8-sig")
+
+    def test_read_csv_rows_duplicate_header_raises_value_error(self):
+        path = self._path("dup_header.csv")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("date,date\n2026-11-01,2026-11-02\n")
+        with self.assertRaises(ValueError):
+            csvio.read_csv_rows(path)
 
     def test_read_csv_rows_errors_and_missing_file(self):
         with self.assertRaises(FileNotFoundError):

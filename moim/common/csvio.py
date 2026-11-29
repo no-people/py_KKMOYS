@@ -27,12 +27,15 @@ def read_csv_rows(path, mapping=None, encoding=None):
     if not os.path.exists(path):
         raise FileNotFoundError(f"파일이 없습니다: {path}")
     enc = encoding or detect_encoding(path)
+    col_map = dict(mapping) if mapping else {}
     try:
         with open(path, encoding=enc, newline="") as f:
             reader = csv.reader(f)
             try:
                 raw_headers = next(reader)
             except StopIteration:
+                if col_map:
+                    raise ValueError(f"열이 없습니다: {', '.join(col_map.keys())}")
                 return enc, []
 
             headers = [h.strip() for h in raw_headers]
@@ -41,7 +44,10 @@ def read_csv_rows(path, mapping=None, encoding=None):
             if len(set(headers)) != len(headers):
                 raise ValueError(f"CSV 머리글에 중복된 열 이름이 있습니다: {path}")
 
-            col_map = dict(mapping) if mapping else {}
+            missing = [src for src in col_map if src not in headers]
+            if missing:
+                raise ValueError(f"열이 없습니다: {', '.join(missing)}")
+
             rows = []
             prev_line = reader.line_num
             for raw_cells in reader:
