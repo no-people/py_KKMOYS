@@ -354,8 +354,10 @@ def run_recurring_report(store, until):
     각 반복 지출의 start 달부터 until 의 달까지, made 에 없는 달마다 반복 날짜(없으면 말일)에 지출을 만든다.
     반복 날짜가 until 보다 뒤인 달은 아직 만들지 않는다(다음에 만듦). 날짜 순서대로 만들어 지출 번호도 날짜 순이다.
     ledger.insert 가 거부한 달(정산 확정 기간, 그날 회원이 아님 등)은 만들지 않고 made 에도 넣지 않은 채 건너뛴다.
+    자료 파일의 recurring·locks 형식이 깨졌으면 하나도 만들지 않고 ValueError.
     """
     until = dates.parse(until)
+    is_locked(store, until)   # locks 형식을 먼저 검사: 깨졌으면 "건너뜀" 으로 넘기지 않고 다른 명령처럼 오류로 멈춘다
     last = (until.year, until.month)
     jobs = []
     for r in _recurring_items(store):
