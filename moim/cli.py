@@ -3,8 +3,10 @@
 지금 하는 일: 명령 묶음(moim/commands/*.py)을 붙이고, 설정을 읽고, 자료를 읽어 실행한 뒤 바뀌었으면 저장한다.
 오류(ValueError·파일 오류·미구현)는 "오류: 이유" 한 줄로 표준 오류에 안내하고 종료 코드 1 을 돌려준다.
 `init` 은 기본 설정 파일(--config 경로)을 만든다. 설정·자료 파일을 읽지 않는다.
-로그(설정의 log_dir/YYYY-MM-DD.log): 자료를 바꾼 명령은 저장한 뒤 화면에 낸 줄을 INFO 로, 설정을 읽은 뒤 난 오류는 ERROR 로 남긴다.
-조회만 한 명령은 남기지 않는다. 로그를 못 남겨도 명령 결과는 그대로 두고 경고만 한다.
+로그(설정의 log_dir/YYYY-MM-DD.log, 공고문 "실행한 명령과 오류를 날짜별 로그 파일에 기록"): 설정을 읽은 뒤
+실행한 명령은 모두(실패해도) "실행: <명령줄>" 을 INFO 로, 자료를 바꾼 명령은 저장한 뒤 화면에 낸 줄도 INFO 로, 오류는 ERROR 로
+남긴다. 명령줄에서 --config 와 그 경로는 뺀다.
+로그를 못 남겨도 명령 결과는 그대로 두고 경고만 한다.
 자료 파일이 깨졌으면(JSON 손상·UTF-8 아님·members/expenses 없음) Store.recover 로 최근 정상 백업을 되살려 바로 저장하고,
 "경고: ..." 한 줄과 로그(WARNING)로 알린 뒤 명령을 이어 실행한다. 쓸 백업이 없으면 깨진 파일을 그대로 두고 오류로 안내한다.
 """
@@ -14,6 +16,8 @@ import glob
 import json
 import logging
 import os
+import re
+import shlex
 import sys
 
 from .commands import budget, categorize, expenses, members, report, settle, transfer_io
@@ -109,6 +113,27 @@ def _raise_write_error(record):
     raise   # emit 의 except 안에서 불리므로 처리 중인 오류가 다시 올라간다
 
 
+def _is_config_option(token):
+    """--config 또는 argparse 가 받아 주는 줄임(--conf, --co …, = 붙은 꼴 포함)인가."""
+    name = token.split("=", 1)[0]
+    return len(name) >= 3 and "--config".startswith(name)
+
+
+def command_line(argv):
+    """로그에 적을 명령줄. 명령 묶음 이름 앞의 --config(줄임 포함)와 그 경로는 뺀다. 예: "settle balance --month 2026-11"."""
+    tokens, skip, leading = [], False, True
+    for t in argv:
+        if skip:
+            skip = False
+        elif leading and t.startswith("--") and _is_config_option(t):
+            skip = "=" not in t   # "--config 경로" 꼴이면 다음 인자(경로)도 뺀다
+        else:
+            leading = leading and t.startswith("-")   # 명령 묶음 이름부터는 하위 명령의 인자라 건드리지 않는다
+            tokens.append(t)
+    # 띄어쓰기·셸 특수 문자가 든 인자만 따옴표로(한글 이름은 그대로 읽히게)
+    return " ".join(t if t and not re.search(r"[\s'\"\\$`;|&<>()*?!#~]", t) else shlex.quote(t) for t in tokens)
+
+
 def write_log(cfg, level, lines, warn=True):
     """cfg["log_dir"] 의 오늘 로그 파일에 줄들을 남긴다. 실패해도 명령 결과(종료 코드)는 바꾸지 않는다.
 
@@ -191,9 +216,12 @@ def main(argv=None, out=print):
     except (ValueError, OSError, NotImplementedError) as exc:
         reason = error_reason(exc)
         print(f"오류: {reason}", file=sys.stderr)
-        if cfg is not None:   # 설정을 못 읽었으면 로그 폴더도 모른다
+        if cfg is not None:   # 설정을 못 읽었으면 로그 폴더도 모른다. 실패한 명령도 명령줄을 먼저 남긴다
+            write_log(cfg, logging.INFO, [f"실행: {command_line(sys.argv[1:] if argv is None else argv)}"], warn=False)
             write_log(cfg, logging.ERROR, [f"{command_name(args)} 실패: {reason}"], warn=False)
         return 1
+    ran = [f"실행: {command_line(sys.argv[1:] if argv is None else argv)}"]
     if changed:   # 저장이 끝난 뒤에만: 저장 안 된 변경이 로그에만 남지 않게
-        write_log(cfg, logging.INFO, shown or [f"{command_name(args)} 저장"])
+        ran += shown or [f"{command_name(args)} 저장"]
+    write_log(cfg, logging.INFO, ran)
     return 0
