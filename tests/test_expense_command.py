@@ -1,4 +1,4 @@
-"""명령 exp — add·list·edit·delete·restore. cli.run(parse_args(...)) 으로 실행한다. 기본 명부: 김민수·이서연·박지훈."""
+"""명령 exp — add·list·edit·delete·restore·history·import-lines·undo. cli.run(parse_args(...)) 으로 실행한다. 기본 명부: 김민수·이서연·박지훈."""
 
 import copy
 import os
@@ -254,11 +254,152 @@ class TestExpenseCommand(StoreCase):
         self.assertEqual(str(cm.exception), "정산이 확정된 기간입니다: 2026-11-12")
         self.assertTrue(self.expenses()[0]["deleted"])
 
+    # --- history
+    def test_history_table(self):
+        self.add("2026-11-12", "김민수", "36,000", "김민수;이서연", "--memo", "저녁")
+        self.cmd("edit", "1", "--amount", "30000", "--memo", "회의 후 저녁")
+        self.cmd("delete", "1")
+        changed, lines = self.cmd("history")
+        self.assertFalse(changed)
+        rows = lines[0].splitlines()   # 표는 한 번에 출력
+        self.assertEqual(rows[0].split(), ["시각", "번호", "동작", "바뀐", "내용"])
+        self.assertTrue(set(rows[1]) <= {"-", " "})   # textfmt.table 구분선
+        self.assertIn("추가  새 지출: 2026-11-12 김민수 36,000원 (2명)", rows[2])
+        self.assertIn("수정  금액: 36,000원 → 30,000원; 메모: 저녁 → 회의 후 저녁", rows[3])
+        self.assertIn("삭제  삭제: 아니오 → 예", rows[4])
+        self.assertEqual(lines[-1], "모두 3건")
+
+    def test_history_by_id(self):
+        self.add()
+        self.add("2026-11-13", "이서연", "9000", "이서연;박지훈")
+        self.cmd("edit", "2", "--members", "이서연")
+        changed, lines = self.cmd("history", "2")
+        rows = lines[0].splitlines()
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all(r.split()[2] == "2" for r in rows[2:]))
+        self.assertIn("참여자: 이서연;박지훈 → 이서연", rows[3])
+        self.assertEqual(lines[-1], "모두 2건")
+
+    def test_history_empty_and_same_value_edit(self):
+        self.assertEqual(self.cmd("history"), (False, ["이력이 없습니다"]))
+        self.add()
+        self.cmd("edit", "1", "--memo", "")
+        self.assertIn("수정  바뀐 항목 없음", self.cmd("history", "1")[1][0])
+
+    def test_history_other_actions(self):
+        from moim.common import ledger
+        self.add()
+        self.cmd("delete", "1")
+        self.cmd("restore", "1")
+        ledger.insert(self.store, "2026-11-13", "이서연", 5000, ["이서연"], action="bank")
+        self.store.data["history"].append({"id": 2, "action": "edit", "at": "2026-11-28 10:00:00",
+                                           "before": {"id": 2}, "after": {"id": 2, "category_fixed": True}})
+        self.store.data["history"].append({"id": 2, "action": "add", "at": "2026-11-28 10:00:01",
+                                           "before": None, "after": {"id": 2}})   # 키가 빠진 자료
+        rows = self.cmd("history")[1][0].splitlines()
+        self.assertIn("되살림  삭제: 예 → 아니오", rows[4])
+        self.assertIn("은행    새 지출: 2026-11-13 이서연 5,000원 (1명)", rows[5])
+        self.assertIn("분류 고정: 아니오 → 예", rows[6])
+        self.assertTrue(rows[7].endswith("추가    -"))
+
+    def test_history_unknown_id_and_old_data(self):
+        from moim import cli
+        self.add()
+        with self.assertRaises(ValueError):
+            self.cmd("history", "9")
+        self.store.data["history"] = None   # 옛 자료
+        self.assertEqual(self.cmd("history", "1"), (False, ["이력이 없습니다"]))
+        with self.assertRaises(cli.UsageError):
+            cli.build_parser().parse_args(["exp", "history", "x"])
+
+    # --- import-lines
+    def write(self, text):
+        p = self.path("lines.csv")
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        return p
+
+    def test_import_lines(self):
+        self.add("2026-11-12", "김민수", "36000", "김민수")
+        p = self.write("# 주석\n2026-11-12,김민수,36000,김민수;이서연,저녁\n"
+                       "2026-11-31,김민수,1000,김민수\n\n2026-11-13,이서연,9000,이서연;박지훈\n")
+        changed, lines = self.cmd("import-lines", p)
+        self.assertTrue(changed)
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[0], "지출 여러 줄 입력: 2건 추가 (2~3번), 잘못된 줄 1개")
+        self.assertRegex(lines[1], r"^  3번째 줄 건너뜀: .*2026-11-31")
+        self.assertEqual(lines[2], "경고: 2번째 줄: 중복 의심: 같은 날·같은 사람·같은 금액 지출이 있습니다 (1번)")
+        self.assertEqual([e["memo"] for e in self.expenses()], ["", "저녁", ""])
+
+    def test_import_lines_nothing_added(self):
+        changed, lines = self.cmd("import-lines", self.write("2026-11-12,최유진,1000,최유진\n"))
+        self.assertFalse(changed)
+        self.assertEqual(lines[0], "지출 여러 줄 입력: 0건 추가, 잘못된 줄 1개")
+        self.assertEqual(self.expenses(), [])
+
+    def test_import_lines_cli_missing_file(self):
+        import contextlib
+        import io
+        import json
+        from moim import cli
+        cfg = self.path("c.json")
+        with open(cfg, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = cli.main(["--config", cfg, "exp", "import-lines", self.path("없음.csv")], out=lambda s: None)
+        self.assertEqual(code, 1)
+        self.assertIn("파일이 없습니다", err.getvalue())
+
+    # --- undo
+    def test_undo(self):
+        self.add("2026-11-12", "김민수", "36,000", "김민수;이서연", "--memo", "저녁")
+        self.cmd("edit", "1", "--amount", "30000", "--weights", "김민수=2;이서연=1")
+        changed, lines = self.cmd("undo", "1")
+        self.assertTrue(changed)
+        self.assertEqual(lines, ["지출 되돌림 1번 (가장 최근 수정 이전으로)",
+                                 "  금액: 30,000원 → 36,000원",
+                                 "  비율: 김민수=2;이서연=1 → 없음(똑같이 나눔)"])
+        self.assertEqual([h["action"] for h in self.store.data["history"]], ["add", "edit", "undo"])
+
+    def test_undo_rejected(self):
+        self.add()
+        with self.assertRaisesRegex(ValueError, "되돌릴 수정이 없습니다: 1번"):
+            self.cmd("undo", "1")
+        self.assertEqual([h["action"] for h in self.store.data["history"]], ["add"])
+
+    def test_history_undo_import_recurring_weights_labels(self):
+        from moim.common import ledger
+        self.add("2026-11-12", "김민수", "36000", "김민수;이서연")
+        self.cmd("edit", "1", "--weights", "김민수=2;이서연=1")
+        self.cmd("undo", "1")
+        ledger.insert(self.store, "2026-11-13", "이서연", 5000, ["이서연"], action="import")
+        ledger.insert(self.store, "2026-11-14", "박지훈", 7000, ["박지훈"], recurring_id=1, action="recurring")
+        rows = self.cmd("history")[1][0].splitlines()
+        self.assertIn("수정      비율: 없음(똑같이 나눔) → 김민수=2;이서연=1", rows[3])
+        self.assertIn("되돌림    비율: 김민수=2;이서연=1 → 없음(똑같이 나눔)", rows[4])
+        self.assertIn("가져오기  새 지출: 2026-11-13 이서연 5,000원 (1명)", rows[5])
+        self.assertIn("반복      새 지출: 2026-11-14 박지훈 7,000원 (1명)", rows[6])
+
+    def test_history_broken_values_show_dash(self):
+        self.add()
+        for before, after in (({"weights": [1]}, {"weights": {"김민수": 1}}),
+                              ({"members": 5}, {"members": ["김민수"]}),
+                              ({"amount": "abc"}, {"amount": 1000})):
+            self.store.data["history"].append({"id": 1, "action": "edit", "at": "2026-11-28 10:00:00",
+                                               "before": before, "after": after})
+        changed, lines = self.cmd("history", "1")   # 트레이스백 없이 표 전체가 나온다
+        rows = lines[0].splitlines()
+        self.assertEqual(len(rows), 6)
+        self.assertIn("비율: - → 김민수=1", rows[3])
+        self.assertIn("참여자: - → 김민수", rows[4])
+        self.assertIn("금액: - → 1,000원", rows[5])
+
     # --- 하위 명령 없음
     def test_no_subcommand(self):
         changed, lines = self.cmd()
         self.assertFalse(changed)
-        self.assertTrue(lines[0].startswith("하위 명령을 지정하십시오: exp add, list, edit, delete, restore"))
+        self.assertTrue(lines[0].startswith("하위 명령을 지정하십시오: exp add, list, edit, delete, restore, history, import-lines, undo"))
 
 
 if __name__ == "__main__":

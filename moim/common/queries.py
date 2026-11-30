@@ -87,6 +87,12 @@ def expense_shares(e):
     """지출 하나의 사람별 부담액. 담당: 기능 4"""
     # 규약 2 "money.split 하나로 나눈다". weights 가 없는 옛 지출은 None(균등)
     # 금액은 period_total·category_totals·person_paid 와 같이 money.to_won 으로 읽는다(손으로 고친 "6000" 도 같은 값)
+    # 깨진 지출(사전이 아님·필수 키 없음)도 KeyError·TypeError 가 아니라 이유를 담은 ValueError(규격 0장)
+    if not isinstance(e, dict):
+        raise ValueError(f"지출 형식이 잘못되었습니다: {e!r}")
+    missing = [k for k in ("amount", "members", "payer") if k not in e]
+    if missing:
+        raise ValueError(f"지출에 {'·'.join(missing)} 항목이 없습니다")
     try:
         amount = money.to_won(e["amount"])
     except (ArithmeticError, ValueError):   # "Infinity" 는 Decimal 오류, "NaN" 은 int() 의 영어 메시지라 같은 문구로 맞춘다
