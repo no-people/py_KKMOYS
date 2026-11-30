@@ -19,34 +19,44 @@ import copy
 import datetime as dt
 
 from ..common import dates, ledger, money
-from ..common.queries import expense_shares, expenses_in, is_locked, is_member_active, member_shares, person_paid
+from ..common.queries import expense_shares, expenses_in, is_locked, member_shares, person_paid
 
 
 def _transfers_in(store, start, end):
-    """추가 함수: 기간 안의 송금 기록 [(보낸 사람, 받은 사람, 원)]. "transfers": null 이나 키가 없으면 빈 목록."""
+    """추가 함수: 기간 안의 송금 기록 [(보낸 사람, 받은 사람, 원)]. "transfers": null 이나 키가 없으면 빈 목록.
+
+    locks·recurring 처럼 기간과 상관없이 모든 기록을 먼저 검사한다. 깨진 기록이 있으면
+    "자료 파일의 N번째 송금 기록이 잘못되었습니다: 이유" ValueError.
+    """
     items = store.data.get("transfers")
     if items is None:
         return []
     if not isinstance(items, list):
         raise ValueError("자료 파일의 transfers 형식이 잘못되었습니다")
-    out = []
+    checked = []
     for i, t in enumerate(items, 1):
         try:
-            if not dates.in_period(t["date"], start, end):
-                continue
+            if not isinstance(t, dict):
+                raise ValueError("항목이 사전(dict)이 아닙니다")
+            if not all(k in t for k in ("date", "from", "to", "amount")):
+                raise ValueError("date·from·to·amount 가 있어야 합니다")
+            day = dates.parse(t["date"])
             frm, to = t["from"], t["to"]
             for name in (frm, to):
                 if not isinstance(name, str) or not name.strip():
                     raise ValueError(f"이름이 잘못되었습니다: {name!r}")
             if frm == to:
                 raise ValueError(f"보낸 사람과 받은 사람이 같습니다: {frm}")
-            won = money.to_won(t["amount"])
+            try:
+                won = money.to_won(t["amount"])
+            except (ArithmeticError, ValueError):   # "Infinity"·"NaN" 도 같은 한국어 문구로
+                raise ValueError(f"금액 형식이 잘못되었습니다: {t['amount']}") from None
             if won <= 0:
                 raise ValueError(f"송금액은 0원보다 커야 합니다: {won}")
-            out.append((frm, to, won))
-        except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
-            raise ValueError(f"{i}번째 송금 기록이 잘못되었습니다: {exc}") from None
-    return out
+        except ValueError as exc:
+            raise ValueError(f"자료 파일의 {i}번째 송금 기록이 잘못되었습니다: {exc}") from None
+        checked.append((day, frm, to, won))
+    return [(frm, to, won) for day, frm, to, won in checked if dates.in_period(day, start, end)]
 
 
 def _ordered(store, names):
@@ -67,8 +77,8 @@ def balances(store, start, end):
     start, end = dates.parse(start), dates.parse(end)
     if start > end:
         raise ValueError(f"기간이 잘못되었습니다(시작일이 끝일보다 늦음): {dates.fmt(start)} ~ {dates.fmt(end)}")
+    owed = member_shares(store, start, end)   # 먼저: 깨진 지출을 "N번 지출을 나눌 수 없습니다" 로 알린다(규격 3-9)
     paid = person_paid(store, start, end)
-    owed = member_shares(store, start, end)
     sent, received = {}, {}
     for frm, to, won in _transfers_in(store, start, end):
         sent[frm] = sent.get(frm, 0) + won
@@ -135,7 +145,9 @@ def record_transfer(store, date, frm, to, amount):
     """이미 보낸 송금을 기록한다(부분 정산).
 
     frm 이 to 에게 amount 원을 보냈다. 금액은 원 단위 사사오입(규약 1), 0원 이하는 거부.
-    두 사람 모두 명부에 있고 그날 회원이어야 한다(규약 4·6-2 를 송금에도 같게). 같은 사람끼리는 거부.
+    두 사람 모두 명부에 있어야 한다. 그날 회원인지(가입일·탈퇴일)는 보지 않는다: 규약 4·6-2 는 지출의 낸 사람·참여자에
+    대한 규칙이고, 탈퇴한 사람도 탈퇴 뒤에 남은 잔액을 갚거나 돌려받는 송금을 기록할 수 있어야 한다.
+    송금은 송금 날짜가 든 기간의 잔액에 반영된다. 같은 사람끼리는 거부.
     정산이 확정된 기간의 날짜면 거부한다: 송금도 그 기간의 잔액을 바꾸기 때문이다(규약 6 의 취지).
     store.data["transfers"] 에 {"date", "from", "to", "amount"} 를 덧붙이고 그 기록을 돌려준다. 저장하지 않는다.
     """
@@ -154,8 +166,6 @@ def record_transfer(store, date, frm, to, amount):
     for name in (frm, to):
         if store.member(name) is None:
             raise ValueError(f"명부에 없는 사람입니다: {name}")
-        if not is_member_active(store, name, day):
-            raise ValueError(f"그날 회원이 아닙니다: {name} ({day})")
     if is_locked(store, day):
         raise ValueError(f"정산이 확정된 기간입니다: {day}")
     _transfers_in(store, dt.date.min, dt.date.max)   # 이미 있는 기록 전체 형식 검사(깨졌으면 덧붙이지 않음)
@@ -163,6 +173,14 @@ def record_transfer(store, date, frm, to, amount):
     t = {"date": day, "from": frm, "to": to, "amount": won}
     store.data["transfers"] = items + [t]
     return t
+
+
+def _same_lock(item, start, end):
+    """추가 함수: locks 항목이 start~end 와 같은 기간인가. 깨진 항목은 KeyError·TypeError 대신 ValueError.
+    (queries.is_locked 가 형식 검사를 하지 않는 판이어도 lock_period 가 트레이스백을 내지 않게)"""
+    if not isinstance(item, dict):
+        raise ValueError(f"자료 파일의 확정 기간이 잘못되었습니다: {item!r}")
+    return dates.parse(item.get("start")) == start and dates.parse(item.get("end")) == end
 
 
 def lock_period(store, start, end):
@@ -178,8 +196,11 @@ def lock_period(store, start, end):
         raise ValueError(f"기간이 잘못되었습니다(시작일이 끝일보다 늦음): {dates.fmt(start)} ~ {dates.fmt(end)}")
     is_locked(store, start)   # 이미 있는 locks 의 형식을 검사한다(목록 아님·깨진 항목이면 ValueError)
     locks = store.data.get("locks") or []
+    if not isinstance(locks, list):   # is_locked 가 형식 검사를 하지 않는 판이어도 같은 문구로
+        raise ValueError("자료 파일의 locks 형식이 잘못되었습니다")
+    same = [_same_lock(x, start, end) for x in locks]   # 모든 항목을 먼저 검사(앞에서 멈추지 않게)
     lock = {"start": dates.fmt(start), "end": dates.fmt(end)}
-    if any(dates.parse(x["start"]) == start and dates.parse(x["end"]) == end for x in locks):
+    if any(same):
         return lock   # 같은 기간을 다시 확정해도 오류 없이 그대로
     total = balance_sum(balances(store, start, end))
     if total != 0:
@@ -232,11 +253,11 @@ def exclude_member(store, eid, name):
     if e.get("deleted"):
         raise ValueError(f"삭제된 지출입니다: {eid}번 (되살린 뒤 고치세요)")
     try:
-        locked = is_locked(store, e["date"])
+        locked = is_locked(store, e.get("date"))   # 날짜가 없으면 parse 가 ValueError
     except ValueError as exc:   # 날짜·locks 가 깨졌으면 잠기지 않은 것으로 넘기지 않는다
         raise ValueError(f"{eid}번 지출: {exc}") from None
     if locked:
-        raise ValueError(f"정산이 확정된 기간입니다: {dates.fmt(e['date'])}")
+        raise ValueError(f"정산이 확정된 기간입니다: {dates.fmt(e.get('date'))}")
     members = e.get("members")
     if not isinstance(members, list) or name not in members:
         raise ValueError(f"{eid}번 지출의 참여자가 아닙니다: {name}")
@@ -354,8 +375,10 @@ def run_recurring_report(store, until):
     각 반복 지출의 start 달부터 until 의 달까지, made 에 없는 달마다 반복 날짜(없으면 말일)에 지출을 만든다.
     반복 날짜가 until 보다 뒤인 달은 아직 만들지 않는다(다음에 만듦). 날짜 순서대로 만들어 지출 번호도 날짜 순이다.
     ledger.insert 가 거부한 달(정산 확정 기간, 그날 회원이 아님 등)은 만들지 않고 made 에도 넣지 않은 채 건너뛴다.
+    자료 파일의 recurring·locks 형식이 깨졌으면 하나도 만들지 않고 ValueError.
     """
     until = dates.parse(until)
+    is_locked(store, until)   # locks 형식을 먼저 검사: 깨졌으면 "건너뜀" 으로 넘기지 않고 다른 명령처럼 오류로 멈춘다
     last = (until.year, until.month)
     jobs = []
     for r in _recurring_items(store):

@@ -396,7 +396,7 @@ class UncategorizedTest(StoreCase):
 
 
 class CatCommandTest(StoreCase):
-    """명령 cat — add·remove·list·apply·uncat·set·unfix. cli.main([...]) 으로 실행한다."""
+    """명령 cat — add·remove·list·apply·uncat·set·unfix·overlaps. cli.main([...]) 으로 실행한다."""
 
     def setUp(self):
         super().setUp()
@@ -487,6 +487,25 @@ class CatCommandTest(StoreCase):
         self.assertEqual([(e["category"], e.get("category_fixed")) for e in self.saved()],
                          [(None, None), (None, None), ("장소", True)])
 
+    def test_overlaps(self):
+        # 규칙 번호는 cat list 와 같이 0부터, 키워드는 앞 규칙에 적힌 그대로. 규칙·자료는 바꾸지 않는다
+        self.assertEqual(self.cat("overlaps"), ["겹치는 규칙이 없습니다"])
+        self.cat("add", "식비", "--keywords", "저녁", "Coffee")
+        self.cat("add", "교통", "--keywords", "택시")
+        self.cat("add", "회식", "--keywords", "저녁", "coffee")
+        self.assertEqual(self.cat("overlaps"), ["0. 식비 ↔ 2. 회식  키워드: 저녁",
+                                                "0. 식비 ↔ 2. 회식  키워드: Coffee",
+                                                "겹침 2건"])
+        with open(self.cfg["rules"], encoding="utf-8") as f:
+            before = f.read()
+        lines = []
+        self.assertEqual(cli.main(["--config", self.config, "cat", "overlaps"], out=lines.append), 0)
+        with open(self.cfg["rules"], encoding="utf-8") as f:
+            self.assertEqual(f.read(), before)
+        self.assertEqual([e["category"] for e in self.saved()], [None, None, "장소"])
+        self.cat("remove", "2")
+        self.assertEqual(self.cat("overlaps"), ["겹치는 규칙이 없습니다"])
+
 
 class SummaryTest(StoreCase):
     """summary — 분류별 건수·금액. 공통 모듈 category_totals 결과를 그대로 쓴다."""
@@ -521,3 +540,138 @@ class SummaryTest(StoreCase):
     def test_bad_date_raises(self):
         with self.assertRaises(ValueError):
             categorize.summary(self.store, "2026-13-01", "2026-11-30")
+
+
+class PayerAmountRuleTest(StoreCase):
+    """선택: 낸 사람·금액 범위 규칙 — matches·classify·apply_rules·cat add. 금액 범위는 양 끝 포함."""
+
+    def setUp(self):
+        super().setUp()
+        self.rules = []
+        categorize.add_rule(self.rules, "장소", min_amount=30000, max_amount=50000)
+
+    def test_payer_only(self):
+        rules = []
+        categorize.add_rule(rules, "물품", payer="이서연")
+        self.assertEqual(categorize.classify(_expense(1, "", payer="이서연"), rules), "물품")
+        self.assertIsNone(categorize.classify(_expense(1, "", payer="김민수"), rules))
+
+    def test_amount_range_ends_included(self):
+        # 같은 금액(최소·최대 그대로)은 포함, 1원 벗어나면 제외
+        for amount, expected in ((29999, None), (30000, "장소"), (50000, "장소"), (50001, None)):
+            with self.subTest(amount=amount):
+                self.assertEqual(categorize.classify(_expense(1, "", amount=amount), self.rules), expected)
+
+    def test_min_only_and_max_only(self):
+        rules = []
+        categorize.add_rule(rules, "장소", min_amount=30000)
+        categorize.add_rule(rules, "간식", max_amount=5000)
+        for amount, expected in ((30000, "장소"), (1000000, "장소"), (5000, "간식"), (5001, None)):
+            with self.subTest(amount=amount):
+                self.assertEqual(categorize.classify(_expense(1, "", amount=amount), rules), expected)
+
+    def test_amount_rounded_half_up(self):
+        # 지출 금액·규칙 금액 모두 money.to_won 으로 사사오입(규약 1): 29999.5 → 30000
+        self.assertEqual(categorize.classify(_expense(1, "", amount=29999.5), self.rules), "장소")
+        self.assertEqual(categorize.classify(_expense(1, "", amount="50,000"), self.rules), "장소")
+        rule = categorize.add_rule([], "장소", min_amount="29,999.5", max_amount=2.5)
+        self.assertEqual((rule["min_amount"], rule["max_amount"]), (30000, 3))
+
+    def test_all_conditions_must_match(self):
+        # 키워드·낸 사람·금액 범위를 함께 주면 모두 맞아야 한다
+        rules = []
+        categorize.add_rule(rules, "회식", ["저녁"], payer="김민수", min_amount=50000)
+        cases = ((_expense(1, "저녁", amount=50000), "회식"),
+                 (_expense(1, "점심", amount=50000), None),
+                 (_expense(1, "저녁", amount=50000, payer="이서연"), None),
+                 (_expense(1, "저녁", amount=49999), None))
+        for e, expected in cases:
+            with self.subTest(e=e):
+                self.assertEqual(categorize.classify(e, rules), expected)
+
+    def test_priority_with_keyword_rule(self):
+        # 키워드 규칙과 금액 규칙이 둘 다 맞으면 우선순위, 같으면 먼저 등록한 규칙
+        categorize.add_rule(self.rules, "식비", ["저녁"])
+        e = _expense(1, "저녁", amount=40000)
+        self.assertEqual(categorize.classify(e, self.rules), "장소")
+        categorize.add_rule(self.rules, "회식", ["저녁"], priority=1)
+        self.assertEqual(categorize.classify(e, self.rules), "회식")
+
+    def test_apply_skips_deleted(self):
+        self.store.data["expenses"] += [_expense(1, "", amount=40000, deleted=True), _expense(2, "", amount=40000)]
+        self.assertEqual(categorize.apply_rules(self.store, self.rules), [(2, UNCATEGORIZED, "장소")])
+        self.assertIsNone(self.store.data["expenses"][0]["category"])
+
+    def test_apply_skips_locked_period_ends(self):
+        # 확정 기간의 시작일·끝일 당일도 건너뛰고, 하루 앞·뒤는 다시 분류(규약 6, 기간 양 끝 포함)
+        self.store.data["locks"].append({"start": "2026-11-10", "end": "2026-11-20"})
+        days = ("2026-11-09", "2026-11-10", "2026-11-20", "2026-11-21")
+        self.store.data["expenses"] += [_expense(i, "", amount=40000, date=d) for i, d in enumerate(days, 1)]
+        self.assertEqual(categorize.apply_rules(self.store, self.rules),
+                         [(1, UNCATEGORIZED, "장소"), (4, UNCATEGORIZED, "장소")])
+
+    def test_remove_from_empty_list(self):
+        with self.assertRaises(ValueError):
+            categorize.remove_rule([], 0)
+
+    def test_cat_add_payer_amount(self):
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path, "rules": self.cfg["rules"]}, f, ensure_ascii=False)
+        lines = []
+        code = cli.main(["--config", config, "cat", "add", "장소", "--payer", "김민수",
+                         "--min", "30,000", "--max", "50000"], out=lines.append)
+        self.assertEqual((code, lines), (0, ["규칙 추가: 0. 장소  낸 사람: 김민수  금액: 30,000원~50,000원  우선순위: 0"]))
+        rule = categorize.load_rules(self.cfg["rules"])[0]
+        self.assertEqual((rule["payer"], rule["min_amount"], rule["max_amount"]), ("김민수", 30000, 50000))
+
+
+class OverlapsTest(unittest.TestCase):
+    """선택: 규칙 겹침 검사 overlaps — 규칙 번호는 0부터, 키워드는 대소문자 구분 없이."""
+
+    def rules(self, *specs):
+        rules = []
+        for category, keywords in specs:
+            categorize.add_rule(rules, category, keywords)
+        return rules
+
+    def test_same_keyword_in_other_category(self):
+        rules = self.rules(("식비", ["저녁", "점심"]), ("교통", ["택시"]), ("회식", ["저녁"]))
+        self.assertEqual(categorize.overlaps(rules), [(0, 2, "저녁")])
+
+    def test_same_category_not_overlap(self):
+        # 같은 분류끼리는 어느 규칙이 맞아도 분류가 같으므로 겹침이 아니다
+        rules = self.rules(("식비", ["저녁"]), ("식비", ["저녁", "점심"]))
+        self.assertEqual(categorize.overlaps(rules), [])
+
+    def test_case_insensitive(self):
+        # matches 와 같이 대소문자를 구분하지 않고, 키워드는 앞 규칙에 적힌 그대로 돌려준다
+        rules = self.rules(("교통", ["Taxi"]), ("출장", ["TAXI"]))
+        self.assertEqual(categorize.overlaps(rules), [(0, 1, "Taxi")])
+
+    def test_order_and_every_pair(self):
+        # (i, j) 순서, 한 쌍에 겹친 키워드가 여럿이면 앞 규칙의 키워드 순서대로
+        rules = self.rules(("식비", ["저녁", "점심"]), ("회식", ["점심", "저녁"]), ("간식", ["저녁"]))
+        self.assertEqual(categorize.overlaps(rules),
+                         [(0, 1, "저녁"), (0, 1, "점심"), (0, 2, "저녁"), (1, 2, "저녁")])
+
+    def test_duplicate_keyword_reported_once(self):
+        rules = [{"category": "식비", "keywords": ["저녁", "저녁"]}, {"category": "회식", "keywords": ["저녁"]}]
+        self.assertEqual(categorize.overlaps(rules), [(0, 1, "저녁")])
+
+    def test_no_keywords_or_no_rules(self):
+        # 키워드 없는 규칙(낸 사람·금액만)과 빈 목록은 겹침이 없다
+        rules = []
+        categorize.add_rule(rules, "장소", min_amount=30000)
+        categorize.add_rule(rules, "물품", payer="김민수")
+        self.assertEqual(categorize.overlaps(rules), [])
+        self.assertEqual(categorize.overlaps([]), [])
+
+    def test_numbers_match_remove_rule_and_rules_unchanged(self):
+        # 돌려준 번호 j 로 remove_rule 하면 그 규칙이 지워진다(번호 0부터). overlaps 는 규칙을 바꾸지 않는다
+        rules = self.rules(("식비", ["저녁"]), ("교통", ["택시"]), ("회식", ["저녁"]))
+        before = json.dumps(rules, ensure_ascii=False)
+        (i, j, _), = categorize.overlaps(rules)
+        self.assertEqual(json.dumps(rules, ensure_ascii=False), before)
+        self.assertEqual(categorize.remove_rule(rules, j)["category"], "회식")
+        self.assertEqual(categorize.overlaps(rules), [])
