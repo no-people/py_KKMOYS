@@ -849,6 +849,71 @@ class TestAddFromFile(StoreCase):
         self.assertEqual((added, [no for no, _ in errors]), ([1, 2], [2]))
         self.assertEqual(self.store.data["expenses"][0]["memo"], "메모\u2028이어짐")
 
+    def test_lone_cr_is_newline(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("2026-11-12,김민수,1000,김민수,메모\r이어\r"   # 단독 \r 도 줄바꿈: '이어' 는 다음 줄
+                       "2026-11-31,김민수,1000,김민수\r2026-11-13,김민수,2000,김민수")
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual((added, [no for no, _ in errors]), ([1, 2], [2, 3]))
+        self.assertIn("칸 수가 1개", dict(errors)[2])
+        self.assertEqual(self.store.data["expenses"][0]["memo"], "메모")
+
+    def test_unclosed_quote_rejected_with_line_no(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("2026-11-12,김민수,1000,김민수\n"
+                       '2026-11-12,김민수,2000,김민수,"첫째\n'     # 따옴표 안 줄바꿈: 메모가 잘린 채 들어가면 안 됨
+                       '둘째"\n'
+                       '2026-11-13,김민수,3000,김민수,모니터 27"\n'   # 칸 중간의 따옴표는 글자
+                       '2026-11-14,김민수,4000,"김민수" ,"a""b"\n')  # 닫는 따옴표 뒤 공백·겹따옴표는 정상
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual(added, [1, 2, 3])
+        self.assertEqual([no for no, _ in errors], [2, 3])
+        self.assertEqual(dict(errors)[2], "따옴표가 닫히지 않았습니다(한 줄 안에서 닫아야 합니다)")
+        self.assertEqual([e["amount"] for e in self.store.data["expenses"]], [1000, 3000, 4000])
+        self.assertEqual([e["memo"] for e in self.store.data["expenses"][1:]], ['모니터 27"', 'a"b'])
+
+    def test_space_before_opening_quote(self):
+        from moim.features.expenses import add_from_file
+        p = self.write('2026-11-12, 김민수, 9000, 김민수;이서연, "간식, 음료"\n')
+        self.assertEqual(add_from_file(self.store, p), ([1], []))
+        e = self.store.data["expenses"][0]
+        self.assertEqual((e["payer"], e["amount"], e["members"], e["memo"]), ("김민수", 9000, ["김민수", "이서연"], "간식, 음료"))
+
+    def test_empty_member_names_dropped(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("2026-11-12,김민수,1000,김민수;;이서연;\n")
+        self.assertEqual(add_from_file(self.store, p), ([1], []))
+        self.assertEqual(self.store.data["expenses"][0]["members"], ["김민수", "이서연"])
+
+    def test_bad_encoding_after_good_lines_adds_nothing(self):
+        from moim.features.expenses import add_from_file
+        p = self.path("mixed.csv")
+        with open(p, "wb") as f:
+            f.write("2026-11-12,김민수,1000,김민수\n".encode("utf-8") * 3)
+            f.write("2026-11-13,김민수,2000,김민수\n".encode("cp949"))
+        with self.assertRaises(UnicodeDecodeError):
+            add_from_file(self.store, p)
+        self.assertEqual((self.store.data["expenses"], self.store.data["history"], self.store.data["next_id"]), ([], [], 1))
+
+    def test_line_no_after_blank_lines(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("\n   \n2026-11-31,김민수,1000,김민수\n")
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual((added, [no for no, _ in errors]), ([], [3]))
+
+    def test_only_comments_and_blanks(self):
+        from moim.features.expenses import import_lines
+        p = self.write("# 날짜,낸 사람,금액,참여자,메모\n\n  # 들여 쓴 주석\n   \n")
+        self.assertEqual(import_lines(self.store, p), ([], [], []))
+        self.assertEqual(self.store.data["history"], [])
+
+    def test_lock_start_day_rejected(self):
+        from moim.features.expenses import add_from_file
+        self.store.data["locks"] = [{"start": "2026-10-01", "end": "2026-10-31"}]
+        p = self.write("2026-09-30,김민수,1000,김민수\n2026-10-01,김민수,1000,김민수\n")
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual((added, errors), ([1], [(2, "정산이 확정된 기간입니다: 2026-10-01")]))
+
     def test_gen_data_expenses_csv(self):
         import subprocess
         from moim.features.expenses import add_from_file

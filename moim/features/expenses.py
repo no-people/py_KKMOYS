@@ -288,7 +288,13 @@ def import_lines(store, path):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         try:
-            cells = [c.strip() for c in next(csv.reader([line]))]   # 따옴표로 감싼 메모의 쉼표도 읽는다
+            # 따옴표로 감싼 메모의 쉼표도 읽고, 쉼표 뒤 공백 다음에 여는 따옴표도 인정한다(skipinitialspace).
+            # 빈 줄을 하나 덧붙여 읽어 행이 하나뿐이면 따옴표가 열린 채 끝난 것이다(메모가 말없이 잘리지 않게).
+            # strict=True 는 "이서연" , 처럼 닫는 따옴표 뒤 공백까지 거부하므로 쓰지 않는다.
+            rows = list(csv.reader([line, ""], skipinitialspace=True))
+            if len(rows) != 2:
+                raise ValueError("따옴표가 닫히지 않았습니다(한 줄 안에서 닫아야 합니다)")
+            cells = [c.strip() for c in rows[0]]
             if len(cells) not in (4, 5):
                 raise ValueError(f"칸 수가 {len(cells)}개입니다({_LINE_FORMAT})")
             day, payer, amount, members = cells[:4]
