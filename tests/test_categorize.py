@@ -521,3 +521,87 @@ class SummaryTest(StoreCase):
     def test_bad_date_raises(self):
         with self.assertRaises(ValueError):
             categorize.summary(self.store, "2026-13-01", "2026-11-30")
+
+
+class PayerAmountRuleTest(StoreCase):
+    """선택: 낸 사람·금액 범위 규칙 — matches·classify·apply_rules·cat add. 금액 범위는 양 끝 포함."""
+
+    def setUp(self):
+        super().setUp()
+        self.rules = []
+        categorize.add_rule(self.rules, "장소", min_amount=30000, max_amount=50000)
+
+    def test_payer_only(self):
+        rules = []
+        categorize.add_rule(rules, "물품", payer="이서연")
+        self.assertEqual(categorize.classify(_expense(1, "", payer="이서연"), rules), "물품")
+        self.assertIsNone(categorize.classify(_expense(1, "", payer="김민수"), rules))
+
+    def test_amount_range_ends_included(self):
+        # 같은 금액(최소·최대 그대로)은 포함, 1원 벗어나면 제외
+        for amount, expected in ((29999, None), (30000, "장소"), (50000, "장소"), (50001, None)):
+            with self.subTest(amount=amount):
+                self.assertEqual(categorize.classify(_expense(1, "", amount=amount), self.rules), expected)
+
+    def test_min_only_and_max_only(self):
+        rules = []
+        categorize.add_rule(rules, "장소", min_amount=30000)
+        categorize.add_rule(rules, "간식", max_amount=5000)
+        for amount, expected in ((30000, "장소"), (1000000, "장소"), (5000, "간식"), (5001, None)):
+            with self.subTest(amount=amount):
+                self.assertEqual(categorize.classify(_expense(1, "", amount=amount), rules), expected)
+
+    def test_amount_rounded_half_up(self):
+        # 지출 금액·규칙 금액 모두 money.to_won 으로 사사오입(규약 1): 29999.5 → 30000
+        self.assertEqual(categorize.classify(_expense(1, "", amount=29999.5), self.rules), "장소")
+        self.assertEqual(categorize.classify(_expense(1, "", amount="50,000"), self.rules), "장소")
+        rule = categorize.add_rule([], "장소", min_amount="29,999.5", max_amount=2.5)
+        self.assertEqual((rule["min_amount"], rule["max_amount"]), (30000, 3))
+
+    def test_all_conditions_must_match(self):
+        # 키워드·낸 사람·금액 범위를 함께 주면 모두 맞아야 한다
+        rules = []
+        categorize.add_rule(rules, "회식", ["저녁"], payer="김민수", min_amount=50000)
+        cases = ((_expense(1, "저녁", amount=50000), "회식"),
+                 (_expense(1, "점심", amount=50000), None),
+                 (_expense(1, "저녁", amount=50000, payer="이서연"), None),
+                 (_expense(1, "저녁", amount=49999), None))
+        for e, expected in cases:
+            with self.subTest(e=e):
+                self.assertEqual(categorize.classify(e, rules), expected)
+
+    def test_priority_with_keyword_rule(self):
+        # 키워드 규칙과 금액 규칙이 둘 다 맞으면 우선순위, 같으면 먼저 등록한 규칙
+        categorize.add_rule(self.rules, "식비", ["저녁"])
+        e = _expense(1, "저녁", amount=40000)
+        self.assertEqual(categorize.classify(e, self.rules), "장소")
+        categorize.add_rule(self.rules, "회식", ["저녁"], priority=1)
+        self.assertEqual(categorize.classify(e, self.rules), "회식")
+
+    def test_apply_skips_deleted(self):
+        self.store.data["expenses"] += [_expense(1, "", amount=40000, deleted=True), _expense(2, "", amount=40000)]
+        self.assertEqual(categorize.apply_rules(self.store, self.rules), [(2, UNCATEGORIZED, "장소")])
+        self.assertIsNone(self.store.data["expenses"][0]["category"])
+
+    def test_apply_skips_locked_period_ends(self):
+        # 확정 기간의 시작일·끝일 당일도 건너뛰고, 하루 앞·뒤는 다시 분류(규약 6, 기간 양 끝 포함)
+        self.store.data["locks"].append({"start": "2026-11-10", "end": "2026-11-20"})
+        days = ("2026-11-09", "2026-11-10", "2026-11-20", "2026-11-21")
+        self.store.data["expenses"] += [_expense(i, "", amount=40000, date=d) for i, d in enumerate(days, 1)]
+        self.assertEqual(categorize.apply_rules(self.store, self.rules),
+                         [(1, UNCATEGORIZED, "장소"), (4, UNCATEGORIZED, "장소")])
+
+    def test_remove_from_empty_list(self):
+        with self.assertRaises(ValueError):
+            categorize.remove_rule([], 0)
+
+    def test_cat_add_payer_amount(self):
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path, "rules": self.cfg["rules"]}, f, ensure_ascii=False)
+        lines = []
+        code = cli.main(["--config", config, "cat", "add", "장소", "--payer", "김민수",
+                         "--min", "30,000", "--max", "50000"], out=lines.append)
+        self.assertEqual((code, lines), (0, ["규칙 추가: 0. 장소  낸 사람: 김민수  금액: 30,000원~50,000원  우선순위: 0"]))
+        rule = categorize.load_rules(self.cfg["rules"])[0]
+        self.assertEqual((rule["payer"], rule["min_amount"], rule["max_amount"]), ("김민수", 30000, 50000))
