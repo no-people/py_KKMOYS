@@ -396,7 +396,7 @@ class UncategorizedTest(StoreCase):
 
 
 class CatCommandTest(StoreCase):
-    """명령 cat — add·remove·list·apply·uncat·set·unfix. cli.main([...]) 으로 실행한다."""
+    """명령 cat — add·remove·list·apply·uncat·set·unfix·overlaps. cli.main([...]) 으로 실행한다."""
 
     def setUp(self):
         super().setUp()
@@ -486,6 +486,25 @@ class CatCommandTest(StoreCase):
                 self.assertEqual((code, err.getvalue()), (1, f"오류: {reason}\n"))
         self.assertEqual([(e["category"], e.get("category_fixed")) for e in self.saved()],
                          [(None, None), (None, None), ("장소", True)])
+
+    def test_overlaps(self):
+        # 규칙 번호는 cat list 와 같이 0부터, 키워드는 앞 규칙에 적힌 그대로. 규칙·자료는 바꾸지 않는다
+        self.assertEqual(self.cat("overlaps"), ["겹치는 규칙이 없습니다"])
+        self.cat("add", "식비", "--keywords", "저녁", "Coffee")
+        self.cat("add", "교통", "--keywords", "택시")
+        self.cat("add", "회식", "--keywords", "저녁", "coffee")
+        self.assertEqual(self.cat("overlaps"), ["0. 식비 ↔ 2. 회식  키워드: 저녁",
+                                                "0. 식비 ↔ 2. 회식  키워드: Coffee",
+                                                "겹침 2건"])
+        with open(self.cfg["rules"], encoding="utf-8") as f:
+            before = f.read()
+        lines = []
+        self.assertEqual(cli.main(["--config", self.config, "cat", "overlaps"], out=lines.append), 0)
+        with open(self.cfg["rules"], encoding="utf-8") as f:
+            self.assertEqual(f.read(), before)
+        self.assertEqual([e["category"] for e in self.saved()], [None, None, "장소"])
+        self.cat("remove", "2")
+        self.assertEqual(self.cat("overlaps"), ["겹치는 규칙이 없습니다"])
 
 
 class SummaryTest(StoreCase):
