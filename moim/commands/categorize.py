@@ -33,6 +33,7 @@ def add_parser(sub, period_args):
     fix.add_argument("category", help="분류 이름(예: 식비, 장소, 교통)")
     unfix = grp.add_parser("unfix", help="직접 지정한 분류의 고정 풀기(분류 이름은 그대로)")
     unfix.add_argument("eid", type=int, help="지출 번호")
+    grp.add_parser("overlaps", help="서로 다른 분류의 규칙에 같은 키워드가 있는지 검사")
     return grp
 
 
@@ -106,4 +107,11 @@ def run(c, args, cfg, store, out):
             out(f"{e['id']}번  {e['date']}  {money.fmt(money.to_won(e['amount']))}원  {e['payer']}  {memo}".rstrip())
         out(f"{UNCATEGORIZED} {len(items)}건")
         return False
+    if c == "overlaps":
+        rules = categorize.load_rules(path)
+        found = categorize.overlaps(rules)
+        for i, j, keyword in found:
+            out(f"{i}. {rules[i]['category']} ↔ {j}. {rules[j]['category']}  키워드: {keyword}")
+        out(f"겹침 {len(found)}건" if found else "겹치는 규칙이 없습니다")
+        return False   # 규칙·자료 모두 그대로
     raise ValueError(f"모르는 분류 규칙 명령입니다: {c}")

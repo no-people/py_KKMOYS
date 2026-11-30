@@ -99,6 +99,16 @@ _ORDERS = {
 _EDITABLE = ("date", "payer", "amount", "members", "memo", "weights", "category")
 
 
+def _clean_category(category):
+    """분류는 str 또는 None(규격 0장). 앞뒤 공백은 떼고, 비면(""·공백뿐) 분류 없음 None 으로 통일한다.
+    그 밖의 값은 ValueError."""
+    if category is None:
+        return None
+    if not isinstance(category, str):
+        raise ValueError(f"분류는 문자열이어야 합니다: {category!r}")
+    return category.strip() or None
+
+
 def _check_unlocked(store, day, eid):
     """확정 기간이면 거부한다. 날짜·locks 가 깨져 is_locked 가 ValueError 를 내도 잠기지 않은 것으로 넘기지 않는다."""
     try:
@@ -136,6 +146,8 @@ def edit_expense(store, eid, **changes):
     new = {k: e.get(k) for k in _EDITABLE}
     new.update(changes)
     day, won = ledger.validate(store, new["date"], new["payer"], new["amount"], new["members"], new["weights"])
+    if "category" in changes:   # ledger.insert 와 같은 규칙·순서: validate 뒤, str 또는 None, 공백 떼고 비면 None
+        new["category"] = _clean_category(changes["category"])
     _check_unlocked(store, day, e["id"])         # 다른 날짜의 지출을 확정 기간으로 옮기지도 못한다
     dup = ledger.duplicates(store, day, new["payer"], won, exclude_id=e["id"])
     after = dict(e, date=day, payer=new["payer"], amount=won, members=list(new["members"]),
@@ -177,13 +189,76 @@ def restore_expense(store, eid):
 
 
 def undo_last_edit(store, eid):
-    """그 지출의 가장 최근 수정(edit)을 되돌린다. 수정 이력의 바꾸기 전 값으로 돌려놓고, 되돌린 사실도 이력에 남긴다."""
-    raise NotImplementedError("이 함수를 구현한다")
+    """그 지출의 가장 최근 수정(edit)을 되돌린다. 수정 이력의 바꾸기 전 값으로 돌려놓고, 되돌린 사실도 이력에 남긴다.
+    수정과 같은 검사(삭제된 지출 거부, 지금 날짜·되돌릴 날짜의 확정 기간, validate)를 거친다.
+    되돌리는 항목은 _EDITABLE 과 고정 풀기(category_fixed True → False)다. 다시 고정(False → True)은
+    set_category 만 하므로(규격 0장) 그런 수정(unfix_category 등)은 거부한다. 되돌려도 바뀌는 항목이 없으면
+    거부한다. deleted·recurring_id 는 그대로. 돌려주는 값: (지출, 경고 목록).
+    한 단계만 된다: 마지막 수정 뒤에 undo 가 있으면(이미 되돌림) 거부하고, 다른 동작(exclude 등)이 _EDITABLE 항목을
+    바꿨으면 그 변경까지 말없이 되돌리지 않도록 거부한다. deleted 만 바꾸는 delete·restore 는 막지 않는다.
+    분류가 바뀔 때는 edit_expense 와 같은 규칙(str 또는 None, 공백 떼고 비면 None)으로 정리하고, 그 밖의 값은
+    history 형식 오류. 분류를 바꾸지 않은 수정을 되돌릴 때는 지금 분류를 그대로 둔다."""
+    e = _live_expense(store, eid)
+    hist = history(store, e["id"])
+    last = max((i for i, h in enumerate(hist) if h.get("action") == "edit"), default=None)
+    if last is None:
+        raise ValueError(f"되돌릴 수정이 없습니다: {e['id']}번")
+    bad_history = f"자료 파일의 history 형식이 잘못되었습니다: {e['id']}번 지출의 수정 이력"
+    later = hist[last + 1:]
+    if any(h.get("action") == "undo" for h in later):
+        raise ValueError("이미 되돌린 수정입니다(직전 수정 하나만 되돌릴 수 있습니다)")
+    for h in later:
+        b, a = h.get("before"), h.get("after")
+        if not isinstance(b, dict) or not isinstance(a, dict):
+            raise ValueError(bad_history)
+        changed = [k for k in _EDITABLE if b.get(k) != a.get(k)]
+        if changed:
+            raise ValueError(f"마지막 수정 뒤에 다른 동작({h.get('action')})이 같은 지출을 바꿔 되돌릴 수 없습니다: "
+                             f"{e['id']}번 ({', '.join(changed)})")
+    old = hist[last].get("before")
+    if not isinstance(old, dict) or not all(k in old for k in ("date", "payer", "amount", "members")):
+        raise ValueError(bad_history)
+    _check_unlocked(store, e["date"], e["id"])   # 확정 기간의 지출은 되돌리지도 못하고
+    new = {k: old.get(k) for k in _EDITABLE}   # before 는 그때 지출 전체: 없는 키는 그때도 없던 값(memo "", 분류 None)
+    day, won = ledger.validate(store, new["date"], new["payer"], new["amount"], new["members"], new["weights"])
+    if new["category"] != e.get("category"):   # 분류가 바뀔 때만(규격 4-3: 분류를 안 바꾸면 옛 값은 검사하지 않음)
+        try:   # edit_expense 와 같은 규칙·순서(#133): validate 뒤, str 또는 None, 공백 떼고 비면 None
+            new["category"] = _clean_category(new["category"])
+        except ValueError as exc:
+            raise ValueError(f"{bad_history} ({exc})") from None
+    _check_unlocked(store, day, e["id"])         # 확정 기간으로 되돌아가지도 못한다
+    dup = ledger.duplicates(store, day, new["payer"], won, exclude_id=e["id"])
+    after = dict(e, date=day, payer=new["payer"], amount=won, members=list(new["members"]),
+                 weights=dict(new["weights"]) if new["weights"] is not None else None,
+                 memo=str(new["memo"]) if new["memo"] is not None else "", category=new["category"])
+    fixed_now, fixed_then = bool(e.get("category_fixed", False)), bool(old.get("category_fixed", False))
+    if fixed_then and not fixed_now:
+        raise ValueError(f"분류 고정을 푼 수정은 되돌릴 수 없습니다: {e['id']}번 (다시 고정하려면 cat set 을 쓰십시오)")
+    after["category_fixed"] = fixed_then and fixed_now   # 키 없는 옛 지출은 고정 안 됨
+    if all(after.get(k) == e.get(k) for k in _EDITABLE) and after["category_fixed"] == fixed_now:
+        raise ValueError(f"되돌려도 바뀌는 항목이 없습니다: {e['id']}번")
+    store.record("undo", e["id"], e, after)   # 이력 먼저(실패하면 지출도 그대로)
+    e.update(after)
+    warnings = []
+    if dup:
+        ids = ", ".join(str(i) for i in dup)
+        warnings.append(f"중복 의심: 같은 날·같은 사람·같은 금액 지출이 있습니다 ({ids}번)")
+    return e, warnings
 
 
 def history(store, eid=None):
-    """수정·삭제 이력. eid 를 주면 그 지출의 이력만."""
-    raise NotImplementedError("이 함수를 구현한다")
+    """지출 변경 이력. eid 를 주면 그 지출의 이력만.
+    돌려주는 값: 기록된 순서(시간순)의 [{"id", "action", "before", "after", "at"}] 복사본.
+    추가·가져오기 등 모든 action 을 담는다. 없는 지출 번호면 ValueError."""
+    items = store.data.get("history")
+    if items is None:   # 옛 파일: 키 없음·null 은 빈 이력(Store.record 와 같은 기준)
+        items = []
+    if not isinstance(items, list) or not all(isinstance(h, dict) for h in items):
+        raise ValueError("자료 파일의 history 형식이 잘못되었습니다")
+    if eid is not None:
+        eid = store.get_expense(eid)["id"]   # 없는 번호는 빈 목록이 아니라 오류로 알린다
+        items = [h for h in items if h.get("id") == eid]
+    return copy.deepcopy(items)
 
 
 def add_from_file(store, path):
@@ -192,4 +267,43 @@ def add_from_file(store, path):
     한 줄 형식(쉼표 구분): 날짜,낸 사람,금액,참여자1;참여자2;...,메모
     '#' 로 시작하는 줄과 빈 줄은 건너뛴다. 돌려주는 값: (추가한 번호 목록, [(줄 번호, 오류)])
     """
-    raise NotImplementedError("이 함수를 구현한다")
+    added, errors, _ = import_lines(store, path)
+    return added, errors
+
+
+_LINE_FORMAT = "날짜,낸 사람,금액,참여자1;참여자2,메모"
+
+
+def import_lines(store, path):
+    """add_from_file 과 같고, 중복 의심 경고도 줄 번호와 함께 돌려준다(exp import-lines 가 보여 준다).
+    줄마다 add_expense 를 그대로 써서 검사·확정 기간·중복 경고가 한 건 추가와 같다.
+    잘못된 줄은 건너뛰고 모은다. 나머지 줄은 추가한다. 파일을 못 열거나 UTF-8 이 아니면 그 오류를 그대로 낸다.
+    돌려주는 값: (추가한 번호 목록, [(줄 번호, 오류)], [(줄 번호, 경고)])"""
+    with open(path, encoding="utf-8-sig") as f:   # 메모장이 붙이는 BOM 은 뗀다. \r\n·\r 은 \n 으로 읽힌다
+        # 다 읽은 뒤 추가한다: 읽다가 인코딩 오류가 나면 하나도 안 들어감.
+        # splitlines 는 \u2028 등에서도 나눠 메모가 잘리고 줄 번호가 밀리므로 \n 에서만 나눈다.
+        lines = f.read().split("\n")
+    added, errors, warnings = [], [], []
+    for no, line in enumerate(lines, 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        try:
+            # 따옴표로 감싼 메모의 쉼표도 읽고, 쉼표 뒤 공백 다음에 여는 따옴표도 인정한다(skipinitialspace).
+            # 빈 줄을 하나 덧붙여 읽어 행이 하나뿐이면 따옴표가 열린 채 끝난 것이다(메모가 말없이 잘리지 않게).
+            # strict=True 는 "이서연" , 처럼 닫는 따옴표 뒤 공백까지 거부하므로 쓰지 않는다.
+            rows = list(csv.reader([line, ""], skipinitialspace=True))
+            if len(rows) != 2:
+                raise ValueError("따옴표가 닫히지 않았습니다(한 줄 안에서 닫아야 합니다)")
+            cells = [c.strip() for c in rows[0]]
+            if len(cells) not in (4, 5):
+                raise ValueError(f"칸 수가 {len(cells)}개입니다({_LINE_FORMAT})")
+            day, payer, amount, members = cells[:4]
+            memo = cells[4] if len(cells) == 5 else ""
+            names = [m.strip() for m in members.split(";") if m.strip()]
+            e, warns = add_expense(store, day, payer, amount, names, memo=memo)
+        except (ValueError, csv.Error) as exc:
+            errors.append((no, str(exc)))
+            continue
+        added.append(e["id"])
+        warnings.extend((no, w) for w in warns)
+    return added, errors, warnings
