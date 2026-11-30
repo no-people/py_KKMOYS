@@ -6,7 +6,8 @@ run 은 자료를 바꿨으면 True 를 돌려준다(통합 실행 틀이 그때
 """
 
 from ..common import dates, money, textfmt
-from ..features import budget
+from ..features import budget, settle
+from ..common.queries import active_members
 
 GROUP = 'budget'
 
@@ -37,7 +38,7 @@ def add_parser(sub, period_args):
     bank.add_argument("--treasurer", help="출금을 기록할 총무 이름(기본값: 설정 파일)")
     unpaid = grp.add_parser("unpaid", help="그달 1일 또는 말일 회원의 회비 미납 목록")
     unpaid.add_argument("--month", required=True, help="YYYY-MM")
-    deduction = grp.add_parser("deduction", help="월별 회비 부족액(차감 대상) 조회")
+    deduction = grp.add_parser("deduction", help="월별 정산 잔액·회비 부족액·차감 후 잔액 조회")
     deduction.add_argument("--month", required=True, help="YYYY-MM")
     return grp
 
@@ -103,9 +104,19 @@ def run(c, args, cfg, store, out):
         return False
     if c == "deduction":
         amounts = budget.dues_deduction(store, cfg, args.month)
-        for name, amount in amounts.items():
-            out(f"{name}: 회비 차감 예정액 {money.fmt(amount)}원")
-        if not amounts:
-            out("회비 차감 대상이 없습니다.")
+        start, end = dates.month_range(*dates.parse_month(args.month))
+        balances = settle.balances(store, start, end)
+        names = set(balances) | set(amounts) | set(active_members(store, start)) | set(active_members(store, end))
+        rows = []
+        for member in store.data.get("members", []):
+            name = member["name"]
+            if name in names:
+                balance = balances.get(name, {}).get("balance", 0)
+                missing = amounts.get(name, 0)
+                rows.append([name, balance, missing, balance - missing])
+        monthly = money.to_won(cfg["dues"]["monthly"])
+        out(f"기간: {dates.fmt(start)} ~ {dates.fmt(end)}, 월 회비 {money.fmt(monthly)}원")
+        out(textfmt.table(["이름", "정산 잔액", "모자란 회비", "차감 후 잔액"], rows, numeric={1, 2, 3}))
+        out(f"회비 차감 합계 {money.fmt(sum(amounts.values()))}원은 모임 통장 몫입니다(입금은 budget pay 로 기록).")
         return False
     raise ValueError(f"모르는 예산·회비 명령입니다: {c}")

@@ -91,14 +91,23 @@ class DuesDeductionTest(StoreCase):
         self.pay(LEE, 20000)
         self.pay(PARK, 25000)
         before = copy.deepcopy(self.store.data)
-        self.assertEqual(self.command("--month", "2026-11"),
-                         (0, [f"{KIM}: 회비 차감 예정액 1,000원"], ""))
+        code, lines, error = self.command("--month", "2026-11")
+        self.assertEqual((code, error), (0, ""))
+        text = "\n".join(lines)
+        rows = [line.split() for line in text.splitlines() if line.startswith(tuple(NAMES))]
+        self.assertEqual(rows, [[KIM, "0", "1,000", "-1,000"],
+                                [LEE, "0", "0", "0"], [PARK, "0", "0", "0"]])
+        self.assertIn("회비 차감 합계 1,000원", text)
         self.assertEqual(self.store.data, before)
 
     def test_cli_no_deduction(self):
         self.cfg["dues"]["monthly"] = 0
-        self.assertEqual(self.command("--month", "2026-11"),
-                         (0, ["회비 차감 대상이 없습니다."], ""))
+        code, lines, error = self.command("--month", "2026-11")
+        self.assertEqual((code, error), (0, ""))
+        text = "\n".join(lines)
+        rows = [line.split() for line in text.splitlines() if line.startswith(tuple(NAMES))]
+        self.assertEqual(rows, [[name, "0", "0", "0"] for name in NAMES])
+        self.assertIn("회비 차감 합계 0원", text)
 
     def test_cli_invalid_month_returns_one_error_line(self):
         code, lines, error = self.command("--month", "2026-13")
