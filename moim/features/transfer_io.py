@@ -114,7 +114,8 @@ def roundtrip_check(store, path, start=None, end=None, category=None):
     raise NotImplementedError("이 함수를 구현한다")
 
 
-def _parse_members_and_weights(raw_members, raw_weights, active_set):
+def _parse_members_and_weights(raw_members, raw_weights, active_list):
+    active_set = set(active_list)
     if raw_members:
         members = [m.strip() for m in raw_members.split(",") if m.strip()]
         if not members:
@@ -125,7 +126,7 @@ def _parse_members_and_weights(raw_members, raw_weights, active_set):
         if inactive:
             raise ValueError(f"그날 활동 회원이 아닌 참여자가 있습니다: {', '.join(inactive)}")
     else:
-        members = sorted(active_set)
+        members = list(active_list)
         if not members:
             raise ValueError("그날 활동 중인 회원이 없습니다")
 
@@ -185,8 +186,7 @@ def import_csv(store, path, mapping=None, encoding=None, preview=False):
                 raise ValueError(f"확정된 기간의 날짜입니다: {day}")
 
             active = active_members(store, day)
-            active_set = set(active)
-            if payer not in active_set:
+            if payer not in set(active):
                 raise ValueError(f"그날 활동 회원이 아닙니다: {payer}")
 
             raw_category = (row.get("category") or "").strip()
@@ -194,7 +194,7 @@ def import_csv(store, path, mapping=None, encoding=None, preview=False):
             members, weights = _parse_members_and_weights(
                 (row.get("members") or "").strip(),
                 (row.get("weights") or "").strip(),
-                active_set,
+                active,
             )
             memo = (row.get("memo") or "").strip()
 

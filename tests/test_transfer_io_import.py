@@ -47,14 +47,39 @@ class TestTransferIoImport(StoreCase):
         }
         res = transfer_io.import_csv(self.store, csv_path, mapping=mapping)
         self.assertEqual(res["encoding"], "cp949")
-        self.assertEqual(res["added"], list((2, 3)), res)
-        self.assertEqual(res["duplicates"], list((3, 4)), res)
-        self.assertEqual(len(res["errors"]), 2, res)
+        self.assertEqual(res["added"], list((2, 3)))
+        self.assertEqual(res["duplicates"], list((3, 4)))
+        self.assertEqual(len(res["errors"]), 2)
         first_err, second_err = res["errors"]
         first_err_line, _ = first_err
         second_err_line, _ = second_err
         self.assertEqual((first_err_line, second_err_line), (5, 6))
         self.assertEqual(len(self.store.data["expenses"]), 3)
+
+    def test_import_csv_preserves_roster_order_and_leave_boundary(self):
+        self.store.data["members"] = [
+            {"name": "이서연", "joined": "2026-01-01", "left": None},
+            {"name": "김민수", "joined": "2026-01-01", "left": None},
+            {"name": "박지훈", "joined": "2026-01-01", "left": "2026-11-10"},
+        ]
+        csv_path = self.path("roster_order.csv")
+        csv_lines = (
+            "date,payer,amount,memo",
+            "2026-11-10,박지훈,101,탈퇴일 당일 101원",
+            "2026-11-11,박지훈,500,탈퇴 다음 날 오류",
+        )
+        with open(csv_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(csv_lines) + "\n")
+
+        res = transfer_io.import_csv(self.store, csv_path)
+        self.assertEqual(res["added"], list((1,)))
+        self.assertEqual(len(res["errors"]), 1)
+        (imported,) = self.store.data["expenses"]
+        self.assertEqual(imported["members"], list(("이서연", "김민수", "박지훈")))
+
+        res_again = transfer_io.import_csv(self.store, csv_path)
+        self.assertEqual(res_again["added"], list())
+        self.assertEqual(res_again["duplicates"], list((2,)))
 
     def test_import_csv_preview_does_not_mutate_store(self):
         csv_path = self.path("preview.csv")
@@ -68,8 +93,8 @@ class TestTransferIoImport(StoreCase):
             f.write("\n".join(csv_lines) + "\n")
 
         res = transfer_io.import_csv(self.store, csv_path, preview=True)
-        self.assertEqual(res["added"], list((2, 3)), res)
-        self.assertEqual(len(res["errors"]), 1, res)
+        self.assertEqual(res["added"], list((2, 3)))
+        self.assertEqual(len(res["errors"]), 1)
         self.assertEqual(self.store.data["expenses"], list())
 
     def test_cli_import_csv_preview_and_apply(self):
