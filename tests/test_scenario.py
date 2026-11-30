@@ -17,7 +17,7 @@ import unittest
 from helpers import StoreCase
 
 from moim import cli
-from moim.common import ledger, queries
+from moim.common import ledger, money, queries
 from moim.common.rules import UNCATEGORIZED
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,9 +26,8 @@ MONTH, START, END = "2026-11", "2026-11-01", "2026-11-30"
 # 기능 파일·명령 뼈대가 아직 구현 전일 때 나오는 문구
 NOT_IMPLEMENTED = ("아직 만들지 않은 명령입니다", "아직 구현되지 않은 기능입니다")
 # 6장 시나리오 명령 중 아직 main 에 없는 것. 이 명령의 "invalid choice" 만 건너뛰고, 그 밖의 이름 오류는 실패시킨다.
-# 이름은 각 담당 브랜치 기준(report: 민기슬 feat/report, io: 오재원 feat/io-export-basic). 병합되면 여기서 뺀다.
-PENDING = {("init",), ("member", "load"), ("exp", "import-lines"), ("report", "month"),
-           ("io", "export-csv"), ("io", "verify")}
+# 이름은 담당 브랜치 기준(member load: 오재원). 병합되면 여기서 뺀다.
+PENDING = {("member", "load")}
 
 
 class ScenarioCase(StoreCase):
@@ -36,13 +35,23 @@ class ScenarioCase(StoreCase):
 
     def setUp(self):
         super().setUp()
+        self.skipped = []   # 건너뛴 단계(step 이 채운다)
         self.sample = self.path("sample")
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_data.py"), self.sample,
                         "--month", MONTH], check=True, stdout=subprocess.DEVNULL)
         self.config = self.path("config.json")
+        self.write_config()
+
+    def write_config(self):
+        """시나리오 설정을 쓴다. 설정 파일이 이미 있으면(init 이 만든 기본값) 그 위에 덧붙인다."""
+        cfg = {}
+        if os.path.exists(self.config):
+            with open(self.config, encoding="utf-8") as f:
+                cfg = json.load(f)
+        cfg.update({"data": self.store.path, "rules": self.cfg["rules"], "treasurer": "김민수",
+                    "members_file": os.path.join(self.sample, "members.txt")})
         with open(self.config, "w", encoding="utf-8") as f:
-            json.dump({"data": self.store.path, "rules": self.cfg["rules"], "treasurer": "김민수",
-                       "members_file": os.path.join(self.sample, "members.txt")}, f, ensure_ascii=False)
+            json.dump(cfg, f, ensure_ascii=False)
 
     def run_cli(self, *argv):
         """명령을 실행해 (종료 코드, 출력 줄 목록, 오류 문자열)을 돌려준다."""
@@ -77,20 +86,30 @@ class ScenarioCase(StoreCase):
             self.skipped.append(f"{' '.join(argv[:2])} ({reason})")
             return None
         self.assertEqual(code, 0, f"{' '.join(argv)} 실패: {err}")
-        return lines
+        return "\n".join(lines).splitlines()   # 여러 줄을 한 번에 내는 명령(report)도 한 줄씩
 
     def sample_rows(self):
         with open(os.path.join(self.sample, "expenses.csv"), encoding="utf-8") as f:
             return list(csv.reader(f))
 
-    def insert_sample(self):
-        """exp import-lines 대신 공통 함수로 명부·지출을 넣는다(명령이 생기기 전까지 쓰는 길)."""
+    def insert_members(self):
+        """member load 대신 연습 명부를 자료 파일에 넣는다(명령이 생기기 전까지 쓰는 길)."""
+        self.store.load()   # 앞 단계 명령이 저장한 파일을 다시 읽는다
         with open(os.path.join(self.sample, "members.txt"), encoding="utf-8") as f:
             self.store.data["members"] = [{"name": n, "joined": j, "left": None}
                                           for n, j in (line.strip().split(",") for line in f if line.strip())]
+        self.store.save()
+
+    def insert_expenses(self):
+        """exp import-lines 대신 공통 함수(ledger.insert)로 연습 지출을 넣는다."""
+        self.store.load()
         for day, payer, amount, members, memo in self.sample_rows():
             ledger.insert(self.store, day, payer, amount, members.split(";"), memo)
         self.store.save()
+
+    def insert_sample(self):
+        self.insert_members()
+        self.insert_expenses()
 
 
 class SampleDataTest(ScenarioCase):
@@ -105,24 +124,49 @@ class SampleDataTest(ScenarioCase):
 
 
 class FullScenarioTest(ScenarioCase):
-    """6장 순서: (init) → member load → exp import-lines → cat → report → settle → budget import-bank → io.
+    """6장 순서: init → member load → exp import-lines → cat → report → settle → budget import-bank → io.
     구현 전인 단계는 적어 두고 다음 단계로 넘어가, 된 단계는 모두 실행한다. 마지막에 건너뛴 단계를 알린다.
-    init 은 setUp 이 config.json 을 직접 쓰므로 구현되기 전까지 뺀다(11/30 전체 통과 목표)."""
+    보고서·정산·내보내기의 합계가 모두 기간 합계(period_total)와 같은지 본다."""
+
+    def total(self):
+        self.store.load()   # 명령이 저장한 파일을 다시 읽는다
+        return queries.period_total(self.store, START, END)
 
     def test_full_flow(self):
-        self.skipped = []
-        loaded = self.step("member", "load") is not None
-        loaded = self.step("exp", "import-lines", os.path.join(self.sample, "expenses.csv")) is not None and loaded
-        if not loaded:
-            self.insert_sample()   # 명령이 생기기 전까지는 공통 함수로 명부·지출을 넣는다
+        # init: setUp 이 쓴 설정 파일을 지우고 init 으로 만든 뒤 시나리오 값을 덧붙인다
+        os.remove(self.config)
+        self.assertEqual(self.cli_ok("init")[0], f"설정 파일을 만들었습니다: {self.config}")
+        self.write_config()
+        # 명부·지출은 따로 판단한다(한쪽 명령만 먼저 생겨도 두 번 넣지 않게)
+        if self.step("member", "load") is None:
+            self.insert_members()
+        if self.step("exp", "import-lines", os.path.join(self.sample, "expenses.csv")) is None:
+            self.insert_expenses()
+        total = self.total()
+        self.assertEqual(total, sum(int(r[2]) for r in self.sample_rows()))   # 연습 자료 40건 그대로
         self.step("cat", "add", "식비", "--keywords", "저녁", "점심", "김밥", "간식", "음료")
         self.step("cat", "apply")
-        self.step("report", "month", "--month", MONTH)
-        self.step("settle", "balance", "--month", MONTH)
+        self.assertEqual(self.total(), total)   # 다시 분류해도 합계는 그대로
+        report = self.step("report", "month", "--month", MONTH)
+        if report is not None:
+            # 총 지출, 분류별 표·인원별 표의 합계 줄이 모두 기간 합계와 같다
+            self.assertIn(f"총 지출: {money.fmt(total)}", report)
+            self.assertIn(["합계", "40", money.fmt(total)], [line.split() for line in report])
+            self.assertIn(["합계", money.fmt(total)], [line.split() for line in report])
+        balance = self.step("settle", "balance", "--month", MONTH)
+        if balance is not None:
+            # 낸 돈 열의 합 = 기간 합계, 잔액 합계는 0(규약 2 나머지 1원까지 나눈 결과)
+            self.assertEqual(balance[-1], "잔액 합계: 0")
+            self.assertEqual(sum(money.to_won(line.split()[1]) for line in balance[2:-1]), total)
         self.step("budget", "import-bank", os.path.join(self.sample, "bank_202611.csv"))
+        total = self.total()   # 은행 출금이 지출로 들어오면 합계가 바뀐다
         out = self.path("out.csv")
-        if self.step("io", "export-csv", out) is not None:
-            self.step("io", "verify", out)
+        exported = self.step("io", "export-csv", out, "--month", MONTH)
+        if exported is not None:
+            self.assertIn(f"합계 {money.fmt(total)}원", exported[-1])
+            verify = self.step("io", "verify", out, "--month", MONTH)
+            if verify is not None:   # verify 는 불일치여도 종료 코드 0 이므로 문장으로 확인
+                self.assertEqual(verify[-1], f"검증 일치: 파일 {money.fmt(total)}원 / 기록 {money.fmt(total)}원")
         if self.skipped:
             self.skipTest("건너뛴 단계: " + " / ".join(self.skipped))
 
@@ -140,6 +184,10 @@ class CategoryTotalsMatchTest(ScenarioCase):
 
     def test_amount_sum_equals_period_total(self):
         totals = queries.category_totals(self.store, START, END)
+        # 키워드(저녁·점심·김밥 / 대관)에 맞는 건수·금액, 나머지는 미분류
+        self.assertEqual(totals["식비"], {"count": 17, "amount": 821200})
+        self.assertEqual(totals["장소"], {"count": 2, "amount": 94500})
+        self.assertEqual(totals[UNCATEGORIZED]["count"], 21)
         self.assertEqual(sum(v["amount"] for v in totals.values()),
                          queries.period_total(self.store, START, END))
         self.assertEqual(sum(v["count"] for v in totals.values()), 40)
