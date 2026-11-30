@@ -594,6 +594,48 @@ python -m moim --config config.json cat unfix 2
 
 ---
 
+### 규칙 겹침 검사: `overlaps`
+
+<!-- 함수: overlaps -->
+
+같은 키워드가 들어간 규칙 쌍을 보여 줍니다. 대소문자를 구분하지 않으며, 규칙 번호는 `cat list`와 같이 0부터 시작합니다.
+
+**명령 사용**
+
+빈 규칙 파일에서 아래 순서로 실행합니다.
+
+```powershell
+python -m moim cat add 식비 --keywords 저녁
+python -m moim cat add 회식 --keywords 저녁
+python -m moim cat overlaps
+```
+
+**출력 예** (`overlaps`)
+
+```text
+0. 식비 ↔ 1. 회식  키워드: 저녁
+겹침 1건
+```
+
+**출력 예** — 겹침이 없을 때
+
+```text
+겹치는 규칙이 없습니다
+```
+
+**오류 예**
+
+| 입력 | 출력 |
+|---|---|
+| `rules.json`이 `[{"category": 5}]`인 상태에서 `python -m moim cat overlaps` | `오류: 규칙 파일의 0번 규칙 형식이 잘못되었습니다` |
+
+**참고**
+
+- 조회는 자료 파일과 규칙 파일을 바꾸지 않습니다. 잘못된 규칙 파일은 오류 한 줄과 종료 코드 1로 안내합니다.
+- 실제 하위 명령 이름은 복수형 `overlaps`입니다.
+
+---
+
 ## 보고서 (`report`)
 
 지출 합계를 월별·기간별로, 그리고 분류별·사람별(낸 돈 기준)로 보여 줍니다.
