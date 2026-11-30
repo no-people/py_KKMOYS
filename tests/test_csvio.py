@@ -105,12 +105,42 @@ class TestCsvio(unittest.TestCase):
             csvio.read_csv_rows(empty_path, mapping={"출금액": "out"})
         self.assertIn("열이 없습니다: 출금액", str(cm_empty.exception))
 
+    def test_read_csv_rows_multiple_missing_columns_message(self):
+        path = self._path("multi_missing.csv")
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write("거래일자,적요\n2026-11-01,점심\n")
+
+        with self.assertRaises(ValueError) as cm:
+            csvio.read_csv_rows(path, mapping={"거래일자": "date", "출금액": "out", "입금액": "in"})
+        msg = str(cm.exception)
+        self.assertIn("열이 없습니다:", msg)
+        self.assertIn("출금액", msg)
+        self.assertIn("입금액", msg)
+
+    def test_read_csv_rows_header_only_mapping_missing(self):
+        path = self._path("header_only.csv")
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write("거래일자,적요\n")
+
+        with self.assertRaises(ValueError) as cm:
+            csvio.read_csv_rows(path, mapping={"거래일자": "date", "출금액": "out"})
+        self.assertIn("열이 없습니다: 출금액", str(cm.exception))
+
+        self.assertEqual(csvio.read_csv_rows(path, mapping={"거래일자": "date"}), ("utf-8-sig", list()))
+
+    def test_read_csv_rows_blank_header_name_raises(self):
+        path = self._path("blank_header.csv")
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write("a,,b\n1,2,3\n")
+        with self.assertRaises(ValueError):
+            csvio.read_csv_rows(path)
+
     def test_read_csv_rows_bank_spec_example(self):
         path = self._path("bank_spec.csv")
         content = (
-            "거래일자,적요,출금액,입금액,잔액\n"
-            "2026-11-01,점심 식대,12000,,188000\n"
-            "2026-11-02,김민수 회비,,20000,208000\n"
+            "거래일자,거래시각,적요,출금액,입금액,잔액\n"
+            "2026.11.01,09:10,이서연,,20000,20000\n"
+            '2026.11.03,19:42,회의 후 저녁,"48,000",,-28000\n'
         )
         with open(path, "w", encoding="cp949", newline="") as f:
             f.write(content)
@@ -120,9 +150,11 @@ class TestCsvio(unittest.TestCase):
             mapping={"거래일자": "date", "적요": "memo", "출금액": "out", "입금액": "in"},
         )
         self.assertEqual(enc, "cp949")
-        first_row, second_row = rows
-        self.assertEqual(first_row, (2, {"date": "2026-11-01", "memo": "점심 식대", "out": "12000", "in": "", "잔액": "188000"}))
-        self.assertEqual(second_row, (3, {"date": "2026-11-02", "memo": "김민수 회비", "out": "", "in": "20000", "잔액": "208000"}))
+        expected = [
+            (2, {"date": "2026.11.01", "거래시각": "09:10", "memo": "이서연", "out": "", "in": "20000", "잔액": "20000"}),
+            (3, {"date": "2026.11.03", "거래시각": "19:42", "memo": "회의 후 저녁", "out": "48,000", "in": "", "잔액": "-28000"}),
+        ]
+        self.assertEqual(rows, expected)
 
     def test_read_csv_rows_header_trim_reordered_columns_and_explicit_encoding(self):
         path = self._path("reordered_cp949.csv")
