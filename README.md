@@ -334,7 +334,7 @@ python -m moim exp restore 2
 **명령 사용**
 
 ```powershell
-python -m moim exp edit 1 --amount 30000 --memo "회의 후 저녁(수정)"
+python -m moim exp edit 1 --amount 32000 --memo "회의 후 저녁(재수정)"
 python -m moim exp undo 1
 ```
 
@@ -342,8 +342,8 @@ python -m moim exp undo 1
 
 ```text
 지출 되돌림 1번 (가장 최근 수정 이전으로)
-  금액: 30,000원 → 36,000원
-  메모: 회의 후 저녁(수정) → 회의 후 저녁
+  금액: 32,000원 → 30,000원
+  메모: 회의 후 저녁(재수정) → 회의 후 저녁(수정)
 ```
 
 **오류 예**
