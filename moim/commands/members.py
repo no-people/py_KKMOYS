@@ -20,6 +20,8 @@ def add_parser(sub, period_args):
     s.add_argument("name", help="이름")
     s.add_argument("left", help="탈퇴일 YYYY-MM-DD")
     grp.add_parser("list", help="명부 보기")
+    s = grp.add_parser("load", help="명부 텍스트 파일에서 회원 일괄 불러오기")
+    s.add_argument("path", nargs="?", default=None, help="명부 파일 경로 (생략 시 설정 파일의 members_file 사용)")
     return grp
 
 
@@ -43,5 +45,12 @@ def run(c, args, cfg, store, out):
             out("  ".join(pad(v, ws[i]) for i, v in enumerate(r)).rstrip())
         out(f"모두 {len(rows)}명")
         return False
+    if c == "load":
+        target = args.path if args.path is not None else cfg.get("members_file")
+        if not target:
+            raise ValueError("명부 파일 경로를 지정하거나 설정 파일에 members_file 을 적어 주세요")
+        res = expenses.load_members_file(store, target)
+        out(f"명부 불러오기: 추가 {len(res['added'])}명, 건너뜀 {len(res['skipped'])}명 ({target})")
+        return bool(res["added"])
     out(f"아직 만들지 않은 명령입니다: {GROUP} {c or ''}".rstrip())
     return False
