@@ -59,7 +59,7 @@ def add_parser(sub, period_args):
     s = grp.add_parser("import-lines", help="파일의 여러 줄을 한꺼번에 입력(UTF-8)")
     s.add_argument("path", help="한 줄 형식: 날짜,낸 사람,금액,참여자1;참여자2,메모 ('#' 줄·빈 줄 건너뜀)")
 
-    s = grp.add_parser("undo", help="그 지출의 가장 최근 수정 되돌리기")
+    s = grp.add_parser("undo", help="그 지출의 가장 최근 수정 되돌리기(한 단계만)")
     s.add_argument("eid", type=int, help="지출 번호")
     return grp
 
