@@ -1,4 +1,4 @@
-"""정산 연동 전 계산 계약: 월별 회비 부족액, 읽기 전용."""
+"""월별 회비 부족액 계산, 읽기 전용."""
 import copy
 import contextlib
 import io

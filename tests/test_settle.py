@@ -1,7 +1,9 @@
 """기능 4 정산 테스트. 공통 함수 queries.is_locked 와 자료 항목 locks 포함."""
 
 import argparse
+import contextlib
 import datetime as dt
+import io
 import json
 from unittest import mock
 
@@ -296,6 +298,15 @@ class ExpenseSharesTest(StoreCase):
         # 규격 3-8 예: 100원, 낸 사람 이서연 → 남는 1원은 이서연
         self.assertEqual(queries.expense_shares(self._e()), {"김민수": 33, "이서연": 34, "박지훈": 33})
 
+    def test_broken_expense_value_error(self):
+        # 규격 3-8 오류: 사전이 아니거나 amount·members·payer 가 없으면 KeyError·TypeError 가 아니라 ValueError
+        for e, msg in [("x", "^지출 형식이 잘못되었습니다: 'x'$"), (None, "^지출 형식이 잘못되었습니다: None$"),
+                       ({"amount": 1, "members": ["가"]}, "^지출에 payer 항목이 없습니다$"),
+                       ({"payer": "가"}, "^지출에 amount·members 항목이 없습니다$")]:
+            with self.subTest(e=e), self.assertRaisesRegex(ValueError, msg):
+                queries.expense_shares(e)
+        self.assertEqual(queries.expense_shares({"amount": 2, "members": ["가", "나"], "payer": "가"}), {"가": 1, "나": 1})
+
     def test_weights_used(self):
         e = self._e(amount=101, payer="박지훈", weights={"김민수": 2, "이서연": 1, "박지훈": 1})
         self.assertEqual(queries.expense_shares(e), {"김민수": 50, "이서연": 25, "박지훈": 26})
@@ -488,6 +499,30 @@ class BalancesTest(StoreCase):
 
     def rows(self):
         return settle.balances(self.store, self.S, self.E)
+
+    def test_broken_expense_one_line_error(self):
+        # 금액이 Infinity·낸 사람 키 없음이어도 트레이스백 대신 member_shares 의 "N번 지출을 나눌 수 없습니다"
+        e = self._add("2026-11-12", self.KIM, 3000)
+        for key, value, msg in [("amount", "Infinity", "^1번 지출을 나눌 수 없습니다: 금액 형식이 잘못되었습니다: Infinity$"),
+                                ("payer", None, "^1번 지출을 나눌 수 없습니다: ")]:
+            old = e[key]
+            if value is None:
+                del e[key]
+            else:
+                e[key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, msg):
+                self.rows()
+            e[key] = old
+        e["amount"] = "Infinity"
+        self.store.save()
+        config = self.path("config.json")
+        with open(config, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = cli.main(["--config", config, "settle", "balance", "--month", "2026-11"], out=[].append)
+        self.assertEqual((code, err.getvalue()),
+                         (1, "오류: 1번 지출을 나눌 수 없습니다: 금액 형식이 잘못되었습니다: Infinity\n"))
 
     def test_basic_balance(self):
         # 기본 테스트 F4 test_balance 와 같은 값: 9,000 을 3명이 → 김민수 낸 돈 9000, 부담 3000, 잔액 6000
@@ -895,6 +930,18 @@ class LockPeriodTest(StoreCase):
         lock = settle.lock_period(self.store, dt.date(2028, 2, 1), dt.date(2028, 2, 29))
         self.assertEqual(lock, {"start": "2028-02-01", "end": "2028-02-29"})
 
+    def test_broken_lock_item_without_is_locked_check(self):
+        # 공통 is_locked 가 형식 검사를 하지 않는 판(채점 때 정상 판으로 바꿔 끼움)이어도 트레이스백 대신 ValueError
+        with mock.patch.object(settle, "is_locked", return_value=False):
+            good = {"start": "2026-11-01", "end": "2026-11-30"}
+            for broken, msg in [(["x"], "확정 기간이 잘못되었습니다: 'x'"), ([{"start": "2026-11-01"}], "날짜가 잘못되었습니다"),
+                                ([None], "확정 기간이 잘못되었습니다: None"),
+                                ([good, "x"], "확정 기간이 잘못되었습니다: 'x'"),   # 같은 기간이 앞에 있어도 뒤를 검사
+                                ("2026-11", "^자료 파일의 locks 형식이 잘못되었습니다$"), (5, "locks 형식"), ({"a": 1}, "locks 형식")]:
+                self.store.data["locks"] = broken
+                with self.subTest(locks=broken), self.assertRaisesRegex(ValueError, msg):
+                    settle.lock_period(self.store, "2026-11-01", "2026-11-30")
+
     def test_old_locks_null_or_missing(self):
         self.store.data["locks"] = None
         settle.lock_period(self.store, "2026-11-01", "2026-11-30")
@@ -945,6 +992,21 @@ class TransfersFormatTest(StoreCase):
         loaded = Store(self.store.path).load().data["transfers"]
         self.assertEqual(loaded, [t])
         self.assertIs(type(loaded[0]["amount"]), int)
+
+    def test_broken_record_message_and_scope(self):
+        # locks·recurring 과 같은 문구("자료 파일의 N번째 …이 잘못되었습니다: 한국어 이유"), 기간 밖 기록도 검사
+        good = {"date": "2026-11-12", "from": "박지훈", "to": "김민수", "amount": 1000}
+        cases = [("junk", "항목이 사전\\(dict\\)이 아닙니다"), ({"date": "2026-12-05"}, "date·from·to·amount 가 있어야 합니다"),
+                 ({**good, "date": "2026-12-05", "amount": "abc"}, "금액 형식이 잘못되었습니다: abc"),
+                 ({**good, "date": "2026-12-05", "amount": "Infinity"}, "금액 형식이 잘못되었습니다: Infinity"),
+                 ({**good, "date": "12월"}, "날짜가 잘못되었습니다")]
+        for broken, reason in cases:
+            self.store.data["transfers"] = [good, broken]
+            for f in (lambda: settle.balances(self.store, "2026-11-01", "2026-11-30"),
+                      lambda: settle.lock_period(self.store, "2026-11-01", "2026-11-30")):
+                with self.subTest(broken=broken), self.assertRaisesRegex(ValueError, "^자료 파일의 2번째 송금 기록이 잘못되었습니다: " + reason):
+                    f()
+        self.assertEqual(self.store.data["locks"], [])
 
     def test_old_file_without_transfers(self):
         # transfers 가 생기기 전의 옛 자료 파일도 읽으면 기본값 [] 로 채워진다
@@ -1043,6 +1105,15 @@ class RecurringTest(StoreCase):
         self.assertEqual(skipped, [(1, "2026-12", "정산이 확정된 기간입니다: 2026-12-31")])
         self.assertEqual(self.store.data["recurring"][0]["made"], ["2026-11", "2027-01"])   # 12월은 남김
 
+    def test_broken_locks_is_error_not_skip(self):
+        # locks 가 깨졌으면 record_transfer·exclude_member·lock_period 처럼 오류로 멈춘다(건너뜀·종료 코드 0 이 아님)
+        self.add()
+        for broken in ("2026-12", [{"start": "2026-12-01"}], ["x"]):
+            self.store.data["locks"] = broken
+            with self.subTest(locks=broken), self.assertRaisesRegex(ValueError, "locks 형식|확정 기간이 잘못"):
+                settle.run_recurring_report(self.store, "2026-12-31")
+            self.assertEqual((self.store.data["expenses"], self.store.data["recurring"][0]["made"]), ([], []))
+
     def test_left_member_month_skipped(self):
         self.add()
         self.store.member(self.PARK)["left"] = "2026-12-15"   # 탈퇴일 당일까지 회원(규약 4)
@@ -1138,8 +1209,7 @@ class RecordTransferTest(StoreCase):
     def test_rejects(self):
         cases = [({"frm": self.KIM}, "보낸 사람과 받은 사람이 같습니다"), ({"frm": " "}, "이름이 잘못되었습니다"),
                  ({"to": None}, "이름이 잘못되었습니다"), ({"date": "2026-11-31"}, "날짜가 잘못되었습니다"),
-                 ({"frm": "없는사람"}, "명부에 없는 사람입니다: 없는사람"),
-                 ({"date": "2026-08-31"}, "그날 회원이 아닙니다: 박지훈 \\(2026-08-31\\)")]
+                 ({"frm": "없는사람"}, "명부에 없는 사람입니다: 없는사람"), ({"to": "없는사람"}, "명부에 없는 사람입니다: 없는사람")]
         cases += [({"amount": a}, "금액 형식이 잘못되었습니다") for a in ("abc", "NaN", "Infinity", True, None)]
         cases += [({"amount": a}, "송금액은 0원보다 커야 합니다") for a in (0, -1, "0.4")]
         for kw, msg in cases:
@@ -1147,14 +1217,18 @@ class RecordTransferTest(StoreCase):
                 self.rec(**kw)
         self.assertEqual(self.store.data["transfers"], [])   # 거부하면 아무것도 남기지 않는다
 
-    def test_left_member_until_left_day(self):
-        # 규약 4: 탈퇴일 당일까지 회원
-        self.store.member(self.PARK)["left"] = "2026-11-25"
-        self.rec(date="2026-11-25")
-        with self.assertRaisesRegex(ValueError, "그날 회원이 아닙니다: 박지훈 \\(2026-11-26\\)"):
-            self.rec(date="2026-11-26")
-        with self.assertRaisesRegex(ValueError, "그날 회원이 아닙니다: 박지훈"):
-            self.rec(date="2026-11-26", frm=self.KIM, to=self.PARK)   # 받는 사람도 검사
+    def test_left_member_can_settle_after_leaving(self):
+        # 명부에만 있으면 된다: 탈퇴한 뒤에도 남은 잔액을 갚거나(보냄) 돌려받는(받음) 송금을 기록할 수 있다
+        self.store.member(self.PARK)["left"] = "2026-11-15"
+        self.rec(date="2026-11-30")
+        self.rec(date="2026-12-10", frm=self.KIM, to=self.PARK, amount=1000)
+        self.rec(date="2026-08-31")   # 가입일(2026-09-01) 전 날짜도 명부에 있으면 기록
+        self.assertEqual(len(self.store.data["transfers"]), 3)
+        rows = settle.balances(self.store, "2026-11-01", "2026-11-30")
+        self.assertEqual(rows[self.PARK]["sent"], 30000)   # 탈퇴 뒤 송금도 그 기간 잔액에 반영
+        # 송금은 송금 날짜가 든 기간에 반영: 12-10 송금은 12월, 08-31 송금은 8월
+        self.assertEqual(settle.balances(self.store, "2026-12-01", "2026-12-31")[self.PARK]["received"], 1000)
+        self.assertEqual(settle.balances(self.store, "2026-08-01", "2026-08-31")[self.PARK]["sent"], 30000)
 
     def test_locked_period_refused(self):
         settle.lock_period(self.store, "2026-11-01", "2026-11-30")
@@ -1242,7 +1316,7 @@ class StatementTest(StoreCase):
         # member_shares(settle balance)와 같은 문구: 트레이스백 대신 "N번 지출을 나눌 수 없습니다"
         del self.store.get_expense(3)["members"]
         for f in (lambda: self.st(self.PARK), lambda: queries.member_shares(self.store, "2026-11-01", "2026-11-30")):
-            with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다: 'members'$"):
+            with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다: 지출에 members 항목이 없습니다$"):
                 f()
         self.store.get_expense(3)["members"] = None
         with self.assertRaisesRegex(ValueError, "^3번 지출을 나눌 수 없습니다"):
@@ -1386,6 +1460,12 @@ class ExcludeMemberTest(StoreCase):
         self.assertEqual((e["payer"], e["members"], e["weights"]), (self.KIM, [self.LEE, self.PARK], {self.LEE: 2, self.PARK: 1}))
         self.assertEqual(queries.expense_shares(e), {self.LEE: 667, self.PARK: 333})
         self.assertEqual(settle.balances(self.store, "2026-11-13", "2026-11-13")[self.KIM]["balance"], 1000)
+
+    def test_missing_date_is_value_error(self):
+        del self.store.get_expense(1)["date"]   # 깨진 자료: 트레이스백(KeyError) 대신 이유를 담은 ValueError
+        with self.assertRaisesRegex(ValueError, "^1번 지출: 날짜가 잘못되었습니다"):
+            settle.exclude_member(self.store, 1, self.PARK)
+        self.assertEqual(len(self.store.get_expense(1)["members"]), 3)
 
     def test_rejects_and_unchanged(self):
         self.store.data["expenses"].append(dict(self.e, id=2, members=[self.KIM], deleted=False))
