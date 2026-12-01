@@ -12,7 +12,7 @@ KIM, LEE, PARK = NAMES
 
 class TestMemberLoad(StoreCase):
     def test_load_members_file_adds_new_and_trailing_comma(self):
-        kim_joined = self.store.data["members"]["joined"]
+        kim_joined = self.store.data["members"][0]["joined"]
         members_txt = self.path("members.txt")
         lines = (
             "# 모임 회원 명부",
@@ -36,7 +36,7 @@ class TestMemberLoad(StoreCase):
         self.assertEqual(by_name["정하늘"]["left"], "2026-11-20")
 
     def test_load_members_file_applies_leave_and_reports_already_left(self):
-        kim_joined = self.store.data["members"]["joined"]
+        kim_joined = self.store.data["members"][0]["joined"]
         members_txt = self.path("leave_update.txt")
         lines = (
             f"{KIM},{kim_joined},2026-11-25",
@@ -49,12 +49,12 @@ class TestMemberLoad(StoreCase):
         self.assertEqual(added, [])
         self.assertEqual(left_applied, [KIM])
         self.assertEqual(len(errors), 1)
-        self.assertEqual(errors, 2)
+        self.assertEqual(errors[0][0], 2)
 
         added2, left_applied2, errors2 = expenses.load_members_file(self.store, members_txt)
         self.assertEqual(added2, [])
         self.assertEqual(left_applied2, [])
-        self.assertEqual([lineno for lineno, _ in errors2],)
+        self.assertEqual([lineno for lineno, _ in errors2], [1, 2])
 
     def test_load_members_file_cp949_encoding(self):
         cp949_txt = self.path("members_cp949.txt")
@@ -116,7 +116,7 @@ class TestMemberLoad(StoreCase):
         self.assertEqual(err_code, 1)
         err_lines = err_buf.getvalue().strip().splitlines()
         self.assertEqual(len(err_lines), 1)
-        self.assertTrue(err_lines.startswith("오류:"))
+        self.assertTrue(err_lines[0].startswith("오류:"))
 
 
 if __name__ == "__main__":
