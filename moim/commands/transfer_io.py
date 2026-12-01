@@ -25,6 +25,24 @@ def _resolve_period(args):
     return None, None
 
 
+def _parse_mapping(raw):
+    if not raw:
+        return None
+    mapping = {}
+    for pair in raw.split(","):
+        item = pair.strip()
+        if not item:
+            continue
+        if "=" not in item:
+            raise ValueError(f"열 매핑 형식이 잘못되었습니다(원래열=필드): {item}")
+        src, dst = item.split("=", 1)
+        src, dst = src.strip(), dst.strip()
+        if not src or not dst:
+            raise ValueError(f"열 매핑 형식이 잘못되었습니다(원래열=필드): {item}")
+        mapping[src] = dst
+    return mapping
+
+
 def add_parser(sub, period_args):
     grp = sub.add_parser(GROUP, help="가져오기·내보내기").add_subparsers(dest="cmd")
 
