@@ -2,7 +2,7 @@
 
 한 달치 연습 자료(tools/gen_data.py)로 명령을 처음부터 끝까지 이어서 실행하고,
 보고서·정산·내보내기의 합계와 규약 값이 기능끼리 같은지 확인한다.
-아직 만들지 않은 명령·기능은 건너뜀(skipped)으로 표시해 check 가 깨지지 않게 한다.
+시나리오 명령이 실패하면 테스트도 실패한다. 아직 만들지 않은 명령이 생기면 PENDING 에 넣어 건너뜀(skipped)으로 표시한다.
 """
 
 import contextlib
@@ -25,9 +25,8 @@ MONTH, START, END = "2026-11", "2026-11-01", "2026-11-30"
 
 # 기능 파일·명령 뼈대가 아직 구현 전일 때 나오는 문구
 NOT_IMPLEMENTED = ("아직 만들지 않은 명령입니다", "아직 구현되지 않은 기능입니다")
-# 6장 시나리오 명령 중 아직 main 에 없는 것. 이 명령의 "invalid choice" 만 건너뛰고, 그 밖의 이름 오류는 실패시킨다.
-# 이름은 담당 브랜치 기준(member load: 오재원). 병합되면 여기서 뺀다.
-PENDING = {("member", "load")}
+# 6장 시나리오 명령 중 아직 만들지 않은 명령(없음). 생기면 여기 넣어 "invalid choice" 만 건너뛰고, 그 밖의 이름 오류는 실패시킨다.
+PENDING = set()
 
 
 class ScenarioCase(StoreCase):
@@ -93,7 +92,7 @@ class ScenarioCase(StoreCase):
             return list(csv.reader(f))
 
     def insert_members(self):
-        """member load 대신 연습 명부를 자료 파일에 넣는다(명령이 생기기 전까지 쓰는 길)."""
+        """연습 명부를 자료 파일에 넣는다(명령을 거치지 않고 연습 명부를 넣는 길)."""
         self.store.load()   # 앞 단계 명령이 저장한 파일을 다시 읽는다
         with open(os.path.join(self.sample, "members.txt"), encoding="utf-8") as f:
             self.store.data["members"] = [{"name": n, "joined": j, "left": None}
@@ -101,7 +100,7 @@ class ScenarioCase(StoreCase):
         self.store.save()
 
     def insert_expenses(self):
-        """exp import-lines 대신 공통 함수(ledger.insert)로 연습 지출을 넣는다."""
+        """연습 지출을 공통 함수(ledger.insert)로 넣는다(명령을 거치지 않고 연습 지출을 넣는 길)."""
         self.store.load()
         for day, payer, amount, members, memo in self.sample_rows():
             ledger.insert(self.store, day, payer, amount, members.split(";"), memo)
@@ -125,7 +124,8 @@ class SampleDataTest(ScenarioCase):
 
 class FullScenarioTest(ScenarioCase):
     """6장 순서: init → member load → exp import-lines → cat → report → settle → budget import-bank → io.
-    구현 전인 단계는 적어 두고 다음 단계로 넘어가, 된 단계는 모두 실행한다. 마지막에 건너뛴 단계를 알린다.
+    명부·지출 넣기는 실제 명령으로만 하고, 실패하면 대신 넣지 않고 테스트가 실패한다.
+    그 뒤 단계에서 구현 전 문구가 나오면 적어 두고 다음 단계로 넘어가, 마지막에 건너뛴 단계를 알린다.
     보고서·정산·내보내기의 합계가 모두 기간 합계(period_total)와 같은지 본다."""
 
     def total(self):
@@ -137,11 +137,18 @@ class FullScenarioTest(ScenarioCase):
         os.remove(self.config)
         self.assertEqual(self.cli_ok("init")[0], f"설정 파일을 만들었습니다: {self.config}")
         self.write_config()
-        # 명부·지출은 따로 판단한다(한쪽 명령만 먼저 생겨도 두 번 넣지 않게)
-        if self.step("member", "load") is None:
-            self.insert_members()
-        if self.step("exp", "import-lines", os.path.join(self.sample, "expenses.csv")) is None:
-            self.insert_expenses()
+        # 명부는 member load 로 넣는다. 구현 전 문구여도 건너뛰지 않고, 0 이 아니면 바로 실패한다
+        code, lines, err = self.run_cli("member", "load")
+        self.assertEqual(code, 0, f"member load 실패: {err}")
+        loaded = "\n".join(lines)
+        self.assertIn("추가 6명", loaded)
+        self.assertIn("오류 0건", loaded)   # 일부 줄만 실패하는 회귀도 이 단계에서 드러나게
+        # 지출도 exp import-lines 로만 넣는다(연습 자료 40건, 잘못된 줄 없음)
+        code, lines, err = self.run_cli("exp", "import-lines", os.path.join(self.sample, "expenses.csv"))
+        self.assertEqual(code, 0, f"exp import-lines 실패: {err}")
+        imported = "\n".join(lines)
+        self.assertIn("40건 추가", imported)
+        self.assertIn("잘못된 줄 0개", imported)
         total = self.total()
         self.assertEqual(total, sum(int(r[2]) for r in self.sample_rows()))   # 연습 자료 40건 그대로
         self.step("cat", "add", "식비", "--keywords", "저녁", "점심", "김밥", "간식", "음료")
