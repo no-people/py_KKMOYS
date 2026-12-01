@@ -14,12 +14,16 @@ import csv
 import copy
 import json
 import os
+import tempfile
+import tempfile
 from ..common import dates, ledger, money  # noqa: F401
 from ..common.csvio import detect_encoding, read_csv_rows  # noqa: F401
 from ..common.queries import active_members, category_of, expenses_in  # noqa: F401
+from ..common.rules import UNCATEGORIZED
 
 EXPORT_FIELDS = ("id", "date", "payer", "amount", "category", "members", "weights", "memo")
 RECORD_REQUIRED_FIELDS = ("id", "date", "payer", "amount")
+IMPORT_REQUIRED_FIELDS = ("date", "payer", "amount")
 
 
 def _select_expenses(store, start=None, end=None, category=None):
@@ -219,18 +223,192 @@ def roundtrip_check(store, path, start=None, end=None, category=None):
     return sorted(diff_ids)
 
 
+def _parse_members_and_weights(raw_members, raw_weights, active_list):
+    active_set = set(active_list)
+    if raw_members:
+        members = [m.strip() for m in raw_members.split(",") if m.strip()]
+        if not members:
+            raise ValueError("참여자가 비어 있습니다")
+        if len(set(members)) != len(members):
+            raise ValueError("참여자에 중복된 이름이 있습니다")
+        inactive = [m for m in members if m not in active_set]
+        if inactive:
+            raise ValueError(f"그날 활동 회원이 아닌 참여자가 있습니다: {', '.join(inactive)}")
+    else:
+        members = list(active_list)
+        if not members:
+            raise ValueError("그날 활동 중인 회원이 없습니다")
+
+    if not raw_weights:
+        return members, None
+
+    weights = {}
+    for token in raw_weights.split(","):
+        part = token.strip()
+        if not part:
+            continue
+        if ":" not in part:
+            raise ValueError(f"비율 형식이 잘못되었습니다: {part}")
+        name, raw_ratio = part.split(":", 1)
+        name = name.strip()
+        try:
+            ratio = int(raw_ratio.strip())
+        except ValueError as exc:
+            raise ValueError(f"비율은 정수여야 합니다: {part}") from exc
+        if ratio <= 0:
+            raise ValueError(f"비율은 1 이상이어야 합니다: {part}")
+        if name in weights:
+            raise ValueError(f"비율에 중복된 이름이 있습니다: {name}")
+        weights[name] = ratio
+
+    if set(weights) != set(members):
+        raise ValueError("비율에 적은 사람과 참여자가 다릅니다")
+    return members, weights
+
+
 def import_csv(store, path, mapping=None, encoding=None, preview=False):
     """CSV 지출을 가져온다. 돌려주는 값: {"encoding", "added": [번호], "duplicates": [줄 번호], "errors": [(줄 번호, 오류)]}
     preview=True 면 실제로 넣지 않고 검사만 한다. 이때 added 에는 들어갈 줄 번호가 담긴다."""
-    raise NotImplementedError("이 함수를 구현한다")
+    enc, rows = read_csv_rows(path, mapping=mapping, encoding=encoding)
+    if rows:
+        _, sample = next(iter(rows))
+        missing = [req for req in IMPORT_REQUIRED_FIELDS if req not in sample]
+        if missing:
+            raise ValueError(f"필수 열이 없습니다: {', '.join(missing)}")
+
+    added = []
+    duplicates = []
+    errors = []
+    seen_keys = set()
+
+    for lineno, row in rows:
+        try:
+            day = dates.fmt(dates.parse(row.get("date", "")))
+            payer = (row.get("payer") or "").strip()
+            if not payer:
+                raise ValueError("낸 사람(payer)이 비어 있습니다")
+            won = money.to_won(row.get("amount", ""))
+            if won <= 0:
+                raise ValueError("금액은 1원 이상이어야 합니다")
+
+            if ledger.is_locked(store, day):
+                raise ValueError(f"확정된 기간의 날짜입니다: {day}")
+
+            active = active_members(store, day)
+            if payer not in set(active):
+                raise ValueError(f"그날 활동 회원이 아닙니다: {payer}")
+
+            raw_category = (row.get("category") or "").strip()
+            category = raw_category if raw_category else UNCATEGORIZED
+            members, weights = _parse_members_and_weights(
+                (row.get("members") or "").strip(),
+                (row.get("weights") or "").strip(),
+                active,
+            )
+            memo = (row.get("memo") or "").strip()
+
+            dup_key = (day, payer, won)
+            if dup_key in seen_keys or ledger.duplicates(store, day, payer, won):
+                duplicates.append(lineno)
+                continue
+            seen_keys.add(dup_key)
+
+            if preview:
+                added.append(lineno)
+            else:
+                eid = ledger.insert(
+                    store,
+                    day,
+                    payer,
+                    won,
+                    members,
+                    category=category,
+                    weights=weights,
+                    memo=memo,
+                    action="import",
+                )
+                added.append(eid["id"])
+        except ValueError as exc:
+            errors.append((lineno, str(exc)))
+
+    return {
+        "encoding": enc,
+        "added": added,
+        "duplicates": duplicates,
+        "errors": errors,
+    }
+
+
+def _validate_and_count_backup(data, path):
+    if not isinstance(data, dict):
+        raise ValueError(f"백업 파일 형식이 잘못되었습니다: {path}")
+    members = data.get("members")
+    expenses = data.get("expenses")
+    if not isinstance(members, list) or not isinstance(expenses, list):
+        raise ValueError(f"백업 파일에 회원 또는 지출 목록이 없습니다: {path}")
+    if any(not isinstance(m, dict) for m in members):
+        raise ValueError(f"백업 파일의 회원 항목 형식이 잘못되었습니다: {path}")
+    if any(not isinstance(e, dict) for e in expenses):
+        raise ValueError(f"백업 파일의 지출 항목 형식이 잘못되었습니다: {path}")
+
+    for list_key in ("payments", "history", "locks"):
+        if list_key in data and data[list_key] is not None and not isinstance(data[list_key], list):
+            raise ValueError(f"백업 파일의 {list_key} 형식이 잘못되었습니다: {path}")
+
+    max_id = 0
+    for e in expenses:
+        eid = e.get("id")
+        if isinstance(eid, bool) or not isinstance(eid, int) or eid <= 0:
+            raise ValueError(f"백업 파일의 지출 번호가 잘못되었습니다: {path}")
+        if eid > max_id:
+            max_id = eid
+
+    next_id = data.get("next_id")
+    if isinstance(next_id, bool) or not isinstance(next_id, int) or next_id <= max_id:
+        raise ValueError(f"백업 파일의 다음 지출 번호(next_id)가 잘못되었습니다: {path}")
+
+    valid_expenses = [e for e in expenses if not e.get("deleted")]
+    return len(members), len(valid_expenses)
 
 
 def backup_all(store, path):
-    raise NotImplementedError("이 함수를 구현한다")
+    """전체 모임 자료를 지정한 JSON 파일로 백업한다. 돌려주는 값: (회원 수, 유효 지출 수)"""
+    snapshot = copy.deepcopy(store.data)
+    counts = _validate_and_count_backup(snapshot, path)
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=parent or ".", prefix=".tmp_backup_", suffix=".json")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(snapshot, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+    return counts
 
 
 def restore_all(store, path):
-    raise NotImplementedError("이 함수를 구현한다")
+    """백업 JSON 파일에서 전체 모임 자료를 복원한다. 돌려주는 값: (회원 수, 유효 지출 수)"""
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"백업 파일이 없습니다: {path}")
+    try:
+        with open(path, encoding="utf-8") as f:
+            loaded = json.load(f)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"백업 파일 형식이 잘못되었습니다: {path} ({exc.lineno}번째 줄)") from exc
+
+    restored = copy.deepcopy(loaded)
+    counts = _validate_and_count_backup(restored, path)
+
+    if os.path.exists(store.path):
+        store.save()
+
+    store.data.clear()
+    store.data.update(restored)
+    return counts
 
 
 def merge(store, other_path):

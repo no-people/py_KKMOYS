@@ -168,7 +168,20 @@ def uncategorized(store):
 
 def overlaps(rules):
     """같은 키워드가 서로 다른 분류의 규칙에 함께 있는 경우. [(규칙 번호 i, 규칙 번호 j, 겹친 키워드)]"""
-    raise NotImplementedError("이 함수를 구현한다")
+    # 규칙 번호는 cat list·remove_rule 과 같이 0부터(i < j). 키워드는 matches 처럼 대소문자 구분 없이 비교
+    found = []
+    for i, a in enumerate(rules):
+        for j in range(i + 1, len(rules)):
+            b = rules[j]
+            if a["category"] == b["category"]:
+                continue   # 같은 분류끼리는 어느 규칙이 맞아도 결과가 같다
+            others = {k.casefold() for k in b.get("keywords") or []}
+            seen = set()
+            for k in a.get("keywords") or []:
+                if k.casefold() in others and k.casefold() not in seen:
+                    seen.add(k.casefold())
+                    found.append((i, j, k))   # 겹친 키워드는 앞 규칙(i)에 적힌 그대로
+    return found
 
 
 def summary(store, start, end):

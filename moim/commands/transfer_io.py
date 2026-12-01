@@ -5,6 +5,8 @@ run 은 자료를 바꿨으면 True 를 돌려준다(통합 실행 틀이 그때
 인자 해석은 common/cliutil.py 의 _members(참여자), _weights(비율), _period(기간)를 쓴다.
 """
 
+from datetime import datetime
+import os
 from ..common import money
 from ..common.cliutil import _period
 from ..features import transfer_io
@@ -23,6 +25,24 @@ def _resolve_period(args):
     return None, None
 
 
+def _parse_mapping(raw):
+    if not raw:
+        return None
+    mapping = {}
+    for pair in raw.split(","):
+        item = pair.strip()
+        if not item:
+            continue
+        if "=" not in item:
+            raise ValueError(f"열 매핑 형식이 잘못되었습니다(원래열=필드): {item}")
+        src, dst = item.split("=", 1)
+        src, dst = src.strip(), dst.strip()
+        if not src or not dst:
+            raise ValueError(f"열 매핑 형식이 잘못되었습니다(원래열=필드): {item}")
+        mapping[src] = dst
+    return mapping
+
+
 def add_parser(sub, period_args):
     grp = sub.add_parser(GROUP, help="가져오기·내보내기").add_subparsers(dest="cmd")
 
@@ -38,8 +58,20 @@ def add_parser(sub, period_args):
     p_ver.add_argument("path", help="검증할 CSV 또는 JSON 파일 경로")
     _add_filter_args(p_ver, period_args)
 
-    p_rt = grp.add_parser("roundtrip", help="내보낸 파일 왕복 대조 검증")
-    p_rt.add_argument("path", help="대조할 CSV 또는 JSON 파일 경로")
+    p_bak = grp.add_parser("backup", help="전체 자료 백업")
+    p_bak.add_argument("path", nargs="?", default=None, help="저장할 백업 파일 경로 (생략 시 backup_dir 에 자동 생성)")
+
+    p_res = grp.add_parser("restore", help="백업 파일에서 전체 자료 복원")
+    p_res.add_argument("path", help="복원할 백업 파일 경로")
+
+    p_imp = grp.add_parser("import-csv", help="CSV 파일에서 지출 가져오기")
+    p_imp.add_argument("path", help="가져올 CSV 파일 경로")
+    p_imp.add_argument("--map", dest="mapping", default=None, help="열 이름 연결 (예: 지출일=date,결제자=payer,금액=amount)")
+    p_imp.add_argument("--encoding", default=None, help="파일 글자 인코딩 (utf-8-sig 또는 cp949)")
+    p_imp.add_argument("--preview", action="store_true", help="실제로 넣지 않고 미리 보기만 실행")
+
+    p_rt = grp.add_parser("roundtrip", help="내보낸 CSV·JSON 파일이 원래 기록과 같은지 왕복 검증")
+    p_rt.add_argument("path", help="검증할 CSV 또는 JSON 파일 경로")
     _add_filter_args(p_rt, period_args)
 
     return grp
@@ -70,6 +102,41 @@ def run(c, args, cfg, store, out):
         status = "일치" if ok else "불일치"
         out(f"검증 {status}: 파일 {money.fmt(file_sum)}원 / 기록 {money.fmt(record_sum)}원")
         return False
+
+    if c == "backup":
+        target = args.path
+        if not target:
+            backup_dir = cfg.get("backup_dir") or os.path.join(os.path.dirname(os.path.abspath(store.path)), "backup")
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+            target = os.path.join(backup_dir, f"full-backup-{stamp}.json")
+        m_cnt, e_cnt = transfer_io.backup_all(store, target)
+        out(f"전체 백업 완료: 회원 {m_cnt}명, 지출 {e_cnt}건 -> {target}")
+        return False
+
+    if c == "restore":
+        m_cnt, e_cnt = transfer_io.restore_all(store, args.path)
+        out(f"전체 복원 완료: 회원 {m_cnt}명, 지출 {e_cnt}건 <- {args.path}")
+        return True
+
+    if c == "import-csv":
+        mapping = _parse_mapping(args.mapping)
+        res = transfer_io.import_csv(
+            store,
+            args.path,
+            mapping=mapping,
+            encoding=args.encoding,
+            preview=args.preview,
+        )
+        prefix = "(미리 보기) " if args.preview else ""
+        out(
+            f"{prefix}CSV 가져오기({res['encoding']}): "
+            f"추가 {len(res['added'])}건, 중복 {len(res['duplicates'])}건, 오류 {len(res['errors'])}건"
+        )
+        if res["duplicates"]:
+            out(f"중복 줄 번호: {', '.join(str(n) for n in res['duplicates'])}")
+        for lineno, msg in res["errors"]:
+            out(f"{lineno}번째 줄 오류: {msg}")
+        return (not args.preview) and bool(res["added"])
 
     if c == "roundtrip":
         start, end = _resolve_period(args)
