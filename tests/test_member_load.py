@@ -40,7 +40,7 @@ class TestMemberLoad(StoreCase):
         members_txt = self.path("leave_update.txt")
         lines = (
             f"{KIM},{kim_joined},2026-11-25",
-            f"{LEE},2026-09-01,2026-11-20",
+            f"{LEE},2026-08-01,2026-11-20",
         )
         with open(members_txt, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
