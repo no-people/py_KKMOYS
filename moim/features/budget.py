@@ -4,7 +4,7 @@
   - common/queries.py is_member_active — 그날 회원인가(공용: 기능 1의 지출 검사)
   - common/queries.py active_members — 그날 회원 목록
   - common/dates.py months_between — 두 달 사이의 달 목록(공용: 기능 3)
-  - 은행 거래내역 가져오기는 기능 6이 채우는 common/csvio.py 의 read_csv_rows 를 쓴다
+  - 은행 거래내역 가져오기는 기능 6이 채우는 common/csvio.py 의 read_csv_rows_checked 를 쓴다
 
 이 기능에 필요한 자료 항목은 common/store.py 의 EMPTY 에 이 기능 담당자가 추가한다.
   - 회비 입금(payments 목록)
@@ -17,7 +17,7 @@ import datetime as dt
 from decimal import Decimal, InvalidOperation
 
 from ..common import dates, ledger, money
-from ..common.csvio import read_csv_rows
+from ..common.csvio import read_csv_rows_checked
 from ..common.queries import active_members, category_totals, period_total
 
 
@@ -195,8 +195,8 @@ def import_bank(store, path, treasurer):
     이미 들어간 거래(같은 날·같은 금액·같은 적요의 출금, 같은 날·같은 사람·같은 금액의 은행 입금)와
     파일 안에서 거래일자·거래시각·적요·금액·잔액이 모두 같은 줄은 중복으로 보고 건너뛴다.
     돌려주는 값: {"expenses": [번호], "payments": 건수, "duplicates": [줄 번호], "errors": [(줄 번호, 오류)]}"""
-    _, rows = read_csv_rows(path, mapping={key: key for key in BANK_COLUMNS})
-    result = {"expenses": [], "payments": 0, "duplicates": [], "errors": []}
+    _, rows, errors = read_csv_rows_checked(path, mapping={key: key for key in BANK_COLUMNS})
+    result = {"expenses": [], "payments": 0, "duplicates": [], "errors": list(errors)}
     seen = set()
     for line, row in rows:
         try:
@@ -246,4 +246,5 @@ def import_bank(store, path, treasurer):
             seen.add(fingerprint)
         except ValueError as error:
             result["errors"].append((line, str(error)))
+    result["errors"].sort(key=lambda item: item[0])
     return result
