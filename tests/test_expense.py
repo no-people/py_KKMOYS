@@ -849,6 +849,71 @@ class TestAddFromFile(StoreCase):
         self.assertEqual((added, [no for no, _ in errors]), ([1, 2], [2]))
         self.assertEqual(self.store.data["expenses"][0]["memo"], "메모\u2028이어짐")
 
+    def test_lone_cr_is_newline(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("2026-11-12,김민수,1000,김민수,메모\r이어\r"   # 단독 \r 도 줄바꿈: '이어' 는 다음 줄
+                       "2026-11-31,김민수,1000,김민수\r2026-11-13,김민수,2000,김민수")
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual((added, [no for no, _ in errors]), ([1, 2], [2, 3]))
+        self.assertIn("칸 수가 1개", dict(errors)[2])
+        self.assertEqual(self.store.data["expenses"][0]["memo"], "메모")
+
+    def test_unclosed_quote_rejected_with_line_no(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("2026-11-12,김민수,1000,김민수\n"
+                       '2026-11-12,김민수,2000,김민수,"첫째\n'     # 따옴표 안 줄바꿈: 메모가 잘린 채 들어가면 안 됨
+                       '둘째"\n'
+                       '2026-11-13,김민수,3000,김민수,모니터 27"\n'   # 칸 중간의 따옴표는 글자
+                       '2026-11-14,김민수,4000,"김민수" ,"a""b"\n')  # 닫는 따옴표 뒤 공백·겹따옴표는 정상
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual(added, [1, 2, 3])
+        self.assertEqual([no for no, _ in errors], [2, 3])
+        self.assertEqual(dict(errors)[2], "따옴표가 닫히지 않았습니다(한 줄 안에서 닫아야 합니다)")
+        self.assertEqual([e["amount"] for e in self.store.data["expenses"]], [1000, 3000, 4000])
+        self.assertEqual([e["memo"] for e in self.store.data["expenses"][1:]], ['모니터 27"', 'a"b'])
+
+    def test_space_before_opening_quote(self):
+        from moim.features.expenses import add_from_file
+        p = self.write('2026-11-12, 김민수, 9000, 김민수;이서연, "간식, 음료"\n')
+        self.assertEqual(add_from_file(self.store, p), ([1], []))
+        e = self.store.data["expenses"][0]
+        self.assertEqual((e["payer"], e["amount"], e["members"], e["memo"]), ("김민수", 9000, ["김민수", "이서연"], "간식, 음료"))
+
+    def test_empty_member_names_dropped(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("2026-11-12,김민수,1000,김민수;;이서연;\n")
+        self.assertEqual(add_from_file(self.store, p), ([1], []))
+        self.assertEqual(self.store.data["expenses"][0]["members"], ["김민수", "이서연"])
+
+    def test_bad_encoding_after_good_lines_adds_nothing(self):
+        from moim.features.expenses import add_from_file
+        p = self.path("mixed.csv")
+        with open(p, "wb") as f:
+            f.write("2026-11-12,김민수,1000,김민수\n".encode("utf-8") * 3)
+            f.write("2026-11-13,김민수,2000,김민수\n".encode("cp949"))
+        with self.assertRaises(UnicodeDecodeError):
+            add_from_file(self.store, p)
+        self.assertEqual((self.store.data["expenses"], self.store.data["history"], self.store.data["next_id"]), ([], [], 1))
+
+    def test_line_no_after_blank_lines(self):
+        from moim.features.expenses import add_from_file
+        p = self.write("\n   \n2026-11-31,김민수,1000,김민수\n")
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual((added, [no for no, _ in errors]), ([], [3]))
+
+    def test_only_comments_and_blanks(self):
+        from moim.features.expenses import import_lines
+        p = self.write("# 날짜,낸 사람,금액,참여자,메모\n\n  # 들여 쓴 주석\n   \n")
+        self.assertEqual(import_lines(self.store, p), ([], [], []))
+        self.assertEqual(self.store.data["history"], [])
+
+    def test_lock_start_day_rejected(self):
+        from moim.features.expenses import add_from_file
+        self.store.data["locks"] = [{"start": "2026-10-01", "end": "2026-10-31"}]
+        p = self.write("2026-09-30,김민수,1000,김민수\n2026-10-01,김민수,1000,김민수\n")
+        added, errors = add_from_file(self.store, p)
+        self.assertEqual((added, errors), ([1], [(2, "정산이 확정된 기간입니다: 2026-10-01")]))
+
     def test_gen_data_expenses_csv(self):
         import subprocess
         from moim.features.expenses import add_from_file
@@ -895,9 +960,9 @@ class TestUndoLastEdit(StoreCase):
         undo_last_edit(self.store, e["id"])
         self.assertEqual(e["amount"], 30000)   # 가장 최근 수정(30000 → 20000)만 되돌림
         before = self.snapshot()
-        with self.assertRaises(ValueError) as cm:   # 같은 수정을 다시 되돌리면 바뀌는 것이 없다
+        with self.assertRaises(ValueError) as cm:   # 한 단계만: 30000 → 36000 으로는 못 간다
             undo_last_edit(self.store, e["id"])
-        self.assertEqual(str(cm.exception), "되돌려도 바뀌는 항목이 없습니다: 1번")
+        self.assertEqual(str(cm.exception), "이미 되돌린 수정입니다(직전 수정 하나만 되돌릴 수 있습니다)")
         self.assertEqual(self.snapshot(), before)
         self.assertEqual([h["action"] for h in self.store.data["history"]], ["add", "edit", "edit", "undo"])
 
@@ -1003,6 +1068,114 @@ class TestUndoLastEdit(StoreCase):
             with self.assertRaisesRegex(ValueError, "history 형식"):
                 undo_last_edit(self.store, e["id"])
             self.assertEqual(self.snapshot(), snap)
+
+    def test_undo_edit_undo(self):
+        from moim.features.expenses import edit_expense, undo_last_edit
+        e = self.put(memo="저녁")
+        edit_expense(self.store, e["id"], amount=30000)
+        undo_last_edit(self.store, e["id"])
+        edit_expense(self.store, e["id"], memo="고침")   # 되돌린 뒤 새 수정은 다시 되돌릴 수 있다
+        undo_last_edit(self.store, e["id"])
+        self.assertEqual((e["amount"], e["memo"]), (36000, "저녁"))
+        self.assertEqual([h["action"] for h in self.store.data["history"]], ["add", "edit", "undo", "edit", "undo"])
+        with self.assertRaisesRegex(ValueError, "^이미 되돌린 수정입니다"):
+            undo_last_edit(self.store, e["id"])
+
+    def test_after_delete_and_restore(self):
+        from moim.features.expenses import delete_expense, edit_expense, restore_expense, undo_last_edit
+        e = self.put()
+        edit_expense(self.store, e["id"], amount=30000)
+        delete_expense(self.store, e["id"])
+        restore_expense(self.store, e["id"])   # deleted 만 바꾸는 동작은 되돌리기를 막지 않는다
+        undo_last_edit(self.store, e["id"])
+        self.assertEqual((e["amount"], e["deleted"]), (36000, False))
+        self.assertEqual([h["action"] for h in self.store.data["history"]],
+                         ["add", "edit", "delete", "restore", "undo"])
+
+    def test_day_before_joined_rejected(self):
+        from moim.features.expenses import edit_expense, undo_last_edit
+        e = self.put("2026-11-12", members=("김민수", "박지훈"))
+        edit_expense(self.store, e["id"], date="2026-11-20")
+        self.store.member("박지훈")["joined"] = "2026-11-13"   # 되돌아갈 날(11-12)이 가입일 전날
+        before = self.snapshot()
+        with self.assertRaises(ValueError) as cm:
+            undo_last_edit(self.store, e["id"])
+        self.assertEqual(str(cm.exception), "그날 회원이 아닙니다: 박지훈 (2026-11-12)")
+        self.assertEqual(self.snapshot(), before)
+        self.store.member("박지훈")["joined"] = "2026-11-12"   # 가입일 당일부터 회원
+        self.assertEqual(undo_last_edit(self.store, e["id"])[0]["date"], "2026-11-12")
+
+    def test_old_history_without_memo_category(self):
+        from moim.features.expenses import edit_expense, undo_last_edit
+        e = self.put()
+        for k in ("memo", "category", "weights", "category_fixed"):   # 이 키들이 없던 옛 지출
+            e.pop(k, None)
+        edit_expense(self.store, e["id"], amount=30000)
+        self.assertNotIn("memo", self.store.data["history"][-1]["before"])
+        got, _ = undo_last_edit(self.store, e["id"])   # 없는 키는 그때 값(memo "", 분류 None)으로
+        self.assertEqual((got["amount"], got["memo"], got["category"], got["weights"], got["category_fixed"]),
+                         (36000, "", None, None, False))
+        edit_expense(self.store, e["id"], memo="고침", category="식비")
+        self.store.data["history"][-1]["before"].pop("memo")   # 손으로 고친 옛 이력: memo·category 키 없음
+        self.store.data["history"][-1]["before"].pop("category")
+        got, _ = undo_last_edit(self.store, e["id"])
+        self.assertEqual((got["amount"], got["memo"], got["category"]), (36000, "", None))
+
+    def test_category_cleaned_like_edit(self):
+        from moim.features.expenses import undo_last_edit
+        e = self.put(category="식비")
+        cases = (("  장소 ", "장소"), ("   ", None), (None, None))
+        for old_category, want in cases:
+            self.store.data["history"].append({"id": e["id"], "action": "edit", "before": dict(e, category=old_category),
+                                               "after": dict(e), "at": "2026-11-28 10:00:00"})
+            undo_last_edit(self.store, e["id"])
+            self.assertEqual(e["category"], want, old_category)
+            e["category"] = "식비"
+        self.store.data["history"].append({"id": e["id"], "action": "edit", "before": dict(e, category=123),
+                                           "after": dict(e), "at": "2026-11-28 10:00:00"})
+        before = self.snapshot()
+        with self.assertRaises(ValueError) as cm:   # #133: str·None 이 아니면 거부
+            undo_last_edit(self.store, e["id"])
+        self.assertEqual(str(cm.exception),
+                         "자료 파일의 history 형식이 잘못되었습니다: 1번 지출의 수정 이력 (분류는 문자열이어야 합니다: 123)")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_broken_later_history_rejected(self):
+        from moim.features.expenses import edit_expense, undo_last_edit
+        e = self.put()
+        edit_expense(self.store, e["id"], amount=30000)
+        self.store.data["history"].append({"id": e["id"], "action": "exclude", "before": None,
+                                           "after": dict(e), "at": "2026-11-28 10:00:00"})
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "history 형식"):   # 마지막 수정 뒤 이력이 깨졌으면 판단하지 않고 거부
+            undo_last_edit(self.store, e["id"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_category_untouched_when_edit_kept_it(self):
+        from moim.features.expenses import edit_expense, undo_last_edit
+        for old_category in ("", 5):   # 분류를 안 바꾼 수정을 되돌리면 옛 분류값은 검사·정리하지 않는다(규격 4-3)
+            e = self.put()
+            e["category"] = old_category
+            edit_expense(self.store, e["id"], amount=30000)
+            undo_last_edit(self.store, e["id"])
+            self.assertEqual((e["amount"], e["category"]), (36000, old_category))
+
+    def test_changed_after_edit_by_exclude_rejected(self):
+        from moim.features.expenses import edit_expense, undo_last_edit
+        from moim.features.settle import exclude_member
+        e = self.put(members=("김민수", "이서연", "박지훈"))
+        edit_expense(self.store, e["id"], memo="간식")
+        exclude_member(self.store, e["id"], "박지훈")
+        before = self.snapshot()
+        with self.assertRaises(ValueError) as cm:   # 되돌리면 제외가 말없이 풀리므로 거부
+            undo_last_edit(self.store, e["id"])
+        self.assertEqual(str(cm.exception),
+                         "마지막 수정 뒤에 다른 동작(exclude)이 같은 지출을 바꿔 되돌릴 수 없습니다: 1번 (members)")
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(e["members"], ["김민수", "이서연"])
+        edit_expense(self.store, e["id"], amount=30000)   # 제외 뒤의 새 수정은 되돌릴 수 있고, 제외는 그대로
+        undo_last_edit(self.store, e["id"])
+        self.assertEqual((e["amount"], e["members"], e["memo"]), (36000, ["김민수", "이서연"], "간식"))
 
 
 if __name__ == "__main__":

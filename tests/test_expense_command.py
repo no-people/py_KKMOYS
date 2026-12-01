@@ -351,6 +351,29 @@ class TestExpenseCommand(StoreCase):
         self.assertEqual(code, 1)
         self.assertIn("파일이 없습니다", err.getvalue())
 
+    def test_import_lines_cli_cp949(self):
+        import contextlib
+        import io
+        import json
+        from moim import cli
+        cfg = self.path("c.json")
+        with open(cfg, "w", encoding="utf-8") as f:
+            json.dump({"data": self.store.path}, f)
+        p = self.path("cp.csv")
+        with open(p, "w", encoding="cp949", newline="") as f:
+            f.write("2026-11-12,김민수,1000,김민수\n")
+        err, shown = io.StringIO(), []
+        with contextlib.redirect_stderr(err):
+            code = cli.main(["--config", cfg, "exp", "import-lines", p], out=shown.append)
+        self.assertEqual(code, 1)
+        self.assertIn("오류: 파일의 글자 인코딩을 읽을 수 없습니다(UTF-8 이어야 합니다)", err.getvalue())
+        self.assertEqual(shown, [])
+
+    def test_import_lines_one_added(self):
+        changed, lines = self.cmd("import-lines", self.write("2026-11-12,김민수,1000,김민수\n"))
+        self.assertTrue(changed)
+        self.assertEqual(lines, ["지출 여러 줄 입력: 1건 추가 (1번), 잘못된 줄 0개"])
+
     # --- undo
     def test_undo(self):
         self.add("2026-11-12", "김민수", "36,000", "김민수;이서연", "--memo", "저녁")
