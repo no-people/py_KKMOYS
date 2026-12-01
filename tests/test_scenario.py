@@ -136,9 +136,12 @@ class FullScenarioTest(ScenarioCase):
         os.remove(self.config)
         self.assertEqual(self.cli_ok("init")[0], f"설정 파일을 만들었습니다: {self.config}")
         self.write_config()
-        # 명부는 member load 로 넣는다. 실패하면 대신 넣지 않고 테스트가 실패한다
-        loaded = self.cli_ok("member", "load")
-        self.assertIn("추가 6명", "\n".join(loaded))
+        # 명부는 member load 로 넣는다. 구현 전 문구여도 건너뛰지 않고, 0 이 아니면 바로 실패한다
+        code, lines, err = self.run_cli("member", "load")
+        self.assertEqual(code, 0, f"member load 실패: {err}")
+        loaded = "\n".join(lines)
+        self.assertIn("추가 6명", loaded)
+        self.assertIn("오류 0건", loaded)   # 일부 줄만 실패하는 회귀도 이 단계에서 드러나게
         if self.step("exp", "import-lines", os.path.join(self.sample, "expenses.csv")) is None:
             self.insert_expenses()
         total = self.total()
