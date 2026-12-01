@@ -17,7 +17,7 @@ def row(day="2026.11.02", memo=LEE, outgoing="", incoming="20000", time="09:10",
 
 class BankImportTest(StoreCase):
     def run_rows(self, rows):
-        with patch.object(budget, "read_csv_rows", return_value=("cp949", list(enumerate(rows, 2)))) as read:
+        with patch.object(budget, "read_csv_rows_checked", return_value=("cp949", list(enumerate(rows, 2)), [])) as read:
             result = budget.import_bank(self.store, "bank.csv", KIM)
         read.assert_called_once_with("bank.csv", mapping={key: key for key in budget.BANK_COLUMNS})
         return result
@@ -95,11 +95,11 @@ class BankImportTest(StoreCase):
         config_path = self.path("config.json")
         with open(config_path, "w", encoding="utf-8") as stream:
             json.dump({"data": self.store.path, "treasurer": KIM}, stream)
-        values = ("utf-8-sig", [(2, row())])
+        values = ("utf-8-sig", [(2, row())], [])
         args = ["--config", config_path, "budget", "import-bank", "bank.csv"]
         lines = []
         original_save = Store.save
-        with patch.object(budget, "read_csv_rows", return_value=values), \
+        with patch.object(budget, "read_csv_rows_checked", return_value=values), \
                 patch.object(Store, "save", autospec=True, side_effect=original_save) as save:
             self.assertEqual(cli.main(args, out=lines.append), 0)
             self.assertEqual(lines, ["은행 가져오기: 지출 0건, 회비 입금 1건"])
