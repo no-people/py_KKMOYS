@@ -441,9 +441,9 @@ def merge(store, other_path):
 
     valid_expenses = [e for e in other.get("expenses", []) if not e.get("deleted")]
     for e in valid_expenses:
-        day = dates.fmt(dates.parse(e["date"]))
+        day = dates.fmt(dates.parse(e.get("date")))
         payer = (e.get("payer") or "").strip()
-        won = money.to_won(e["amount"])
+        won = money.to_won(e.get("amount"))
         members = list(e.get("members") or [])
         ledger.insert(
             staging,
