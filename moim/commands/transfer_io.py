@@ -74,6 +74,9 @@ def add_parser(sub, period_args):
     p_rt.add_argument("path", help="검증할 CSV 또는 JSON 파일 경로")
     _add_filter_args(p_rt, period_args)
 
+    p_mrg = grp.add_parser("merge", help="다른 모임 백업 파일의 회원·지출 합치기")
+    p_mrg.add_argument("path", help="합칠 다른 모임 백업 JSON 파일 경로")
+
     return grp
 
 
@@ -149,6 +152,13 @@ def run(c, args, cfg, store, out):
             joined = ", ".join(str(i) for i in diff_ids)
             out(f"왕복 검증 불일치: 다른 지출 번호 {joined}")
         return False
+
+    if c == "merge":
+        before_members = len(store.data.get("members", []))
+        merged_count = transfer_io.merge(store, args.path)
+        after_members = len(store.data.get("members", []))
+        out(f"자료 합치기 완료: 지출 {merged_count}건 추가 ({args.path})")
+        return merged_count > 0 or after_members > before_members
 
     out(f"아직 만들지 않은 명령입니다: {GROUP} {c or ''}".rstrip())
     return False
