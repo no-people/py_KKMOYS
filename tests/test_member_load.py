@@ -12,7 +12,7 @@ KIM, LEE, PARK = NAMES
 
 class TestMemberLoad(StoreCase):
     def test_load_members_file_adds_new_and_trailing_comma(self):
-        kim_joined = self.store.data["members"][0]["joined"]
+        kim_joined = self.store.data["members"]["joined"]
         members_txt = self.path("members.txt")
         lines = (
             "# 모임 회원 명부",
@@ -35,8 +35,8 @@ class TestMemberLoad(StoreCase):
         self.assertEqual(by_name["정하늘"]["joined"], "2026-11-02")
         self.assertEqual(by_name["정하늘"]["left"], "2026-11-20")
 
-    def test_load_members_file_applies_leave_and_reports_already_left(self):
-        kim_joined = self.store.data["members"][0]["joined"]
+    def test_load_members_file_applies_leave_and_reports_errors_with_reasons(self):
+        kim_joined = self.store.data["members"]["joined"]
         members_txt = self.path("leave_update.txt")
         lines = (
             f"{KIM},{kim_joined},2026-11-25",
@@ -49,12 +49,41 @@ class TestMemberLoad(StoreCase):
         self.assertEqual(added, [])
         self.assertEqual(left_applied, [KIM])
         self.assertEqual(len(errors), 1)
-        self.assertEqual(errors[0][0], 2)
+        err_line, err_msg = errors
+        self.assertEqual(err_line, 2)
+        self.assertIn("가입일이 기존 명부와 다릅니다", err_msg)
 
         added2, left_applied2, errors2 = expenses.load_members_file(self.store, members_txt)
         self.assertEqual(added2, [])
         self.assertEqual(left_applied2, [])
-        self.assertEqual([lineno for lineno, _ in errors2], [1, 2])
+        self.assertEqual(len(errors2), 2)
+        err2_line, err2_msg = errors2
+        self.assertEqual(err2_line, 1)
+        self.assertIn("이미 탈퇴했습니다", err2_msg)
+
+    def test_load_members_file_leave_rejected_by_later_expense_recorded_in_errors(self):
+        lee_joined = self.store.data["members"]["joined"]
+        self.store.data["expenses"] = [
+            {
+                "id": 1,
+                "date": "2026-11-25",
+                "payer": LEE,
+                "amount": 10000,
+                "category": "식비",
+                "members": list(NAMES),
+            }
+        ]
+        members_txt = self.path("leave_conflict.txt")
+        with open(members_txt, "w", encoding="utf-8") as f:
+            f.write(f"이수,2026-11-01\n{LEE},{lee_joined},2026-11-20\n")
+
+        added, left_applied, errors = expenses.load_members_file(self.store, members_txt)
+        self.assertEqual(added, ["이수"])
+        self.assertEqual(left_applied, [])
+        self.assertEqual(len(errors), 1)
+        err_line, err_msg = errors
+        self.assertEqual(err_line, 2)
+        self.assertIn("지출이 있습니다", err_msg)
 
     def test_load_members_file_cp949_encoding(self):
         cp949_txt = self.path("members_cp949.txt")
@@ -89,7 +118,7 @@ class TestMemberLoad(StoreCase):
             expenses.load_members_file(self.store, dup_txt)
         self.assertEqual(self.store.data, before)
 
-    def test_cli_member_load_uses_config_members_file_and_handles_missing(self):
+    def test_cli_member_load_uses_config_members_file_and_skips_save_on_repeat(self):
         self.store.data["members"] = []
         self.store.save()
 
@@ -108,6 +137,17 @@ class TestMemberLoad(StoreCase):
         self.assertIn("추가 3명, 탈퇴 반영 0명, 오류 0건", msg)
         self.assertEqual(len(self.store.load().data["members"]), 3)
 
+        # 두 번째 실행 시 변경 0건으로 파일을 다시 저장하지 않음 확인
+        with open(self.store.path, "rb") as f:
+            saved_bytes = f.read()
+        lines.clear()
+        code2 = cli.main(["--config", cfg_path, "member", "load"], out=lines.append)
+        self.assertEqual(code2, 0)
+        (msg2,) = lines
+        self.assertIn("추가 0명, 탈퇴 반영 0명, 오류 1건", msg2)
+        with open(self.store.path, "rb") as f:
+            self.assertEqual(f.read(), saved_bytes)
+
         err_buf = io.StringIO()
         with contextlib.redirect_stderr(err_buf):
             err_code = cli.main(
@@ -116,7 +156,7 @@ class TestMemberLoad(StoreCase):
         self.assertEqual(err_code, 1)
         err_lines = err_buf.getvalue().strip().splitlines()
         self.assertEqual(len(err_lines), 1)
-        self.assertTrue(err_lines[0].startswith("오류:"))
+        self.assertTrue(err_lines.startswith("오류:"))
 
 
 if __name__ == "__main__":
