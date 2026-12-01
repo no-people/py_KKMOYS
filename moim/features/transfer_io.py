@@ -14,6 +14,7 @@ import csv
 import copy
 import json
 import os
+import tempfile
 from ..common import dates, ledger, money  # noqa: F401
 from ..common.csvio import detect_encoding, read_csv_rows  # noqa: F401
 from ..common.queries import active_members, category_of, expenses_in  # noqa: F401
@@ -230,12 +231,76 @@ def import_csv(store, path, mapping=None, encoding=None, preview=False):
     }
 
 
+def _validate_and_count_backup(data, path):
+    if not isinstance(data, dict):
+        raise ValueError(f"백업 파일 형식이 잘못되었습니다: {path}")
+    members = data.get("members")
+    expenses = data.get("expenses")
+    if not isinstance(members, list) or not isinstance(expenses, list):
+        raise ValueError(f"백업 파일에 회원 또는 지출 목록이 없습니다: {path}")
+    if any(not isinstance(m, dict) for m in members):
+        raise ValueError(f"백업 파일의 회원 항목 형식이 잘못되었습니다: {path}")
+    if any(not isinstance(e, dict) for e in expenses):
+        raise ValueError(f"백업 파일의 지출 항목 형식이 잘못되었습니다: {path}")
+
+    for list_key in ("payments", "history", "locks"):
+        if list_key in data and data[list_key] is not None and not isinstance(data[list_key], list):
+            raise ValueError(f"백업 파일의 {list_key} 형식이 잘못되었습니다: {path}")
+
+    max_id = 0
+    for e in expenses:
+        eid = e.get("id")
+        if isinstance(eid, bool) or not isinstance(eid, int) or eid <= 0:
+            raise ValueError(f"백업 파일의 지출 번호가 잘못되었습니다: {path}")
+        if eid > max_id:
+            max_id = eid
+
+    next_id = data.get("next_id")
+    if isinstance(next_id, bool) or not isinstance(next_id, int) or next_id <= max_id:
+        raise ValueError(f"백업 파일의 다음 지출 번호(next_id)가 잘못되었습니다: {path}")
+
+    valid_expenses = [e for e in expenses if not e.get("deleted")]
+    return len(members), len(valid_expenses)
+
+
 def backup_all(store, path):
-    raise NotImplementedError("이 함수를 구현한다")
+    """전체 모임 자료를 지정한 JSON 파일로 백업한다. 돌려주는 값: (회원 수, 유효 지출 수)"""
+    snapshot = copy.deepcopy(store.data)
+    counts = _validate_and_count_backup(snapshot, path)
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(dir=parent or ".", prefix=".tmp_backup_", suffix=".json")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(snapshot, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        raise
+    return counts
 
 
 def restore_all(store, path):
-    raise NotImplementedError("이 함수를 구현한다")
+    """백업 JSON 파일에서 전체 모임 자료를 복원한다. 돌려주는 값: (회원 수, 유효 지출 수)"""
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"백업 파일이 없습니다: {path}")
+    try:
+        with open(path, encoding="utf-8") as f:
+            loaded = json.load(f)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"백업 파일 형식이 잘못되었습니다: {path} ({exc.lineno}번째 줄)") from exc
+
+    restored = copy.deepcopy(loaded)
+    counts = _validate_and_count_backup(restored, path)
+
+    if os.path.exists(store.path):
+        store.save()
+
+    store.data.clear()
+    store.data.update(restored)
+    return counts
 
 
 def merge(store, other_path):

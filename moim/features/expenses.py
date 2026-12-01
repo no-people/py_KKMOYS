@@ -193,17 +193,39 @@ def undo_last_edit(store, eid):
     수정과 같은 검사(삭제된 지출 거부, 지금 날짜·되돌릴 날짜의 확정 기간, validate)를 거친다.
     되돌리는 항목은 _EDITABLE 과 고정 풀기(category_fixed True → False)다. 다시 고정(False → True)은
     set_category 만 하므로(규격 0장) 그런 수정(unfix_category 등)은 거부한다. 되돌려도 바뀌는 항목이 없으면
-    거부한다(같은 수정을 두 번 되돌리기 포함). deleted·recurring_id 는 그대로. 돌려주는 값: (지출, 경고 목록)."""
+    거부한다. deleted·recurring_id 는 그대로. 돌려주는 값: (지출, 경고 목록).
+    한 단계만 된다: 마지막 수정 뒤에 undo 가 있으면(이미 되돌림) 거부하고, 다른 동작(exclude 등)이 _EDITABLE 항목을
+    바꿨으면 그 변경까지 말없이 되돌리지 않도록 거부한다. deleted 만 바꾸는 delete·restore 는 막지 않는다.
+    분류가 바뀔 때는 edit_expense 와 같은 규칙(str 또는 None, 공백 떼고 비면 None)으로 정리하고, 그 밖의 값은
+    history 형식 오류. 분류를 바꾸지 않은 수정을 되돌릴 때는 지금 분류를 그대로 둔다."""
     e = _live_expense(store, eid)
-    edits = [h for h in history(store, e["id"]) if h.get("action") == "edit"]
-    if not edits:
+    hist = history(store, e["id"])
+    last = max((i for i, h in enumerate(hist) if h.get("action") == "edit"), default=None)
+    if last is None:
         raise ValueError(f"되돌릴 수정이 없습니다: {e['id']}번")
-    old = edits[-1].get("before")
+    bad_history = f"자료 파일의 history 형식이 잘못되었습니다: {e['id']}번 지출의 수정 이력"
+    later = hist[last + 1:]
+    if any(h.get("action") == "undo" for h in later):
+        raise ValueError("이미 되돌린 수정입니다(직전 수정 하나만 되돌릴 수 있습니다)")
+    for h in later:
+        b, a = h.get("before"), h.get("after")
+        if not isinstance(b, dict) or not isinstance(a, dict):
+            raise ValueError(bad_history)
+        changed = [k for k in _EDITABLE if b.get(k) != a.get(k)]
+        if changed:
+            raise ValueError(f"마지막 수정 뒤에 다른 동작({h.get('action')})이 같은 지출을 바꿔 되돌릴 수 없습니다: "
+                             f"{e['id']}번 ({', '.join(changed)})")
+    old = hist[last].get("before")
     if not isinstance(old, dict) or not all(k in old for k in ("date", "payer", "amount", "members")):
-        raise ValueError(f"자료 파일의 history 형식이 잘못되었습니다: {e['id']}번 지출의 수정 이력")
+        raise ValueError(bad_history)
     _check_unlocked(store, e["date"], e["id"])   # 확정 기간의 지출은 되돌리지도 못하고
-    new = {k: old.get(k) for k in _EDITABLE}
+    new = {k: old.get(k) for k in _EDITABLE}   # before 는 그때 지출 전체: 없는 키는 그때도 없던 값(memo "", 분류 None)
     day, won = ledger.validate(store, new["date"], new["payer"], new["amount"], new["members"], new["weights"])
+    if new["category"] != e.get("category"):   # 분류가 바뀔 때만(규격 4-3: 분류를 안 바꾸면 옛 값은 검사하지 않음)
+        try:   # edit_expense 와 같은 규칙·순서(#133): validate 뒤, str 또는 None, 공백 떼고 비면 None
+            new["category"] = _clean_category(new["category"])
+        except ValueError as exc:
+            raise ValueError(f"{bad_history} ({exc})") from None
     _check_unlocked(store, day, e["id"])         # 확정 기간으로 되돌아가지도 못한다
     dup = ledger.duplicates(store, day, new["payer"], won, exclude_id=e["id"])
     after = dict(e, date=day, payer=new["payer"], amount=won, members=list(new["members"]),
@@ -266,7 +288,13 @@ def import_lines(store, path):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         try:
-            cells = [c.strip() for c in next(csv.reader([line]))]   # 따옴표로 감싼 메모의 쉼표도 읽는다
+            # 따옴표로 감싼 메모의 쉼표도 읽고, 쉼표 뒤 공백 다음에 여는 따옴표도 인정한다(skipinitialspace).
+            # 빈 줄을 하나 덧붙여 읽어 행이 하나뿐이면 따옴표가 열린 채 끝난 것이다(메모가 말없이 잘리지 않게).
+            # strict=True 는 "이서연" , 처럼 닫는 따옴표 뒤 공백까지 거부하므로 쓰지 않는다.
+            rows = list(csv.reader([line, ""], skipinitialspace=True))
+            if len(rows) != 2:
+                raise ValueError("따옴표가 닫히지 않았습니다(한 줄 안에서 닫아야 합니다)")
+            cells = [c.strip() for c in rows[0]]
             if len(cells) not in (4, 5):
                 raise ValueError(f"칸 수가 {len(cells)}개입니다({_LINE_FORMAT})")
             day, payer, amount, members = cells[:4]

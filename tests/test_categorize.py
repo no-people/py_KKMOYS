@@ -396,7 +396,7 @@ class UncategorizedTest(StoreCase):
 
 
 class CatCommandTest(StoreCase):
-    """명령 cat — add·remove·list·apply·uncat·set·unfix. cli.main([...]) 으로 실행한다."""
+    """명령 cat — add·remove·list·apply·uncat·set·unfix·overlaps. cli.main([...]) 으로 실행한다."""
 
     def setUp(self):
         super().setUp()
@@ -486,6 +486,25 @@ class CatCommandTest(StoreCase):
                 self.assertEqual((code, err.getvalue()), (1, f"오류: {reason}\n"))
         self.assertEqual([(e["category"], e.get("category_fixed")) for e in self.saved()],
                          [(None, None), (None, None), ("장소", True)])
+
+    def test_overlaps(self):
+        # 규칙 번호는 cat list 와 같이 0부터, 키워드는 앞 규칙에 적힌 그대로. 규칙·자료는 바꾸지 않는다
+        self.assertEqual(self.cat("overlaps"), ["겹치는 규칙이 없습니다"])
+        self.cat("add", "식비", "--keywords", "저녁", "Coffee")
+        self.cat("add", "교통", "--keywords", "택시")
+        self.cat("add", "회식", "--keywords", "저녁", "coffee")
+        self.assertEqual(self.cat("overlaps"), ["0. 식비 ↔ 2. 회식  키워드: 저녁",
+                                                "0. 식비 ↔ 2. 회식  키워드: Coffee",
+                                                "겹침 2건"])
+        with open(self.cfg["rules"], encoding="utf-8") as f:
+            before = f.read()
+        lines = []
+        self.assertEqual(cli.main(["--config", self.config, "cat", "overlaps"], out=lines.append), 0)
+        with open(self.cfg["rules"], encoding="utf-8") as f:
+            self.assertEqual(f.read(), before)
+        self.assertEqual([e["category"] for e in self.saved()], [None, None, "장소"])
+        self.cat("remove", "2")
+        self.assertEqual(self.cat("overlaps"), ["겹치는 규칙이 없습니다"])
 
 
 class SummaryTest(StoreCase):
@@ -605,3 +624,54 @@ class PayerAmountRuleTest(StoreCase):
         self.assertEqual((code, lines), (0, ["규칙 추가: 0. 장소  낸 사람: 김민수  금액: 30,000원~50,000원  우선순위: 0"]))
         rule = categorize.load_rules(self.cfg["rules"])[0]
         self.assertEqual((rule["payer"], rule["min_amount"], rule["max_amount"]), ("김민수", 30000, 50000))
+
+
+class OverlapsTest(unittest.TestCase):
+    """선택: 규칙 겹침 검사 overlaps — 규칙 번호는 0부터, 키워드는 대소문자 구분 없이."""
+
+    def rules(self, *specs):
+        rules = []
+        for category, keywords in specs:
+            categorize.add_rule(rules, category, keywords)
+        return rules
+
+    def test_same_keyword_in_other_category(self):
+        rules = self.rules(("식비", ["저녁", "점심"]), ("교통", ["택시"]), ("회식", ["저녁"]))
+        self.assertEqual(categorize.overlaps(rules), [(0, 2, "저녁")])
+
+    def test_same_category_not_overlap(self):
+        # 같은 분류끼리는 어느 규칙이 맞아도 분류가 같으므로 겹침이 아니다
+        rules = self.rules(("식비", ["저녁"]), ("식비", ["저녁", "점심"]))
+        self.assertEqual(categorize.overlaps(rules), [])
+
+    def test_case_insensitive(self):
+        # matches 와 같이 대소문자를 구분하지 않고, 키워드는 앞 규칙에 적힌 그대로 돌려준다
+        rules = self.rules(("교통", ["Taxi"]), ("출장", ["TAXI"]))
+        self.assertEqual(categorize.overlaps(rules), [(0, 1, "Taxi")])
+
+    def test_order_and_every_pair(self):
+        # (i, j) 순서, 한 쌍에 겹친 키워드가 여럿이면 앞 규칙의 키워드 순서대로
+        rules = self.rules(("식비", ["저녁", "점심"]), ("회식", ["점심", "저녁"]), ("간식", ["저녁"]))
+        self.assertEqual(categorize.overlaps(rules),
+                         [(0, 1, "저녁"), (0, 1, "점심"), (0, 2, "저녁"), (1, 2, "저녁")])
+
+    def test_duplicate_keyword_reported_once(self):
+        rules = [{"category": "식비", "keywords": ["저녁", "저녁"]}, {"category": "회식", "keywords": ["저녁"]}]
+        self.assertEqual(categorize.overlaps(rules), [(0, 1, "저녁")])
+
+    def test_no_keywords_or_no_rules(self):
+        # 키워드 없는 규칙(낸 사람·금액만)과 빈 목록은 겹침이 없다
+        rules = []
+        categorize.add_rule(rules, "장소", min_amount=30000)
+        categorize.add_rule(rules, "물품", payer="김민수")
+        self.assertEqual(categorize.overlaps(rules), [])
+        self.assertEqual(categorize.overlaps([]), [])
+
+    def test_numbers_match_remove_rule_and_rules_unchanged(self):
+        # 돌려준 번호 j 로 remove_rule 하면 그 규칙이 지워진다(번호 0부터). overlaps 는 규칙을 바꾸지 않는다
+        rules = self.rules(("식비", ["저녁"]), ("교통", ["택시"]), ("회식", ["저녁"]))
+        before = json.dumps(rules, ensure_ascii=False)
+        (i, j, _), = categorize.overlaps(rules)
+        self.assertEqual(json.dumps(rules, ensure_ascii=False), before)
+        self.assertEqual(categorize.remove_rule(rules, j)["category"], "회식")
+        self.assertEqual(categorize.overlaps(rules), [])
