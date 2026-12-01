@@ -84,9 +84,10 @@ def load_members_file(store, path):
         parts = [p.strip() for p in line.split(",")]
         if len(parts) not in (2, 3):
             raise ValueError(f"{lineno}번째 줄 명부 형식이 잘못되었습니다(이름,가입일[,탈퇴일]): {path}")
-        name = parts
-        raw_joined = parts
-        raw_left = parts if len(parts) == 3 and parts else None
+        it = iter(parts)
+        name = next(it)
+        raw_joined = next(it)
+        raw_left = next(it, None) or None
         if not name:
             raise ValueError(f"{lineno}번째 줄 이름이 비어 있습니다")
         if name.startswith("#"):
@@ -108,7 +109,7 @@ def load_members_file(store, path):
 
         parsed.append((lineno, name, joined, left))
 
-    by_name = {m["name"]: m for m in store.data.get("members", [])}
+    by_name = {m.get("name"): m for m in store.data.get("members", [])}
     added = []
     left_applied = []
     errors = []
@@ -122,11 +123,11 @@ def load_members_file(store, path):
                     m = leave_member(store, name, left)
                 except ValueError as exc:
                     errors.append((lineno, str(exc)))
-            by_name[name] = m
+            by_name.update({name: m})
             added.append(name)
             continue
 
-        if existing.get("joined") and existing["joined"] != joined:
+        if existing.get("joined") and existing.get("joined") != joined:
             errors.append((lineno, f"가입일이 기존 명부와 다릅니다: {name}"))
             continue
 
@@ -139,7 +140,7 @@ def load_members_file(store, path):
             except ValueError as exc:
                 errors.append((lineno, str(exc)))
                 continue
-            by_name[name] = m
+            by_name.update({name: m})
             left_applied.append(name)
 
     return added, left_applied, errors
