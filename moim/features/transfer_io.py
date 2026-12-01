@@ -193,4 +193,69 @@ def restore_all(store, path):
 
 def merge(store, other_path):
     """다른 모임 자료(백업 파일)의 회원·지출을 합친다. 지출 번호는 새로 매긴다. 돌려주는 값: 합친 지출 수"""
-    raise NotImplementedError("이 함수를 구현한다")
+    if not os.path.exists(other_path):
+        raise FileNotFoundError(f"백업 파일이 없습니다: {other_path}")
+    try:
+        with open(other_path, encoding="utf-8") as f:
+            loaded = json.load(f)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"백업 파일 형식이 잘못되었습니다: {other_path} ({exc.lineno}번째 줄)") from exc
+
+    other = copy.deepcopy(loaded)
+    _validate_and_count_backup(other, other_path)
+
+    existing_members = {m["name"]: m for m in store.data.get("members", [])}
+    new_members = []
+    for m in other.get("members", []):
+        name = (m.get("name") or "").strip()
+        if not name:
+            raise ValueError(f"백업 파일의 회원 이름이 비어 있습니다: {other_path}")
+        if name not in existing_members:
+            copied_m = {
+                "name": name,
+                "joined": m.get("joined"),
+                "left": m.get("left"),
+            }
+            existing_members.update({name: copied_m})
+            new_members.append(copied_m)
+
+    valid_expenses = [e for e in other.get("expenses", []) if not e.get("deleted")]
+    prepared = []
+    for e in valid_expenses:
+        day = dates.fmt(dates.parse(e["date"]))
+        payer = (e.get("payer") or "").strip()
+        if payer not in existing_members:
+            raise ValueError(f"명부에 없는 회원입니다: {payer}")
+        won = money.to_won(e["amount"])
+        if won <= 0:
+            raise ValueError("금액은 1원 이상이어야 합니다")
+        members = list(e.get("members") or [])
+        if not members or any(m not in existing_members for m in members):
+            raise ValueError(f"지출 참여자가 명부에 없습니다: {other_path}")
+        prepared.append({
+            "date": day,
+            "payer": payer,
+            "amount": won,
+            "category": category_of(e),
+            "members": members,
+            "weights": copy.deepcopy(e.get("weights")),
+            "memo": str(e.get("memo") or ""),
+        })
+
+    for m in new_members:
+        store.data.setdefault("members", []).append(m)
+
+    for item in prepared:
+        ledger.insert(
+            store,
+            item["date"],
+            item["payer"],
+            item["amount"],
+            item["members"],
+            category=item["category"],
+            weights=item["weights"],
+            memo=item["memo"],
+            action="merge",
+        )
+
+    return len(prepared)

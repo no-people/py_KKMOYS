@@ -40,11 +40,14 @@ def add_parser(sub, period_args):
     p_ver.add_argument("path", help="검증할 CSV 또는 JSON 파일 경로")
     _add_filter_args(p_ver, period_args)
 
-    p_bak = grp.add_parser("backup", help="전체 자료 백업")
-    p_bak.add_argument("path", nargs="?", default=None, help="저장할 백업 파일 경로 (생략 시 backup_dir 에 자동 생성)")
+    p_bak = grp.add_parser("backup", help="전체 모임 자료 JSON 백업")
+    p_bak.add_argument("path", nargs="?", default=None, help="백업 파일 경로(생략 시 backup_dir)")
 
-    p_res = grp.add_parser("restore", help="백업 파일에서 전체 자료 복원")
+    p_res = grp.add_parser("restore", help="백업 JSON 파일에서 전체 모임 자료 복원")
     p_res.add_argument("path", help="복원할 백업 파일 경로")
+
+    p_mrg = grp.add_parser("merge", help="다른 모임 백업 파일의 회원·지출 합치기")
+    p_mrg.add_argument("path", help="합칠 다른 모임 백업 JSON 파일 경로")
 
     return grp
 
@@ -78,9 +81,8 @@ def run(c, args, cfg, store, out):
     if c == "backup":
         target = args.path
         if not target:
-            backup_dir = cfg.get("backup_dir") or os.path.join(os.path.dirname(os.path.abspath(store.path)), "backup")
             stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-            target = os.path.join(backup_dir, f"full-backup-{stamp}.json")
+            target = os.path.join(cfg.get("backup_dir", "backup"), f"full-backup-{stamp}.json")
         m_cnt, e_cnt = transfer_io.backup_all(store, target)
         out(f"전체 백업 완료: 회원 {m_cnt}명, 지출 {e_cnt}건 -> {target}")
         return False
@@ -89,6 +91,13 @@ def run(c, args, cfg, store, out):
         m_cnt, e_cnt = transfer_io.restore_all(store, args.path)
         out(f"전체 복원 완료: 회원 {m_cnt}명, 지출 {e_cnt}건 <- {args.path}")
         return True
+
+    if c == "merge":
+        before_members = len(store.data.get("members", []))
+        merged_count = transfer_io.merge(store, args.path)
+        after_members = len(store.data.get("members", []))
+        out(f"자료 합치기 완료: 지출 {merged_count}건 추가 ({args.path})")
+        return merged_count > 0 or after_members > before_members
 
     out(f"아직 만들지 않은 명령입니다: {GROUP} {c or ''}".rstrip())
     return False
