@@ -266,43 +266,36 @@ def _validate_and_count_backup(data, path):
 def backup_all(store, path):
     """전체 모임 자료를 지정한 JSON 파일로 백업한다. 돌려주는 값: (회원 수, 유효 지출 수)"""
     snapshot = copy.deepcopy(store.data)
-    counts = _validate_and_count_backup(snapshot, path)
-    parent = os.path.dirname(os.path.abspath(path))
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    fd, tmp_path = tempfile.mkstemp(dir=parent or ".", prefix=".tmp_backup_", suffix=".json")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(snapshot, f, ensure_ascii=False, indent=2)
-        os.replace(tmp_path, path)
-    except Exception:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-        raise
-    return counts
-
-
+counts = _validate_and_count_backup(snapshot, path)
+parent = os.path.dirname(os.path.abspath(path))
+if parent:
+os.makedirs(parent, exist_ok=True)
+fd, tmp_path = tempfile.mkstemp(dir=parent or ".", prefix=".tmp_backup", suffix=".json")
+try:
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+json.dump(snapshot, f, ensure_ascii=False, indent=2)
+os.replace(tmp_path, path)
+except Exception:
+if os.path.exists(tmp_path):
+os.remove(tmp_path)
+raise
+return counts
 def restore_all(store, path):
-    """백업 JSON 파일에서 전체 모임 자료를 복원한다. 돌려주는 값: (회원 수, 유효 지출 수)"""
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"백업 파일이 없습니다: {path}")
-    try:
-        with open(path, encoding="utf-8") as f:
-            loaded = json.load(f)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"백업 파일 형식이 잘못되었습니다: {path} ({exc.lineno}번째 줄)") from exc
-
-    restored = copy.deepcopy(loaded)
-    counts = _validate_and_count_backup(restored, path)
-
-    if os.path.exists(store.path):
-        store.save()
-
-    store.data.clear()
-    store.data.update(restored)
-    return counts
-
-
+"""백업 JSON 파일에서 전체 모임 자료를 복원한다. 돌려주는 값: (회원 수, 유효 지출 수)"""
+if not os.path.exists(path):
+raise FileNotFoundError(f"백업 파일이 없습니다: {path}")
+try:
+with open(path, encoding="utf-8") as f:
+loaded = json.load(f)
+except json.JSONDecodeError as exc:
+raise ValueError(f"백업 파일 형식이 잘못되었습니다: {path} ({exc.lineno}번째 줄)") from exc
+restored = copy.deepcopy(loaded)
+counts = _validate_and_count_backup(restored, path)
+if os.path.exists(store.path):
+store.save()
+store.data.clear()
+store.data.update(restored)
+return counts
 def merge(store, other_path):
-    """다른 모임 자료(백업 파일)의 회원·지출을 합친다. 지출 번호는 새로 매긴다. 돌려주는 값: 합친 지출 수"""
-    raise NotImplementedError("이 함수를 구현한다")
+"""다른 모임 자료(백업 파일)의 회원·지출을 합친다. 지출 번호는 새로 매긴다. 돌려주는 값: 합친 지출 수"""
+raise NotImplementedError("이 함수를 구현한다")
