@@ -70,6 +70,10 @@ def add_parser(sub, period_args):
     p_imp.add_argument("--encoding", default=None, help="파일 글자 인코딩 (utf-8-sig 또는 cp949)")
     p_imp.add_argument("--preview", action="store_true", help="실제로 넣지 않고 미리 보기만 실행")
 
+    p_rt = grp.add_parser("roundtrip", help="내보낸 CSV·JSON 파일이 원래 기록과 같은지 왕복 검증")
+    p_rt.add_argument("path", help="검증할 CSV 또는 JSON 파일 경로")
+    _add_filter_args(p_rt, period_args)
+
     return grp
 
 
@@ -133,6 +137,18 @@ def run(c, args, cfg, store, out):
         for lineno, msg in res["errors"]:
             out(f"{lineno}번째 줄 오류: {msg}")
         return (not args.preview) and bool(res["added"])
+
+    if c == "roundtrip":
+        start, end = _resolve_period(args)
+        diff_ids = transfer_io.roundtrip_check(
+            store, args.path, start=start, end=end, category=args.category
+        )
+        if not diff_ids:
+            out("왕복 검증 일치: 모든 기록이 같습니다")
+        else:
+            joined = ", ".join(str(i) for i in diff_ids)
+            out(f"왕복 검증 불일치: 다른 지출 번호 {joined}")
+        return False
 
     out(f"아직 만들지 않은 명령입니다: {GROUP} {c or ''}".rstrip())
     return False
