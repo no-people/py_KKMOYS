@@ -17,6 +17,8 @@ import csv
 import os
 from ..common import dates, ledger, money
 from ..common.queries import is_locked, is_member_active
+from ..common.csvio import detect_encoding
+
 
 
 _NAME_BAD_CHARS = ",;="   # 명부 파일(,)·참여자(;)·비율(=) 구분자라 이름에 들어가면 잘린다
@@ -79,9 +81,23 @@ def _read_lines_auto_encoding(path):
     raise ValueError(f"명부 파일의 글자 인코딩을 읽을 수 없습니다: {path}")
 
 
+def _check_member_name(name):
+    if not name or not name.strip():
+        raise ValueError("이름이 비어 있습니다")
+    if name.startswith("#"):
+        raise ValueError(f"이름은 # 으로 시작할 수 없습니다: {name}")
+    for ch in (",", ";", "="):
+        if ch in name:
+            raise ValueError(f"이름에 쓸 수 없는 글자({ch})가 있습니다: {name}")
+
+
 def load_members_file(store, path):
-    """명부 텍스트 파일(한 줄에 이름,가입일 또는 이름,가입일,탈퇴일)에서 회원을 추가한다."""
-    lines = _read_lines_auto_encoding(path)
+    """명부 텍스트 파일(한 줄에 이름,가입일 또는 이름,가입일,탈퇴일)에서 회원을 추가한다.
+    이미 있는 사람은 탈퇴일만 반영한다. 돌려주는 값: (추가한 이름, 탈퇴 반영한 이름, [(줄 번호, 오류)])"""
+    enc = detect_encoding(path)
+    with open(path, encoding=enc) as f:
+        lines = f.read().splitlines()
+
     parsed = []
     seen_in_file = set()
 
@@ -95,8 +111,10 @@ def load_members_file(store, path):
         name = parts[0]
         raw_joined = parts[1]
         raw_left = parts[2] if len(parts) == 3 and parts[2] else None
-        if not name:
-            raise ValueError(f"{lineno}번째 줄 회원 이름이 비어 있습니다: {path}")
+        try:
+            _check_member_name(name)
+        except ValueError as exc:
+            raise ValueError(f"{lineno}번째 줄 {exc}") from exc
         if name in seen_in_file:
             raise ValueError(f"{lineno}번째 줄 명부 파일에 중복된 이름이 있습니다: {name}")
         seen_in_file.add(name)
@@ -109,22 +127,37 @@ def load_members_file(store, path):
         if left is not None and left < joined:
             raise ValueError(f"{lineno}번째 줄 탈퇴일이 가입일보다 빠릅니다: {name}")
 
-        parsed.append((name, joined, left))
+        parsed.append((lineno, name, joined, left))
 
-    existing = {m["name"] for m in store.data.get("members", [])}
+    by_name = {m["name"]: m for m in store.data.get("members", [])}
     added = []
-    skipped = []
-    for name, joined, left in parsed:
-        if name in existing:
-            skipped.append(name)
-            continue
-        add_member(store, name, joined)
-        if left is not None:
-            leave_member(store, name, left)
-        existing.add(name)
-        added.append(name)
+    left_applied = []
+    errors = []
 
-    return {"added": added, "skipped": skipped}
+    for lineno, name, joined, left in parsed:
+        existing = by_name.get(name)
+        if existing is None:
+            m = add_member(store, name, joined)
+            if left is not None:
+                m = leave_member(store, name, left)
+            by_name[name] = m
+            added.append(name)
+            continue
+
+        if existing.get("joined") and existing["joined"] != joined:
+            errors.append((lineno, f"가입일이 기존 명부와 다릅니다: {name}"))
+            continue
+
+        if left is not None:
+            if existing.get("left") is not None:
+                errors.append((lineno, f"이미 탈퇴했습니다: {name}"))
+                continue
+            m = leave_member(store, name, left)
+            by_name[name] = m
+            left_applied.append(name)
+
+    return added, left_applied, errors
+
 
 
 

@@ -49,8 +49,10 @@ def run(c, args, cfg, store, out):
         target = args.path if args.path is not None else cfg.get("members_file")
         if not target:
             raise ValueError("명부 파일 경로를 지정하거나 설정 파일에 members_file 을 적어 주세요")
-        res = expenses.load_members_file(store, target)
-        out(f"명부 불러오기: 추가 {len(res['added'])}명, 건너뜀 {len(res['skipped'])}명 ({target})")
-        return bool(res["added"])
+        added, left_applied, errors = expenses.load_members_file(store, target)
+        out(f"명부 불러오기: 추가 {len(added)}명, 탈퇴 반영 {len(left_applied)}명, 오류 {len(errors)}건 ({target})")
+        for lineno, reason in errors:
+            out(f"  {lineno}번째 줄 오류: {reason}")
+        return bool(added or left_applied)
     out(f"아직 만들지 않은 명령입니다: {GROUP} {c or ''}".rstrip())
     return False
