@@ -25,9 +25,8 @@ MONTH, START, END = "2026-11", "2026-11-01", "2026-11-30"
 
 # 기능 파일·명령 뼈대가 아직 구현 전일 때 나오는 문구
 NOT_IMPLEMENTED = ("아직 만들지 않은 명령입니다", "아직 구현되지 않은 기능입니다")
-# 6장 시나리오 명령 중 아직 main 에 없는 것. 이 명령의 "invalid choice" 만 건너뛰고, 그 밖의 이름 오류는 실패시킨다.
-# 이름은 담당 브랜치 기준(member load: 오재원). 병합되면 여기서 뺀다.
-PENDING = {("member", "load")}
+# 6장 시나리오 명령 중 아직 만들지 않은 명령(없음). 생기면 여기 넣어 "invalid choice" 만 건너뛰고, 그 밖의 이름 오류는 실패시킨다.
+PENDING = set()
 
 
 class ScenarioCase(StoreCase):
@@ -93,7 +92,7 @@ class ScenarioCase(StoreCase):
             return list(csv.reader(f))
 
     def insert_members(self):
-        """member load 대신 연습 명부를 자료 파일에 넣는다(명령이 생기기 전까지 쓰는 길)."""
+        """연습 명부를 자료 파일에 넣는다(명령을 거치지 않고 연습 명부를 넣는 길)."""
         self.store.load()   # 앞 단계 명령이 저장한 파일을 다시 읽는다
         with open(os.path.join(self.sample, "members.txt"), encoding="utf-8") as f:
             self.store.data["members"] = [{"name": n, "joined": j, "left": None}
@@ -137,9 +136,9 @@ class FullScenarioTest(ScenarioCase):
         os.remove(self.config)
         self.assertEqual(self.cli_ok("init")[0], f"설정 파일을 만들었습니다: {self.config}")
         self.write_config()
-        # 명부·지출은 따로 판단한다(한쪽 명령만 먼저 생겨도 두 번 넣지 않게)
-        if self.step("member", "load") is None:
-            self.insert_members()
+        # 명부는 member load 로 넣는다. 실패하면 대신 넣지 않고 테스트가 실패한다
+        loaded = self.cli_ok("member", "load")
+        self.assertIn("추가 6명", "\n".join(loaded))
         if self.step("exp", "import-lines", os.path.join(self.sample, "expenses.csv")) is None:
             self.insert_expenses()
         total = self.total()
