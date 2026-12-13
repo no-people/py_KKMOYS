@@ -1,0 +1,3191 @@
+[
+  {
+    "sha": "6524b89c5a4217bdd5e153e101809c95574bdac0",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-17T23:53:41+09:00",
+    "committer_date": "2026-11-17T23:53:41+09:00",
+    "parents": "9053d97ea2953c43ad86f0943936c666c269e768 b194b3d36429f518115d059bccaac4150e1d18ff",
+    "title": "Merge pull request #19 from no-people/feat/common-expenses-in",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "dcb9bec0eed557ddc4c60e76378c07ad277dbf78",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-17T23:57:33+09:00",
+    "committer_date": "2026-11-17T23:57:33+09:00",
+    "parents": "6524b89c5a4217bdd5e153e101809c95574bdac0 2732b6ee0596f89f92d1b056b021c882c878cf59",
+    "title": "Merge pull request #18 from no-people/docs/common-confirm-expense",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "63c42ff46e9ee2de151d1a67c2286aad3d8d6329",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-19T17:27:48+09:00",
+    "committer_date": "2026-11-19T17:27:48+09:00",
+    "parents": "449ba168408040fcee65826a561367ceda33e75c f4265bf21fdb7b5f72935cb771cc05e3458568b4",
+    "title": "Merge pull request #22 from no-people/feat/common-is-locked",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "5bd03e804d174c87965f65c1c854a3a0f7dac91e",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-20T17:47:33+09:00",
+    "committer_date": "2026-11-20T17:47:33+09:00",
+    "parents": "63c42ff46e9ee2de151d1a67c2286aad3d8d6329 94b3783545e50493a555e5e8453dfa4826cb9cb0",
+    "title": "Merge pull request #24 from no-people/feat/common-weights",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "922f08ed749f10bb25f26977675dd47deb78d211",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-20T17:49:01+09:00",
+    "committer_date": "2026-11-20T17:49:01+09:00",
+    "parents": "5bd03e804d174c87965f65c1c854a3a0f7dac91e 3a95dd55e51b2f0687bb80e51c3200ad7ed379da",
+    "title": "Merge pull request #25 from no-people/docs/remove-empty-order",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "220a19cc87da9915caf49a9dc3a308979431a659",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T16:17:52+09:00",
+    "committer_date": "2026-11-21T16:17:52+09:00",
+    "parents": "922f08ed749f10bb25f26977675dd47deb78d211 729b9a1f225b33952c453f1254bf00c2d5831ce3",
+    "title": "Merge pull request #27 from no-people/feat/common-validate",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "d0e61a54c5f1c92ee1eb2cf60ba9e30dad3b8a53",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T16:18:28+09:00",
+    "committer_date": "2026-11-21T16:18:28+09:00",
+    "parents": "220a19cc87da9915caf49a9dc3a308979431a659 f5efd84f9d3f6bf0a8cd4e069e138288d6aecdde",
+    "title": "Merge pull request #26 from no-people/feat/common-record",
+    "prs": "26",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "e161fc66698e1ef97d4214a20e7e1310cab1aac6",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-21T17:16:04+09:00",
+    "committer_date": "2026-11-21T17:16:04+09:00",
+    "parents": "8b935936bf390317f8826e6433cd7f215c6ee3be d0e61a54c5f1c92ee1eb2cf60ba9e30dad3b8a53",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-person-paid",
+    "prs": "23",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "2c530e65e37fc5074220e7f1ec3f59b4df2fb099",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T17:35:04+09:00",
+    "committer_date": "2026-11-21T17:35:04+09:00",
+    "parents": "d0e61a54c5f1c92ee1eb2cf60ba9e30dad3b8a53 240711d9c1613cdc7de970cc11c19407ba46200a",
+    "title": "Merge pull request #29 from no-people/common/ledger-duplicates",
+    "prs": "29",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:자동 결합; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "자동 결합"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T17:46:53+09:00",
+    "committer_date": "2026-11-21T17:46:53+09:00",
+    "parents": "2c530e65e37fc5074220e7f1ec3f59b4df2fb099 df0305b8bd527b125d9bde4ad0afb498eef9d80f",
+    "title": "Merge pull request #30 from no-people/feat/common-is-member-active",
+    "prs": "30",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "22d296ad56642f5ffa12f56d1325ecd009ad744a",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-21T18:11:43+09:00",
+    "committer_date": "2026-11-21T18:11:43+09:00",
+    "parents": "60f85fdc027cc548659d625ad54fbc1ed5cfaed3 91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-person-paid",
+    "prs": "23",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; queries.py:자동 결합",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "76decb79ac50985afec67e9fe8186d5de2380ed1",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-21T18:21:17+09:00",
+    "committer_date": "2026-11-21T18:21:17+09:00",
+    "parents": "d0a8cdda5ce708b6c5a0818a88e938d8860089fc 91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "title": "Merge origin/main into feat/common-category-fixed: store.py 충돌 해결",
+    "prs": "28",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "별도 감사",
+    "details": "ledger.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:충돌 해결/별도 변경",
+    "extra": [
+      {
+        "file": "moim/common/store.py",
+        "functions_different_from_both_parents": [],
+        "automatic_merge_exit": 1
+      }
+    ],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "충돌 해결/별도 변경"
+      }
+    ],
+    "tree_relation": "충돌 해결"
+  },
+  {
+    "sha": "1d99755a5ac15f45fcf30f729840d893f46ebbcc",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-21T19:36:13+09:00",
+    "committer_date": "2026-11-21T19:36:13+09:00",
+    "parents": "aea1dc0a76f21683c908de989180f47eff2eea27 76decb79ac50985afec67e9fe8186d5de2380ed1",
+    "title": "Merge pull request #28 from no-people/feat/common-category-fixed",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "6d870016885d03e57f6987f2ee609c020daf7b60",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T19:45:13+09:00",
+    "committer_date": "2026-11-21T19:45:13+09:00",
+    "parents": "e1c1cf6d3e00a7dc826be97bee5e7d3b70c9a6da 1d99755a5ac15f45fcf30f729840d893f46ebbcc",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-split-weights",
+    "prs": "40",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "f8b383e10f0ce8e3f36abde1df7a951ae52cc2ac",
+    "author": "Giseul Min",
+    "author_date": "2026-11-21T20:12:04+09:00",
+    "committer_date": "2026-11-21T20:12:04+09:00",
+    "parents": "1d99755a5ac15f45fcf30f729840d893f46ebbcc 65757727c13d20a9efda312eb154712427c0414c",
+    "title": "Merge pull request #31 from no-people/mgiseul-rgb-patch-1",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0914978eb855b738a9c5b5cae28c18d1e5053b2c",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T20:30:13+09:00",
+    "committer_date": "2026-11-21T20:30:13+09:00",
+    "parents": "f8b383e10f0ce8e3f36abde1df7a951ae52cc2ac 66e07ad7ab0ae35759cf6fe65826c190d3d8bd34",
+    "title": "Merge pull request #41 from no-people/fix/common-is-locked-null",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "343338ea72ae5329275d546086443b77cc378630",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T20:35:33+09:00",
+    "committer_date": "2026-11-21T20:35:33+09:00",
+    "parents": "0914978eb855b738a9c5b5cae28c18d1e5053b2c 6d870016885d03e57f6987f2ee609c020daf7b60",
+    "title": "Merge pull request #40 from no-people/feat/common-split-weights",
+    "prs": "40",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "money.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "eaf7116e3669012f00ae686e3d83717e7dd9345d",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T20:37:05+09:00",
+    "committer_date": "2026-11-21T20:37:05+09:00",
+    "parents": "343338ea72ae5329275d546086443b77cc378630 e06813c69d0bc0018401153aef38659d331881af",
+    "title": "Merge pull request #39 from no-people/feat/common-insert",
+    "prs": "39",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "88810ab74fa3e5a8e70f515b322a88806dbafea5",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T23:04:20+09:00",
+    "committer_date": "2026-11-21T23:04:20+09:00",
+    "parents": "eaf7116e3669012f00ae686e3d83717e7dd9345d 338151922cd896b534c50821eb7d44d1cf3ed1d7",
+    "title": "Merge pull request #44 from no-people/fix/common-is-locked-bad-date",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "163541df505cfa685855e373869d40bc42792359",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T23:06:10+09:00",
+    "committer_date": "2026-11-21T23:06:10+09:00",
+    "parents": "88810ab74fa3e5a8e70f515b322a88806dbafea5 c86d2ad903ce26a46939ad37b1a8d53534825a02",
+    "title": "Merge pull request #45 from no-people/feat/common-expense-shares",
+    "prs": "45",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:자동 결합",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "3eb0a39aed14c4e198aa0487f60731171b364187",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T23:11:24+09:00",
+    "committer_date": "2026-11-21T23:11:24+09:00",
+    "parents": "f5aebc8423b6141248979c7359b00a38022c5c04 163541df505cfa685855e373869d40bc42792359",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-member-shares",
+    "prs": "46",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:자동 결합",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "27500444c1466110c66b1fa2aac6e4863fde9af7",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T23:30:26+09:00",
+    "committer_date": "2026-11-21T23:30:26+09:00",
+    "parents": "163541df505cfa685855e373869d40bc42792359 3eb0a39aed14c4e198aa0487f60731171b364187",
+    "title": "Merge pull request #46 from no-people/feat/common-member-shares",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "8a713b87ad21562b2dabb5c5acfab10d7bec2f6f",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T23:52:30+09:00",
+    "committer_date": "2026-11-21T23:52:30+09:00",
+    "parents": "8a180ef64b32fceae50782884787e51a8cb2b534 27500444c1466110c66b1fa2aac6e4863fde9af7",
+    "title": "fix(common): #34 불필요 테스트 제거 및 main 병합",
+    "prs": "34",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "92b23793a6b56b5e77683d8a9b8ce47e008db437",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-22T01:32:00+09:00",
+    "committer_date": "2026-11-22T01:32:00+09:00",
+    "parents": "27500444c1466110c66b1fa2aac6e4863fde9af7 481728a852fafca2175294bfad37dda70560152d",
+    "title": "Merge pull request #36 from no-people/feat/common-period-total",
+    "prs": "36",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:자동 결합; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "bb3b392a96f062ffbdd4a47d2ff26c431f76056b",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-22T01:35:22+09:00",
+    "committer_date": "2026-11-22T01:35:22+09:00",
+    "parents": "bad078b07b2d613bdc1aaed41b856cfca83518fb 92b23793a6b56b5e77683d8a9b8ce47e008db437",
+    "title": "merge: main 반영 및 test_transfer_io.py 충돌 해결",
+    "prs": "34",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "419010a44f537c95aad34b6c856132123e41ca7c",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-22T01:35:44+09:00",
+    "committer_date": "2026-11-22T01:35:44+09:00",
+    "parents": "92b23793a6b56b5e77683d8a9b8ce47e008db437 d63df966fa0d1c8228f7735ac12cbb58ab1e9fb9",
+    "title": "Merge pull request #43 from no-people/feat/common-category-of",
+    "prs": "43",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:자동 결합",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "2034ec942f45f189e7f8d0d8d4abe339f6924857",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-22T08:58:36+09:00",
+    "committer_date": "2026-11-22T08:58:36+09:00",
+    "parents": "c51f92b5fabb6df5b44d880fe717f6a99549132a 419010a44f537c95aad34b6c856132123e41ca7c",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-textfmt-table",
+    "prs": "42",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "8b3a1cf1ae574d098f46f9082c17787de19eb6c2",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-22T14:08:40+09:00",
+    "committer_date": "2026-11-22T14:08:40+09:00",
+    "parents": "419010a44f537c95aad34b6c856132123e41ca7c 0c206262653050703afa8bfd8cc7c82008b53c68",
+    "title": "Merge pull request #34 from no-people/feat/common-month-key",
+    "prs": "34",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "fd268ec17e8f2f017f457702bf4412250ebca573",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-22T21:32:35+09:00",
+    "committer_date": "2026-11-22T21:32:35+09:00",
+    "parents": "8b3a1cf1ae574d098f46f9082c17787de19eb6c2 91d6bef2dce39c6a1345397ed54589bbbe2d6690",
+    "title": "Merge pull request #38 from no-people/feat/common-payments",
+    "prs": "38",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:자동 결합",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "자동 결합"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "0820c3c543f1ecbb197557c425bc0ceb2a0226d5",
+    "author": "Giseul Min",
+    "author_date": "2026-11-22T23:00:47+09:00",
+    "committer_date": "2026-11-22T23:00:47+09:00",
+    "parents": "31a14c67e4b7240b83ef8a859600f5403af805bf fd268ec17e8f2f017f457702bf4412250ebca573",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-textfmt-table",
+    "prs": "42",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; store.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "4db15aadab9ab6f54ed51022cd9174a71030e1f3",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-22T23:42:37+09:00",
+    "committer_date": "2026-11-22T23:42:37+09:00",
+    "parents": "fd268ec17e8f2f017f457702bf4412250ebca573 cb56c03dbdef52647459c2b3f6a292e5de7e608b",
+    "title": "Merge pull request #47 from no-people/feat/common-category-totals",
+    "prs": "47",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "c1aacaed2ade74af2a5060fa1933dfa2c5e4f777",
+    "author": "Gain Son",
+    "author_date": "2026-11-22T23:56:23+09:00",
+    "committer_date": "2026-11-22T23:56:23+09:00",
+    "parents": "4db15aadab9ab6f54ed51022cd9174a71030e1f3 1ddcb0d270b25cb9c49a4ef4eb20a9064cf599a0",
+    "title": "Merge pull request #35 from no-people/feat/common-months-between",
+    "prs": "35",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:자동 결합; ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "자동 결합"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "19e33b9ebe9ef8bce1aad46e39e715001e292bca",
+    "author": "Gain Son",
+    "author_date": "2026-11-22T23:56:40+09:00",
+    "committer_date": "2026-11-22T23:56:40+09:00",
+    "parents": "c1aacaed2ade74af2a5060fa1933dfa2c5e4f777 2b78028988f1e00525c9623fdaeb624fdff982e5",
+    "title": "Merge pull request #37 from no-people/feat/common-active-members",
+    "prs": "37",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:자동 결합; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "b659c09eb9dc88695d7949f725cf67cb408fa3b2",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T00:56:23+09:00",
+    "committer_date": "2026-11-23T00:56:23+09:00",
+    "parents": "19e33b9ebe9ef8bce1aad46e39e715001e292bca 234bc619a78602cb177154a26fe8c2c86b8d78f1",
+    "title": "Merge pull request #48 from no-people/feat/common-transfers",
+    "prs": "48",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "58480d45253d2131c2963d5859f9709fdb1c0a03",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T00:57:21+09:00",
+    "committer_date": "2026-11-23T00:57:21+09:00",
+    "parents": "b659c09eb9dc88695d7949f725cf67cb408fa3b2 f568f23f8f991fc13ec3a51a633623c27ad255df",
+    "title": "Merge pull request #55 from no-people/feat/common-recurring",
+    "prs": "55",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "store.py:자동 결합",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "자동 결합"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "2d0b935c74ea4b0cf9e3c27964f7367012c502f2",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-23T08:07:34+09:00",
+    "committer_date": "2026-11-23T08:07:34+09:00",
+    "parents": "6cddc393f0daa081c865194cb7acd248ffcdd29c 58480d45253d2131c2963d5859f9709fdb1c0a03",
+    "title": "chore(budget): 최신 main을 feat/budget-basic 검토 브랜치에 반영",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "55f476e58fb19dd8f5e6209abdb9e247f1aba221",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-23T08:07:36+09:00",
+    "committer_date": "2026-11-23T08:07:36+09:00",
+    "parents": "09a9bc9c6f77f92573f1437521381afb0d803a3b 58480d45253d2131c2963d5859f9709fdb1c0a03",
+    "title": "chore(budget): 최신 main을 docs/readme-start 검토 브랜치에 반영",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "34377b29a0823e6192af21531ad4597162c3fa21",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T08:20:32+09:00",
+    "committer_date": "2026-11-23T08:20:32+09:00",
+    "parents": "58480d45253d2131c2963d5859f9709fdb1c0a03 fefa289276b2888b724b65edfe31e41226957471",
+    "title": "Merge pull request #23 from no-people/feat/common-person-paid",
+    "prs": "23",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; ledger.py:부모 내용 채택; money.py:부모 내용 채택; queries.py:자동 결합; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/money.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "9e8f6c3e0bb273d7b3175f609406a88cdbf8e01f",
+    "author": "migiseul-rgb",
+    "author_date": "2026-11-23T12:25:02+09:00",
+    "committer_date": "2026-11-23T12:25:02+09:00",
+    "parents": "34377b29a0823e6192af21531ad4597162c3fa21 7d05767eecced74219b6576417e101a531c7a6b3",
+    "title": "chore: origin/feat/common-textfmt-table 병합 충돌 해결",
+    "prs": "42",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "4abb665f94d9f41a6bf9950f941f5d0156da32b7",
+    "author": "migiseul-rgb",
+    "author_date": "2026-11-23T12:33:00+09:00",
+    "committer_date": "2026-11-23T12:33:00+09:00",
+    "parents": "9e8f6c3e0bb273d7b3175f609406a88cdbf8e01f c7a64d9847bb8cdf351125f4be8c3317cbaed8e7",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-textfmt-table",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "d2f975bb791fc5ede59d2902538a0ea7398bd9e0",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T12:42:26+09:00",
+    "committer_date": "2026-11-23T12:42:26+09:00",
+    "parents": "c7a64d9847bb8cdf351125f4be8c3317cbaed8e7 43a203cad56ee80113bcb8b34bfe54d8a936971f",
+    "title": "Merge pull request #49 from no-people/feat/expense-add",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0e93c19f8cac36580d720f4efefadd0bfbef66bf",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T13:52:11+09:00",
+    "committer_date": "2026-11-23T13:52:11+09:00",
+    "parents": "fd448a1b306325adeff0459c5a0f3a10c5798822 74bd754d7c8df63f05dc1440f2f41976c9033664",
+    "title": "Merge pull request #56 from no-people/feat/cli-error-message",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0364a0b1403dce5acee0d49f40498668123e2228",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T17:02:46+09:00",
+    "committer_date": "2026-11-23T17:02:46+09:00",
+    "parents": "4abb665f94d9f41a6bf9950f941f5d0156da32b7 d3f1c00f487a152cca49d5ecd169d0e274e6fcb0",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-textfmt-table",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "d76b9f3fe39cf99c1da1456b1035b88eae6479f8",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-23T17:04:02+09:00",
+    "committer_date": "2026-11-23T17:04:02+09:00",
+    "parents": "d3f1c00f487a152cca49d5ecd169d0e274e6fcb0 f23f5f8acdc9fe08ea4916255e5550008eb77a4c",
+    "title": "Merge pull request #53 from no-people/feat/expense-members",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "b8866c26c2721e5f042af5fddcd8623c42dea06a",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T17:04:04+09:00",
+    "committer_date": "2026-11-23T17:04:04+09:00",
+    "parents": "d76b9f3fe39cf99c1da1456b1035b88eae6479f8 9c2af11282654ce9329b42a11b285872ac4f2664",
+    "title": "Merge pull request #63 from no-people/fix/common-expenses-in-date-validation",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "653d9e037551a2064cf2f6dcc72c753fcfca91c3",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T17:11:43+09:00",
+    "committer_date": "2026-11-23T17:11:43+09:00",
+    "parents": "0364a0b1403dce5acee0d49f40498668123e2228 b8866c26c2721e5f042af5fddcd8623c42dea06a",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/common-textfmt-table",
+    "prs": "42",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "04b564cf28c2c0f9f5bff9e405147cece135b9de",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-23T17:19:07+09:00",
+    "committer_date": "2026-11-23T17:19:07+09:00",
+    "parents": "23bca59de2f0628e71e28729984b377f67088f78 b8866c26c2721e5f042af5fddcd8623c42dea06a",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/expense-manage",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "dates.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/dates.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "748a482201f8f5780a0d5e7892f0bae1add895a5",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T17:24:54+09:00",
+    "committer_date": "2026-11-23T17:24:54+09:00",
+    "parents": "b8866c26c2721e5f042af5fddcd8623c42dea06a 05d1cbef3e603311215094cb0a2f34b2d4baf8df",
+    "title": "Merge pull request #42 from no-people/feat/common-textfmt-table",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0c04f07125c46f27f78e38af1141cc1523ab7164",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T17:34:30+09:00",
+    "committer_date": "2026-11-23T17:34:30+09:00",
+    "parents": "748a482201f8f5780a0d5e7892f0bae1add895a5 abea0ec8bb1c726983edf5dbc335d19765764032",
+    "title": "Merge pull request #50 from no-people/feat/budget-basic",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "e0c1baeff56b1074df04984d587e922c8b40b3a8",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T17:41:42+09:00",
+    "committer_date": "2026-11-23T17:41:42+09:00",
+    "parents": "0c04f07125c46f27f78e38af1141cc1523ab7164 55f476e58fb19dd8f5e6209abdb9e247f1aba221",
+    "title": "Merge pull request #51 from no-people/docs/readme-start",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "a14022df03c1bf7024c7fab3708579a287454ea5",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T17:43:36+09:00",
+    "committer_date": "2026-11-23T17:43:36+09:00",
+    "parents": "e0c1baeff56b1074df04984d587e922c8b40b3a8 422e58adef4d9172c4c22408359b9a909a68ceb5",
+    "title": "Merge pull request #70 from no-people/feat/settle-show",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "3e46a2eb53137fc64cc8f9bdc00e7f303a9c656a",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T17:49:47+09:00",
+    "committer_date": "2026-11-23T17:49:47+09:00",
+    "parents": "2d2a83b06520a08994b14d45b13ff58ea0a1a7cd a14022df03c1bf7024c7fab3708579a287454ea5",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "6ecee047480a9df7d8175a051c36b67025ef7e01",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-23T18:24:30+09:00",
+    "committer_date": "2026-11-23T18:24:30+09:00",
+    "parents": "a14022df03c1bf7024c7fab3708579a287454ea5 04b564cf28c2c0f9f5bff9e405147cece135b9de",
+    "title": "Merge pull request #52 from no-people/feat/expense-manage",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "89ecc0804803aadcc21bfbf8efb5852946f35763",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-23T18:24:54+09:00",
+    "committer_date": "2026-11-23T18:24:54+09:00",
+    "parents": "1e464ab0c7092b1a06c904c9f23c1b21e95bfd95 6ecee047480a9df7d8175a051c36b67025ef7e01",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/expense-command",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "c2704e813963736111bc94ebaf2cd67cfa0e9562",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-23T18:25:34+09:00",
+    "committer_date": "2026-11-23T18:25:34+09:00",
+    "parents": "0295a8c5d97b05d4da4bdf7530ab3139ce8e2676 89ecc0804803aadcc21bfbf8efb5852946f35763",
+    "title": "Merge branch 'feat/expense-command' into feat/expense-command-edit",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "297f72e58899865f827c6d2cd6150abc3d44fe7d",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T18:34:48+09:00",
+    "committer_date": "2026-11-23T18:34:48+09:00",
+    "parents": "6ecee047480a9df7d8175a051c36b67025ef7e01 72b1b2cb8f8e3ff650695399a6c20803f2662a32",
+    "title": "Merge pull request #57 from no-people/feat/budget-category",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "281ee3682081418e2c76eda80d4e0f4e5208c237",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T18:35:20+09:00",
+    "committer_date": "2026-11-23T18:35:20+09:00",
+    "parents": "297f72e58899865f827c6d2cd6150abc3d44fe7d 3035e39208698e8077a305ac63888d20037d8f2e",
+    "title": "Merge pull request #58 from no-people/feat/budget-unpaid",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "59fa51d9d549f863a6ad7e9ff715762b8548842a",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T18:38:24+09:00",
+    "committer_date": "2026-11-23T18:38:24+09:00",
+    "parents": "281ee3682081418e2c76eda80d4e0f4e5208c237 c16c715594f2b2915ebc42a60616bd302414006c",
+    "title": "Merge pull request #60 from no-people/feat/budget-comparison",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "077edb31e103ea2252df1f4c9a2a0def586201f9",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-23T18:51:56+09:00",
+    "committer_date": "2026-11-23T18:51:56+09:00",
+    "parents": "59fa51d9d549f863a6ad7e9ff715762b8548842a 1f5601aa7c313cf45cd13cd3fae3acc2249913bc",
+    "title": "Merge pull request #71 from no-people/docs/common-edit-expense-return",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "6785be4aaff70621245ec2363cc38c89708013f3",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-23T19:11:12+09:00",
+    "committer_date": "2026-11-23T19:11:12+09:00",
+    "parents": "5d878c96dcd0a20589bcf9bed1c99d15123edbe4 077edb31e103ea2252df1f4c9a2a0def586201f9",
+    "title": "fix(budget): PR #59 최신 main 충돌 해결",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0853fdb0b2c508c8feeeddf95d46de07ed176405",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-23T19:11:18+09:00",
+    "committer_date": "2026-11-23T19:11:18+09:00",
+    "parents": "a70b4d67eb0e087eeaeaf691146edfead1fa79fe 077edb31e103ea2252df1f4c9a2a0def586201f9",
+    "title": "fix(budget): PR #61 최신 main 충돌 해결",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "98898f3095db8e65c3cef8e339117a4690abe816",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T23:28:58+09:00",
+    "committer_date": "2026-11-23T23:28:58+09:00",
+    "parents": "3105cf901d43e8223e4a4bd59a64432215dc2bcc d2efe1fde8b2b6b89a41b5900b83bc51743d9258",
+    "title": "Merge pull request #73 from no-people/feat/common-bar-chart",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "fe30e2bc177c2827401b7b984608eb7d757119ed",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T23:59:58+09:00",
+    "committer_date": "2026-11-23T23:59:58+09:00",
+    "parents": "6f63bb4c446b60552dd4a06d848b94878ee8b4a8 98898f3095db8e65c3cef8e339117a4690abe816",
+    "title": "chore(report): main 병합 및 textfmt.py·test_report.py 충돌 해결",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "848f9dec614fe9fdea6d5498059313fe6c3f52f4",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-24T00:50:45+09:00",
+    "committer_date": "2026-11-24T00:50:45+09:00",
+    "parents": "513392106ee0b9498dfce0e200adc2bf33b81866 98898f3095db8e65c3cef8e339117a4690abe816",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into test/scenario-skeleton",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "ce6cf4881379b825dc2a66f167fb6c558b92f78d",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-24T01:01:39+09:00",
+    "committer_date": "2026-11-24T01:01:39+09:00",
+    "parents": "ddee0fea5219283ec7272a2414bcaf0ef7a656a5 98898f3095db8e65c3cef8e339117a4690abe816",
+    "title": "docs(readme): 예산 예시 설정과 은행 CSV 선행 조건 명시",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "c45c809e659267ed1fdfa949266c3c15fb438c62",
+    "author": "Gain Son",
+    "author_date": "2026-11-24T01:02:26+09:00",
+    "committer_date": "2026-11-24T01:02:26+09:00",
+    "parents": "b369c0ad02fa3b5fbad9606a561d8af19453d2ce 008dc6fb9a6bae7a04d01530a89070dc95a4ace5",
+    "title": "Merge pull request #82 from no-people/fix/common-expense-shares-to-won",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "fc23559f8929bb60e9bcfae253d383d5dbcec724",
+    "author": "Gain Son",
+    "author_date": "2026-11-24T01:03:40+09:00",
+    "committer_date": "2026-11-24T01:03:40+09:00",
+    "parents": "c45c809e659267ed1fdfa949266c3c15fb438c62 76a6ec4008b20b7a87d745222282fce7767c3356",
+    "title": "Merge pull request #81 from no-people/fix/common-is-locked-bad-item",
+    "prs": "81",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:자동 결합",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "자동 결합"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "ed45a7a5fa882d65a8f69198cec8c82278218996",
+    "author": "Gain Son",
+    "author_date": "2026-11-24T01:15:24+09:00",
+    "committer_date": "2026-11-24T01:15:24+09:00",
+    "parents": "fc23559f8929bb60e9bcfae253d383d5dbcec724 94cb468de6eccb1b467abb62c9e507621ac542a8",
+    "title": "Merge pull request #83 from no-people/refactor/settle-use-textfmt-table",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "99ad80de5d98a6856859e5a8dc1ec3beddf3f11e",
+    "author": "wodnjs126",
+    "author_date": "2026-11-24T12:18:42+09:00",
+    "committer_date": "2026-11-24T12:18:42+09:00",
+    "parents": "07d78b1d954f635a9c4408147adef0fe7432a2b7 ed45a7a5fa882d65a8f69198cec8c82278218996",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/io-export-basic cd [로컬 경로 생략] n -m unittest discover -s tests git push origin feat/io-export-basic",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "d1f86baa82027da4b57b5c95b3e1964379792a8a",
+    "author": "wodnjs126",
+    "author_date": "2026-11-24T12:19:34+09:00",
+    "committer_date": "2026-11-24T12:19:34+09:00",
+    "parents": "99ad80de5d98a6856859e5a8dc1ec3beddf3f11e 4d046e3dfce107b5ece41ebee34fd31cbafbe92f",
+    "title": "Merge branch 'feat/io-export-basic' of https://github.com/no-people/py_KKMOYS into feat/io-export-basic git pull origin feat/io-export-basic n -m unittest discover -s tests git push origin feat/io-export-basic",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "cab53e3ef7df100bf457f12a6599c12505c86320",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-24T12:27:21+09:00",
+    "committer_date": "2026-11-24T12:27:21+09:00",
+    "parents": "ed45a7a5fa882d65a8f69198cec8c82278218996 c7590c404afb530631c53af9586cf69d91d4b617",
+    "title": "Merge pull request #72 from no-people/test/scenario-skeleton",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "84c1912acd64bff42a3bd5ba044a7c76228ba81f",
+    "author": "Giseul Min",
+    "author_date": "2026-11-24T12:47:16+09:00",
+    "committer_date": "2026-11-24T12:47:16+09:00",
+    "parents": "ad83a49e02cdd381dfaba56cf63a44d47d3ac1fb cab53e3ef7df100bf457f12a6599c12505c86320",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/report",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "3f2123330f1f11102f8648964c8fafd978ddaa71",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-24T13:24:26+09:00",
+    "committer_date": "2026-11-24T13:24:26+09:00",
+    "parents": "4df3d8fba2b2cb13967bddfe7f339eb0b519fe86 94299a2e3767ebbefddfaf8894396164dc565b4c",
+    "title": "Merge pull request #84 from no-people/feat/config-defaults",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "config.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/config.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "c1ab6b9c76c08ca6cf7f10e1cec8099ffdcd76d9",
+    "author": "Gain Son",
+    "author_date": "2026-11-24T13:25:46+09:00",
+    "committer_date": "2026-11-24T13:25:46+09:00",
+    "parents": "3f2123330f1f11102f8648964c8fafd978ddaa71 3173118fc3fa68d4b0d3596750967b8f411a5d66",
+    "title": "Merge pull request #85 from no-people/docs/rules-reviewer-leader",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "config.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/config.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "198dc345667f03b874e20d10012222cca2993186",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-24T14:58:07+09:00",
+    "committer_date": "2026-11-24T14:58:07+09:00",
+    "parents": "e1e6c3ba8b469ef0f8bc0b76a4b2971533f648b2 c1ab6b9c76c08ca6cf7f10e1cec8099ffdcd76d9",
+    "title": "docs(readme): 최신 예산 설명과 cat 사용 예 충돌 해결",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "config.py:부모 내용 채택; queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/config.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "b0b30daf10be76e2d8085f2bd1bd379f1fffb8b2",
+    "author": "Giseul Min",
+    "author_date": "2026-11-24T17:06:26+09:00",
+    "committer_date": "2026-11-24T17:06:26+09:00",
+    "parents": "03d3aee97966b158afec6afc276cdda57437658f 7630e8345618e370fd44f3fb2dd1e99ff251f92b",
+    "title": "Merge pull request #77 from no-people/feat/report",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "config.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/config.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "f0dc164a188546c90556302430cd7d23476b70f9",
+    "author": "Giseul Min",
+    "author_date": "2026-11-24T17:37:19+09:00",
+    "committer_date": "2026-11-24T17:37:19+09:00",
+    "parents": "b0b30daf10be76e2d8085f2bd1bd379f1fffb8b2 a01816bf1f066af655cf33367d825680076a6665",
+    "title": "Merge pull request #80 from no-people/mgiseul-rgb-patch-4",
+    "prs": "80",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "config.py:부모 내용 채택; queries.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/config.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "4da06b9dd45c2990fbdbf7f3bef2e39de83e39a8",
+    "author": "Giseul Min",
+    "author_date": "2026-11-24T20:36:52+09:00",
+    "committer_date": "2026-11-24T20:36:52+09:00",
+    "parents": "cc06056546d3eda6b5662cbdbae62212bc518cd0 b86b245c8f83dc3ba338a7101c7c27290d11b3b5",
+    "title": "Merge branch 'feat/backup-store-recovery' of https://github.com/no-people/py_KKMOYS into feat/backup-store-recovery",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "56c25fc96dfbcb78ac8a59cd2cfeec9accc413a2",
+    "author": "Giseul Min",
+    "author_date": "2026-11-25T10:51:30+09:00",
+    "committer_date": "2026-11-25T10:51:30+09:00",
+    "parents": "0179f487b6b301e1f11ff9b5388398e67cda3258 96ff28ac2e508a75c2bd36ae02ab54f19f985fdc",
+    "title": "Merge pull request #78 from no-people/feat/backup-store-recovery",
+    "prs": "78",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "config.py:부모 내용 채택; queries.py:부모 내용 채택; store.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/config.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "230669eb411b97654901400400cb48721956e8a0",
+    "author": "Giseul Min",
+    "author_date": "2026-11-25T12:23:54+09:00",
+    "committer_date": "2026-11-25T12:23:54+09:00",
+    "parents": "b9d580f65e5a193416900890fd03358e80cc6a79 56c25fc96dfbcb78ac8a59cd2cfeec9accc413a2",
+    "title": "merge: resolve conflict in report command",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "65b6414ea597addfc4b6450051d01aba0ed829cd",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-25T15:51:41+09:00",
+    "committer_date": "2026-11-25T15:51:41+09:00",
+    "parents": "56c25fc96dfbcb78ac8a59cd2cfeec9accc413a2 22cab39fab6a6c343ae8e0ab292282c1d831a3a0",
+    "title": "Merge pull request #86 from no-people/feat/category-summary",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택; textfmt.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/textfmt.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "4d49606ae9aa455188821b17270aa050af94faea",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-26T10:33:49+09:00",
+    "committer_date": "2026-11-26T10:33:49+09:00",
+    "parents": "4692f76540c336e278fccb9f0c88717f7e935a68 c845c5fb31d9e2cdb6b8bd34bb697311e30fcf26",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into refactor/backup-save-cleanup",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "a2d737bd47ce315ff7bc482e9f505f8c95b78496",
+    "author": "Giseul Min",
+    "author_date": "2026-11-26T10:41:35+09:00",
+    "committer_date": "2026-11-26T10:41:35+09:00",
+    "parents": "c845c5fb31d9e2cdb6b8bd34bb697311e30fcf26 94a316e93156396ac97cffbde7b848b73183c424",
+    "title": "Merge pull request #92 from no-people/refactor/backup-save-cleanup",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "a93395019973ac8a9ef5463ecbd4dcca0937a824",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-26T13:27:45+09:00",
+    "committer_date": "2026-11-26T13:27:45+09:00",
+    "parents": "aa9ac2d4d63fbc575d379a5b79a4166c87484acc a2d737bd47ce315ff7bc482e9f505f8c95b78496",
+    "title": "Merge branch 'main' of https://github.com/no-people/py_KKMOYS into feat/report-tables",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "289f1de6373610ca599582e701f3ba360a3040fb",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-26T19:33:44+09:00",
+    "committer_date": "2026-11-26T19:33:44+09:00",
+    "parents": "a2d737bd47ce315ff7bc482e9f505f8c95b78496 1c0f4109ee0f0f5512d79f5e5b28f6e0e827a01e",
+    "title": "Merge pull request #94 from no-people/feat/category-set-fixed",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "6df3ebe0d1aa4441886b7801d47f51a71d251b0f",
+    "author": "Giseul Min",
+    "author_date": "2026-11-26T20:23:29+09:00",
+    "committer_date": "2026-11-26T20:23:29+09:00",
+    "parents": "a67a0e24554b949243f29ed353b3ebdd3ab82d73 db1d597c2bc2e3e264dc7a59ac90ead03fbe024e",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/report-tables",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "247830c895d5cdd0f51140d90935b50dea063632",
+    "author": "Gain Son",
+    "author_date": "2026-11-28T15:20:30+09:00",
+    "committer_date": "2026-11-28T15:20:30+09:00",
+    "parents": "0e3835d168245dc3a4073a57ecc50a8e620e9ccc 62be01f5aff721533354832eee9eb8e9acffd8e7",
+    "title": "Merge pull request #96 from no-people/feat/log-file-handler",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "log.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "a16284efb0cd173f99af54d5f09399831cab2923",
+    "author": "Gain Son",
+    "author_date": "2026-11-28T17:26:38+09:00",
+    "committer_date": "2026-11-28T17:26:38+09:00",
+    "parents": "247830c895d5cdd0f51140d90935b50dea063632 f0e8064d04f9dda1075fb73b52a0aa4aa6ec5adc",
+    "title": "Merge pull request #88 from no-people/docs/readme-team-template",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "log.py:부모 내용 채택; store.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/store.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "e7802e58a0a5a7000e668f712fe97059f240ecb3",
+    "author": "Gain Son",
+    "author_date": "2026-11-28T20:49:21+09:00",
+    "committer_date": "2026-11-28T20:49:21+09:00",
+    "parents": "7d301fc21d7730125c6713535a04439d744be675 a6a9294602986db96b22ef16b0b637f2d54ddaff",
+    "title": "Merge pull request #106 from no-people/feat/settle-transfers",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "log.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "76c5de6169e09a438491f08ae02a41f755f5a713",
+    "author": "Gain Son",
+    "author_date": "2026-11-28T20:50:08+09:00",
+    "committer_date": "2026-11-28T20:50:08+09:00",
+    "parents": "e7802e58a0a5a7000e668f712fe97059f240ecb3 d0c20cee06c4f69cbe55f8688358188dc16f0a63",
+    "title": "Merge pull request #107 from no-people/feat/settle-lock",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "log.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "66c106cb815bb10ffeb9b24a9f33dc6d6f551ed8",
+    "author": "Gain Son",
+    "author_date": "2026-11-28T21:47:54+09:00",
+    "committer_date": "2026-11-28T21:47:54+09:00",
+    "parents": "4c675de7f58a3ea72f87c307f4ff13e560fc0b77 1ed1a450b53d7f94f42953748cc6e0207cdf3344",
+    "title": "Merge pull request #132 from no-people/feat/settle-recurring",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "log.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "39d2421a37cb09257437f1faebd7d7b767c9881d",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-28T22:30:59+09:00",
+    "committer_date": "2026-11-28T22:30:59+09:00",
+    "parents": "66c106cb815bb10ffeb9b24a9f33dc6d6f551ed8 efb4479dfc6f7f4c74ae83c1ec0d0bf280414c80",
+    "title": "Merge pull request #133 from no-people/fix/expense-category-type",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "e0904b4d77b4b42a586e32150b32b2a086bf6e22",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-28T22:32:18+09:00",
+    "committer_date": "2026-11-28T22:32:18+09:00",
+    "parents": "39d2421a37cb09257437f1faebd7d7b767c9881d 78e41de4b592f210fa060eec27b8164e0b33cef6",
+    "title": "Merge pull request #134 from no-people/docs/common-insert-category",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "a3f252a5e90ee818849db1d021faf20091d67296",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-28T22:33:43+09:00",
+    "committer_date": "2026-11-28T22:33:43+09:00",
+    "parents": "e0904b4d77b4b42a586e32150b32b2a086bf6e22 34a3505b748cf939c3ee37787e4313bf7f58add7",
+    "title": "Merge pull request #135 from no-people/feat/expense-undo",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "e3dfe34b35593989da070eef565f3bd2e78c796f",
+    "author": "Gain Son",
+    "author_date": "2026-11-28T23:30:02+09:00",
+    "committer_date": "2026-11-28T23:30:02+09:00",
+    "parents": "a3f252a5e90ee818849db1d021faf20091d67296 21abca4ed837b34ddbdab1cca27f09623b1bd328",
+    "title": "Merge pull request #136 from no-people/feat/settle-record-transfer",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "3aef127c6189a1ed45838fb637d9d82f5f7fa1a3",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-29T22:04:44+09:00",
+    "committer_date": "2026-11-29T22:04:44+09:00",
+    "parents": "6e23aedb808de7cd7d6b11326bdb886c93881374 700352ccf82970ae882d76dedaff53b7b987673a",
+    "title": "test(budget): 회비 차감 경계값·무저장 검증 보강 및 최신 main 반영",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "ledger.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "cb20e66d104546032182d6f400838263cac8b736",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-30T01:21:39+09:00",
+    "committer_date": "2026-11-30T01:21:39+09:00",
+    "parents": "6ba51dc682522706a5505a4fcc554d3a6618f937 700352ccf82970ae882d76dedaff53b7b987673a",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/common-csvio",
+    "prs": "100",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; log.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "558f1e8b5bcbb941994efed51fb7697bd1990bdd",
+    "author": "Gain Son",
+    "author_date": "2026-11-30T08:43:50+09:00",
+    "committer_date": "2026-11-30T08:43:50+09:00",
+    "parents": "c441b075d2122fb5d67daa9814c9340ac5fc0454 921be081abdd8048151f0c9626363b1095ebc07e",
+    "title": "Merge pull request #144 from no-people/fix/common-expense-shares-error",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0fca34b9ca311b160e1d4805362965f7f856c848",
+    "author": "Gain Son",
+    "author_date": "2026-11-30T08:44:17+09:00",
+    "committer_date": "2026-11-30T08:44:17+09:00",
+    "parents": "558f1e8b5bcbb941994efed51fb7697bd1990bdd 6ec878c5ac34c6ae61da00b86d017cce3f140aff",
+    "title": "Merge pull request #145 from no-people/fix/cli-log-all-commands",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "497caf821cc1d9f3a469e0ef41d0ef63181e1631",
+    "author": "Gain Son",
+    "author_date": "2026-11-30T08:44:36+09:00",
+    "committer_date": "2026-11-30T08:44:36+09:00",
+    "parents": "0fca34b9ca311b160e1d4805362965f7f856c848 1f0a7f78a18767f682dd27fd5ba94c883f44a6d3",
+    "title": "Merge pull request #146 from no-people/fix/settle-transfer-roster",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "e5ee57496fc477091dfbfe2cd3b19472942d80a5",
+    "author": "Gain Son",
+    "author_date": "2026-11-30T08:44:59+09:00",
+    "committer_date": "2026-11-30T08:44:59+09:00",
+    "parents": "497caf821cc1d9f3a469e0ef41d0ef63181e1631 7626cb09a3c874282ef0901574aa5ebb7c910ea3",
+    "title": "Merge pull request #147 from no-people/fix/settle-lock-broken-items",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "4402c5322276b6bfa28026a33cc0f287a9038c31",
+    "author": "Gain Son",
+    "author_date": "2026-11-30T19:42:49+09:00",
+    "committer_date": "2026-11-30T19:42:49+09:00",
+    "parents": "24c661ee46fda40367faf2112aced11bc0184a86 e9e9cc499d79412b138db107033f01c2b071f63d",
+    "title": "Merge pull request #100 from no-people/feat/common-csvio",
+    "prs": "100",
+    "merge": "True",
+    "old_101_included": true,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 변경 결합"
+  },
+  {
+    "sha": "3b153531a058474496fd235d6f501d2f82b2e50b",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-30T20:27:04+09:00",
+    "committer_date": "2026-11-30T20:27:04+09:00",
+    "parents": "499fd78ae04f0b6f33eaf159449b5b1968cb96c7 4402c5322276b6bfa28026a33cc0f287a9038c31",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/io-import-csv",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; log.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "71375fdf671cde1128e1aeac03471c594845d250",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-30T20:34:45+09:00",
+    "committer_date": "2026-11-30T20:34:45+09:00",
+    "parents": "07481813e010ac6f9866bcb33b673ff2cd3dab15 4402c5322276b6bfa28026a33cc0f287a9038c31",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/io-backup-restore",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; log.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "ce5b1084921147ab08bf720e8b5a2911277ec683",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-30T20:37:23+09:00",
+    "committer_date": "2026-11-30T20:37:23+09:00",
+    "parents": "e5025fb82fede69a4bb496cb25e12cb4acd5ebef 4402c5322276b6bfa28026a33cc0f287a9038c31",
+    "title": "Merge remote-tracking branch 'origin/main' into feat/io-roundtrip",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; log.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/log.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "9d9e41127f64b50cf06dbda4aa4d8dcf7d254ebb",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-30T20:38:35+09:00",
+    "committer_date": "2026-11-30T20:38:35+09:00",
+    "parents": "4402c5322276b6bfa28026a33cc0f287a9038c31 88fed7e31ef9134dac52f74ac836c50cb703b156",
+    "title": "Merge pull request #152 from no-people/fix/expense-undo-followup",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "59642412b522ef1205169c7f2d5cfe16414145f7",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-30T20:38:53+09:00",
+    "committer_date": "2026-11-30T20:38:53+09:00",
+    "parents": "9d9e41127f64b50cf06dbda4aa4d8dcf7d254ebb d8e0737732762c8f3a53213dcb3d95cd9608210f",
+    "title": "Merge pull request #153 from no-people/fix/expense-import-followup",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "7729f22f8d3818aa3c8de78303ca1d745bfd2aab",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-30T20:39:37+09:00",
+    "committer_date": "2026-11-30T20:39:37+09:00",
+    "parents": "89cecf6f3879d66ac92b1d0fc37bea55255f7d6c 59642412b522ef1205169c7f2d5cfe16414145f7",
+    "title": "Merge remote-tracking branch 'origin/main' into docs/expense-followup",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "b0eddd4e463c59a3bc5a0041291072ed16fd8761",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:18:49+09:00",
+    "committer_date": "2026-11-30T22:18:49+09:00",
+    "parents": "7503f9643acde9dbb9329e04228c1f00a1bef1c3 18a39d25123edf434794d1ac08afac90beba927b",
+    "title": "Merge pull request #113 from no-people/docs/readme-cat-set-unfix",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "702e2ff2896aa3c87cd04d9595960d511591c847",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:18:56+09:00",
+    "committer_date": "2026-11-30T22:18:56+09:00",
+    "parents": "b0eddd4e463c59a3bc5a0041291072ed16fd8761 686702c953704b65b6f6f3174aeef92e53344f45",
+    "title": "Merge pull request #116 from no-people/docs/readme-init-usage",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "8b4830b2ac3aea987ab94fdaa672f5dad49b6142",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:03+09:00",
+    "committer_date": "2026-11-30T22:19:03+09:00",
+    "parents": "702e2ff2896aa3c87cd04d9595960d511591c847 ed0d47d20d09fe3c3617ede1643f8e1ce9f92e27",
+    "title": "Merge pull request #117 from no-people/docs/readme-report-monthly",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "d14898b837ef54f22040cf50b3466025809d5543",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:10+09:00",
+    "committer_date": "2026-11-30T22:19:10+09:00",
+    "parents": "8b4830b2ac3aea987ab94fdaa672f5dad49b6142 2d50326687a744815733828be0deee1e259d9a7c",
+    "title": "Merge pull request #118 from no-people/docs/readme-report-category",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "378436ca78580161a82187bc0c99e9b3277fa9fd",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:18+09:00",
+    "committer_date": "2026-11-30T22:19:18+09:00",
+    "parents": "d14898b837ef54f22040cf50b3466025809d5543 28a5b99c416d7b773d38557c06cce46751c5f6d3",
+    "title": "Merge pull request #120 from no-people/docs/readme-budget-error-examples",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "04a27178948b5eaa30230e5587cde30934b3761d",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:25+09:00",
+    "committer_date": "2026-11-30T22:19:25+09:00",
+    "parents": "378436ca78580161a82187bc0c99e9b3277fa9fd 922bbe4ad7fdd8edf924cfd8a1c52a71a84eeaa3",
+    "title": "Merge pull request #125 from no-people/docs/readme-finish-members",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "fa0dc11ede8606259290fb7605f1ae3169d1f3ae",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:32+09:00",
+    "committer_date": "2026-11-30T22:19:32+09:00",
+    "parents": "04a27178948b5eaa30230e5587cde30934b3761d fdd13c8019fb89133fe7f5753e517906120d68fd",
+    "title": "Merge pull request #126 from no-people/docs/readme-finish-expenses",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "9fa7a015265264a20df0698a3400f78854247d19",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:39+09:00",
+    "committer_date": "2026-11-30T22:19:39+09:00",
+    "parents": "fa0dc11ede8606259290fb7605f1ae3169d1f3ae 9838ee3e2a9a6567875dfadee55f4a4e52ac1d03",
+    "title": "Merge pull request #127 from no-people/docs/readme-finish-io",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "3f771f63b9770252a6598a43ac14db1f929364de",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:47+09:00",
+    "committer_date": "2026-11-30T22:19:47+09:00",
+    "parents": "9fa7a015265264a20df0698a3400f78854247d19 efc7895e46a83ad0ec1383f813877cc6f4af1f55",
+    "title": "Merge pull request #128 from no-people/docs/readme-finish-cat-errors",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "adff1a4040ac8892a621fa1c38ab2a576c38c25b",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:19:54+09:00",
+    "committer_date": "2026-11-30T22:19:54+09:00",
+    "parents": "3f771f63b9770252a6598a43ac14db1f929364de 01638f807e79673c5560c1c3128ac7636b2e549a",
+    "title": "Merge pull request #115 from no-people/feat/budget-suggest",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0ea9c131b6e76d5a78da04dfdff210d78ade1121",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:21:28+09:00",
+    "committer_date": "2026-11-30T22:21:28+09:00",
+    "parents": "3aef127c6189a1ed45838fb637d9d82f5f7fa1a3 adff1a4040ac8892a621fa1c38ab2a576c38c25b",
+    "title": "docs(budget): 회비 차감 조회 설명을 기능 5 범위로 명확히 함",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "dc4e7e438b4cbfb880d2f77521929650b8b379e9",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:22:57+09:00",
+    "committer_date": "2026-11-30T22:22:57+09:00",
+    "parents": "131aa18ededbf3486b32eb02631732983f9da9b0 adff1a4040ac8892a621fa1c38ab2a576c38c25b",
+    "title": "docs: 회비 차감 범위를 기능 5 계산·조회로 정리",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "9f1518dc3f068110eda0cf315c37cfe5880a9e41",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:25:48+09:00",
+    "committer_date": "2026-11-30T22:25:48+09:00",
+    "parents": "adff1a4040ac8892a621fa1c38ab2a576c38c25b fba2ce6c48ba186219b6489ccac6334704b55611",
+    "title": "Merge pull request #119 from no-people/docs/readme-report-month",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "701a77de8b464ee1ef27f5a3753f5a530b226978",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:25:56+09:00",
+    "committer_date": "2026-11-30T22:25:56+09:00",
+    "parents": "9f1518dc3f068110eda0cf315c37cfe5880a9e41 525cb3b348066c9be897c37fd979ee96adc27f90",
+    "title": "Merge pull request #121 from no-people/docs/readme-report-mom",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "df2506af84bb94622b711bd68f1e3e943159e497",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:26:03+09:00",
+    "committer_date": "2026-11-30T22:26:03+09:00",
+    "parents": "701a77de8b464ee1ef27f5a3753f5a530b226978 8a8558d3745ad563aaf982407f412e168aa1e050",
+    "title": "Merge pull request #129 from no-people/docs/readme-finish-setup",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "08bfbb448850fb81a0fc076147bcbd863db83109",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:26:11+09:00",
+    "committer_date": "2026-11-30T22:26:11+09:00",
+    "parents": "df2506af84bb94622b711bd68f1e3e943159e497 a707e3d290c6139511837e68948dd012b456618c",
+    "title": "Merge pull request #122 from no-people/docs/readme-report-search",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "6deaaacb276da58b18e91de1ce7f332b078b6595",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:29:54+09:00",
+    "committer_date": "2026-11-30T22:29:54+09:00",
+    "parents": "ada2e20180cbadf6a3647b6786330b8ffd84930d 08bfbb448850fb81a0fc076147bcbd863db83109",
+    "title": "docs(readme): 최신 보고서 설명을 보존해 #123 충돌 해결",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "0351a8db1763d4c203ec856cf4416b5685436bcd",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-30T22:30:04+09:00",
+    "committer_date": "2026-11-30T22:30:04+09:00",
+    "parents": "0e23519f1f1cde6c948b6efbc7d6714c66775ac2 08bfbb448850fb81a0fc076147bcbd863db83109",
+    "title": "docs(readme): 최신 보고서 설명을 보존해 #124 충돌 해결",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택; ledger.py:부모 내용 채택; queries.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/ledger.py",
+        "kind": "부모 내용 채택"
+      },
+      {
+        "file": "moim/common/queries.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  },
+  {
+    "sha": "87cc9764b3ced1c26f504be5b058fa78c73652bd",
+    "author": "Jaewon Oh",
+    "author_date": "2026-12-01T22:14:47+09:00",
+    "committer_date": "2026-12-01T22:14:47+09:00",
+    "parents": "2dcfbf86b6d733d4da8286cdc6d7d21be311a86e 3b8ac3be842afe188f5e3eb6cc8712c42fcf55fb",
+    "title": "Merge pull request #173 from no-people/feat/csvio-rows-checked",
+    "prs": "",
+    "merge": "True",
+    "old_101_included": false,
+    "kind": "기존 변경 반영",
+    "details": "csvio.py:부모 내용 채택",
+    "extra": [],
+    "parent_diff_files": [
+      {
+        "file": "moim/common/csvio.py",
+        "kind": "부모 내용 채택"
+      }
+    ],
+    "tree_relation": "부모 트리 동일"
+  }
+]
