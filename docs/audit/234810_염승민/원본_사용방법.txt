@@ -1,0 +1,5 @@
+편집: 보고서_원본.json 또는 HTML 열람
+PDF 재현: Python 3, reportlab 및 Windows 맑은 고딕 필요
+명령: python render_report.py --output "재생성.pdf"
+HTML은 열람·편집용이며 PDF의 기준 레이아웃은 JSON+renderer이다.
+외부 저장소·LMS 접근 없이 보고서 원본만 읽어 PDF를 만든다.

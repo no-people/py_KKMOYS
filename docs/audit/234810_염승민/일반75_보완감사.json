@@ -1,0 +1,3346 @@
+[
+  {
+    "sha": "9643a2fd6485580949712cc8705902f4932132b8",
+    "author": "Jxnznx",
+    "author_date": "2026-11-16T16:13:32+09:00",
+    "committer_date": "2026-11-16T16:13:32+09:00",
+    "parents": "c598db7a4e57748a67abe99cfbbdeb9d663c402e",
+    "title": "Add files via upload",
+    "prs": "",
+    "merge": "False",
+    "rule": "규약 기준점",
+    "audit_conclusion": "초기 스켈레톤. to_won·날짜 기본 함수와 규약 상수, 미구현 함수의 시작 상태를 구분한다. 전체 기능 완성으로 판단하지 않는다.",
+    "common_files": [
+      "moim/common/__init__.py",
+      "moim/common/cliutil.py",
+      "moim/common/config.py",
+      "moim/common/csvio.py",
+      "moim/common/dates.py",
+      "moim/common/ledger.py",
+      "moim/common/log.py",
+      "moim/common/money.py",
+      "moim/common/queries.py",
+      "moim/common/rules.py",
+      "moim/common/store.py",
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/cliutil.py:_members(6, 8); moim/common/cliutil.py:_period(22, 28); moim/common/cliutil.py:_weights(11, 19); moim/common/config.py:DEFAULT(11, 14); moim/common/config.py:PATH_KEYS(15, 15); moim/common/config.py:load(18, 27); moim/common/config.py:save_default(30, 34); moim/common/csvio.py:detect_encoding(6, 8); moim/common/csvio.py:read_csv_rows(11, 13); moim/common/dates.py:days_in_month(37, 38); moim/common/dates.py:fmt(21, 22); moim/common/dates.py:in_period(46, 49); moim/common/dates.py:month_key(52, 53); moim/common/dates.py:month_range(41, 43); moim/common/dates.py:months_between(64, 66); moim/common/dates.py:next_month(60, 61); moim/common/dates.py:parse(9, 18); moim/common/dates.py:parse_month(25, 34); moim/common/dates.py:prev_month(56, 57); moim/common/dates.py:today(69, 70); moim/common/ledger.py:duplicates(13, 15); moim/common/ledger.py:insert(18, 21); moim/common/ledger.py:validate(7, 10); moim/common/log.py:get_logger(6, 11); moim/common/money.py:fmt(55, 57); moim/common/money.py:remainder_order(21, 27); moim/common/money.py:split(30, 52); moim/common/money.py:to_won(6, 18); moim/common/queries.py:active_members(37, 39); moim/common/queries.py:category_of(17, 19); moim/common/queries.py:category_totals(22, 24); moim/common/queries.py:expense_shares(42, 44); moim/common/queries.py:expenses_in(7, 9); moim/common/queries.py:is_locked(52, 54); moim/common/queries.py:is_member_active(32, 34); moim/common/queries.py:member_shares(47, 49); moim/common/queries.py:period_total(12, 14); moim/common/queries.py:person_paid(27, 29); moim/common/rules.py:CURRENCY(4, 4); moim/common/rules.py:DATE_FORMAT(17, 17); moim/common/rules.py:MONTH_FORMAT(18, 18); moim/common/rules.py:PERIOD_END_INCLUSIVE(14, 14); moim/common/rules.py:PERIOD_START_INCLUSIVE(13, 13); moim/common/rules.py:REMAINDER_ORDER(10, 10); moim/common/rules.py:ROUNDING(7, 7); moim/common/rules.py:UNCATEGORIZED(21, 21); moim/common/store.py:EMPTY(12, 16); moim/common/store.py:Store.__init__(20, 25); moim/common/store.py:Store._check_shape(38, 46); moim/common/store.py:Store.backups(53, 55); moim/common/store.py:Store.get_expense(66, 70); moim/common/store.py:Store.load(27, 35); moim/common/store.py:Store.member(72, 76); moim/common/store.py:Store.new_id(61, 64); moim/common/store.py:Store.recover(57, 59); moim/common/store.py:Store.save(48, 51); moim/common/textfmt.py:bar_chart(23, 25); moim/common/textfmt.py:pad(13, 15); moim/common/textfmt.py:table(18, 20); moim/common/textfmt.py:width(8, 10)",
+    "tests_at_version": [
+      "tests/test_basic.py:GivenCommon.test_to_won",
+      "tests/test_basic.py:GivenCommon.test_split_even",
+      "tests/test_basic.py:GivenCommon.test_store_save_load",
+      "tests/test_basic.py:F1Basic.test_edit_delete",
+      "tests/test_basic.py:F5Basic.test_payment"
+    ],
+    "tests_added_ids": "test_to_won; test_split_even; test_store_save_load; test_add; test_list_order; test_edit_delete; test_validation; test_keyword; test_json_save_load; test_rule_add_remove; test_uncategorized; test_monthly; test_period; test_by_category; test_by_person; test_balance; test_even_split; test_period; test_balance_sum; test_budget_from_config; test_over_remaining; test_payment; test_treasury; test_csv; test_json; test_select; test_verify",
+    "reviews": [],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "b194b3d36429f518115d059bccaac4150e1d18ff",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-17T23:25:26+09:00",
+    "committer_date": "2026-11-17T23:25:26+09:00",
+    "parents": "c222d76187efe1f64c34f6a830df61d867e2047e",
+    "title": "feat(common): 기간 내 지출 조회 함수 expenses_in 구현",
+    "prs": "19",
+    "merge": "False",
+    "rule": "3·6-1",
+    "audit_conclusion": "기간/삭제 조건을 expenses_in에서 처리하고 날짜·번호 순으로 정렬. 빈 목록일 때 날짜를 즉시 검증하는지는 후속28071977c 및 누락dfe/e5 이력과 함께 구분.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:expenses_in(6, 14)",
+    "tests_at_version": [
+      "tests/test_report.py:TestExpensesIn.test_expenses_in_boundaries_and_deleted"
+    ],
+    "tests_added_ids": "test_expenses_in_boundaries_and_deleted",
+    "reviews": [
+      {
+        "pr": 19,
+        "reviewer": "KDH-ai111",
+        "sha": "b194b3d36429f518115d059bccaac4150e1d18ff",
+        "state": "APPROVED",
+        "results": [
+          "실행 확인: `feat/common-expenses-in` 체크아웃 후 `python -m unittest discover -s tests` (`Ran 28 tests, OK`), `compileall`, `check_imports.py` 모두 정상 통과 확인했습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/19#pullrequestreview-5940499991"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "f4265bf21fdb7b5f72935cb771cc05e3458568b4",
+    "author": "Gain Son",
+    "author_date": "2026-11-19T11:52:59+09:00",
+    "committer_date": "2026-11-19T11:52:59+09:00",
+    "parents": "449ba168408040fcee65826a561367ceda33e75c",
+    "title": "feat(common): 정산 확정 기간 locks 항목과 is_locked 구현",
+    "prs": "22",
+    "merge": "False",
+    "rule": "6·기간3",
+    "audit_conclusion": "EMPTY.locks 추가와 날짜가 확정 구간에 포함되는지 판정. 초기 날짜/자료형 예외는66e/3aff/def5 보완 전 상태로 기록.",
+    "common_files": [
+      "moim/common/queries.py",
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/queries.py:is_locked(57, 62); moim/common/store.py:EMPTY(12, 17)",
+    "tests_at_version": [
+      "tests/test_settle.py:IsLockedTest.test_no_locks_is_false",
+      "tests/test_settle.py:IsLockedTest.test_start_and_end_included",
+      "tests/test_settle.py:IsLockedTest.test_outside_period",
+      "tests/test_settle.py:IsLockedTest.test_any_of_several_locks",
+      "tests/test_settle.py:IsLockedTest.test_old_file_without_locks",
+      "tests/test_settle.py:IsLockedTest.test_bad_date_raises"
+    ],
+    "tests_added_ids": "test_empty_has_locks; test_no_locks_is_false; test_start_and_end_included; test_outside_period; test_any_of_several_locks; test_old_file_without_locks; test_bad_date_raises",
+    "reviews": [
+      {
+        "pr": 22,
+        "reviewer": "dajugeum07",
+        "sha": "f4265bf21fdb7b5f72935cb771cc05e3458568b4",
+        "state": "APPROVED",
+        "results": [],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/22#pullrequestreview-5971619588"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "12월12일 추가 사후검사 종료0;test_settle.py"
+  },
+  {
+    "sha": "8b935936bf390317f8826e6433cd7f215c6ee3be",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-19T22:23:35+09:00",
+    "committer_date": "2026-11-19T22:23:35+09:00",
+    "parents": "231afb9fbde6efabd54fed21ba6e7449e01228c0",
+    "title": "feat(common): queries.person_paid 구현 및 테스트 추가",
+    "prs": "23",
+    "merge": "False",
+    "rule": "1·3·6-1",
+    "audit_conclusion": "person_paid의 낸 사람별 합계 최초 구현. 금액 정규화·삭제/기간 조건의 후속 변경60f/fefa/42동기화 이력을 별도로 추적.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:person_paid(32, 41)",
+    "tests_at_version": [
+      "tests/test_report.py:TestPersonPaid.test_person_paid_includes_boundaries_and_excludes_deleted",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_empty_when_no_matching_expenses"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 23,
+        "reviewer": "Jxnznx",
+        "sha": "8b935936bf390317f8826e6433cd7f215c6ee3be",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → 브랜치 단독 Ran 37 tests, OK (skipped=24)",
+          "main 과 합친 상태(충돌 없음) → Ran 40 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6003355971"
+      },
+      {
+        "pr": 23,
+        "reviewer": "KDH-ai111",
+        "sha": "8b935936bf390317f8826e6433cd7f215c6ee3be",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "실행: compileall 통과 / check_imports 통과 / unittest → Ran 37, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6003423649"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "94b3783545e50493a555e5e8453dfa4826cb9cb0",
+    "author": "Gain Son",
+    "author_date": "2026-11-20T15:27:37+09:00",
+    "committer_date": "2026-11-20T15:27:37+09:00",
+    "parents": "63c42ff46e9ee2de151d1a67c2286aad3d8d6329",
+    "title": "feat(common): 지출 weights 항목 형식 추가",
+    "prs": "24",
+    "merge": "False",
+    "rule": "2·자료형식",
+    "audit_conclusion": "지출 weights 형식 주석/자료 호환 테스트 추가. 실제 비율 분배 계산 변경과 구분.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py L11",
+    "tests_at_version": [
+      "tests/test_settle.py:WeightsFormatTest.test_weights_saved_and_loaded_as_int_dict",
+      "tests/test_settle.py:WeightsFormatTest.test_none_weights_kept_as_none",
+      "tests/test_settle.py:WeightsFormatTest.test_old_expense_without_weights_reads_as_none"
+    ],
+    "tests_added_ids": "test_weights_saved_and_loaded_as_int_dict; test_none_weights_kept_as_none; test_old_expense_without_weights_reads_as_none",
+    "reviews": [
+      {
+        "pr": 24,
+        "reviewer": "dajugeum07",
+        "sha": "94b3783545e50493a555e5e8453dfa4826cb9cb0",
+        "state": "APPROVED",
+        "results": [],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/24#pullrequestreview-5989814933"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "12월12일 추가 사후검사 종료0;test_settle.py"
+  },
+  {
+    "sha": "13d904026ea3269d0ed76d502d3e4b20591638f5",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-20T18:37:52+09:00",
+    "committer_date": "2026-11-20T18:37:52+09:00",
+    "parents": "922f08ed749f10bb25f26977675dd47deb78d211",
+    "title": "feat(common): Store.record 메서드 및 history·deleted 항목 추가",
+    "prs": "26",
+    "merge": "False",
+    "rule": "7·6-1",
+    "audit_conclusion": "history·deleted 형식과 Store.record 추가. before/after deepcopy 보존 및 저장 위임을 검토. null/history 형식 예외는후속f5 보완.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:EMPTY(13, 22); moim/common/store.py:Store.record(84, 92)",
+    "tests_at_version": [
+      "tests/test_expense.py:TestHistory.test_record_add",
+      "tests/test_expense.py:TestHistory.test_record_at_format",
+      "tests/test_expense.py:TestHistory.test_record_deepcopy_before",
+      "tests/test_expense.py:TestHistory.test_record_deepcopy_after",
+      "tests/test_expense.py:TestHistory.test_record_multiple_ordered",
+      "tests/test_expense.py:TestHistory.test_record_action_variants",
+      "tests/test_expense.py:TestHistory.test_history_persist_save_load"
+    ],
+    "tests_added_ids": "test_history_in_empty; test_record_add; test_record_at_format; test_record_deepcopy_before; test_record_deepcopy_after; test_record_multiple_ordered; test_record_action_variants; test_history_persist_save_load; test_old_data_no_history_filled; test_deleted_compat_missing_key; test_deleted_false_explicit; test_deleted_true",
+    "reviews": [
+      {
+        "pr": 26,
+        "reviewer": "Jxnznx",
+        "sha": "13d904026ea3269d0ed76d502d3e4b20591638f5",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 50 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/26#pullrequestreview-5992531383"
+      },
+      {
+        "pr": 26,
+        "reviewer": "Jxnznx",
+        "sha": "f5efd84f9d3f6bf0a8cd4e069e138288d6aecdde",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 58 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/26#pullrequestreview-6003396749"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "f5efd84f9d3f6bf0a8cd4e069e138288d6aecdde",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T00:05:20+09:00",
+    "committer_date": "2026-11-21T00:05:20+09:00",
+    "parents": "13d904026ea3269d0ed76d502d3e4b20591638f5",
+    "title": "fix(common): PR #26 검토 반영 — expenses 주석 정리, history null 대비, deleted 테스트를 실제 조회로 교체",
+    "prs": "26",
+    "merge": "False",
+    "rule": "7·6-1",
+    "audit_conclusion": "history null/깨진 타입을 처리하고 중첩 before/after 복사·삭제 조회 테스트 보완. 금액/기간 계산 상수 변경은 아님.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:Store.record(84, 97)",
+    "tests_at_version": [
+      "tests/test_expense.py:TestHistory.test_record_add",
+      "tests/test_expense.py:TestHistory.test_record_at_format",
+      "tests/test_expense.py:TestHistory.test_record_deepcopy_before",
+      "tests/test_expense.py:TestHistory.test_record_deepcopy_after",
+      "tests/test_expense.py:TestHistory.test_record_multiple_ordered",
+      "tests/test_expense.py:TestHistory.test_record_action_variants",
+      "tests/test_expense.py:TestHistory.test_history_persist_save_load",
+      "tests/test_expense.py:TestHistory.test_record_deepcopy_nested"
+    ],
+    "tests_added_ids": "test_record_deepcopy_nested; test_record_history_key_missing; test_record_history_bad_type; test_record_after_none; test_record_returns_none; test_record_does_not_save; test_record_history_null_in_file; test_deleted_missing_key_is_not_deleted; test_deleted_true_excluded_by_default; test_deleted_true_included_when_asked; test_old_file_expense_without_deleted_loads",
+    "reviews": [
+      {
+        "pr": 26,
+        "reviewer": "Jxnznx",
+        "sha": "f5efd84f9d3f6bf0a8cd4e069e138288d6aecdde",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 58 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/26#pullrequestreview-6003396749"
+      },
+      {
+        "pr": 26,
+        "reviewer": "Jxnznx",
+        "sha": "13d904026ea3269d0ed76d502d3e4b20591638f5",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 50 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/26#pullrequestreview-5992531383"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "729b9a1f225b33952c453f1254bf00c2d5831ce3",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T00:17:05+09:00",
+    "committer_date": "2026-11-21T00:17:05+09:00",
+    "parents": "922f08ed749f10bb25f26977675dd47deb78d211",
+    "title": "feat(common): ledger.validate 날짜·금액·명부·비율·회원 기간 검사 구현",
+    "prs": "27",
+    "merge": "False",
+    "rule": "1·4·6-2",
+    "audit_conclusion": "validate가 money.to_won, 회원/참여자/비율 검증에 연결됨. 사사오입·탈퇴일·명부의 경계 테스트가 같은 커밋에 존재. 잠금은이함수계약상insert에서 처리.",
+    "common_files": [
+      "moim/common/ledger.py"
+    ],
+    "function_lines": "moim/common/ledger.py:validate(7, 48)",
+    "tests_at_version": [
+      "tests/test_validate.py:TestOk.test_basic",
+      "tests/test_validate.py:TestOk.test_half_up_payer_not_member_of_expense",
+      "tests/test_validate.py:TestOk.test_half_up_boundary",
+      "tests/test_validate.py:TestOk.test_date_object_returns_string",
+      "tests/test_validate.py:TestOk.test_leap_day",
+      "tests/test_validate.py:TestOk.test_weights_ok",
+      "tests/test_validate.py:TestOk.test_does_not_save_or_change_data",
+      "tests/test_validate.py:TestOk.test_locked_period_not_checked"
+    ],
+    "tests_added_ids": "test_basic; test_half_up_payer_not_member_of_expense; test_half_up_boundary; test_date_object_returns_string; test_leap_day; test_weights_ok; test_does_not_save_or_change_data; test_locked_period_not_checked; test_zero_or_negative; test_bad_format; test_bad_date; test_no_members; test_duplicate_members; test_member_not_in_roster; test_payer_not_in_roster; test_payer_empty; test_members_not_list; test_missing_member; test_extra_name; test_not_positive_int; test_not_dict; test_payer_not_member_in_weights; test_left_day_is_member; test_left_day_payer_only; test_day_after_left_member_rejected; test_day_after_left_payer_rejected; test_joined_day_and_day_before",
+    "reviews": [
+      {
+        "pr": 27,
+        "reviewer": "Jxnznx",
+        "sha": "729b9a1f225b33952c453f1254bf00c2d5831ce3",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 65 tests, OK (skipped=29)",
+          "규격 3-6 대역을 끼워 test_validate 만 실행 → Ran 27 tests, OK (skip 0)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/27#pullrequestreview-6003508232"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "d0a8cdda5ce708b6c5a0818a88e938d8860089fc",
+    "author": "KDH",
+    "author_date": "2026-11-21T15:37:34+09:00",
+    "committer_date": "2026-11-21T15:37:34+09:00",
+    "parents": "922f08ed749f10bb25f26977675dd47deb78d211",
+    "title": "feat(common): 지출 category_fixed 항목 형식 추가",
+    "prs": "28",
+    "merge": "False",
+    "rule": "자료형식·5",
+    "audit_conclusion": "category_fixed 형식 주석·호환 테스트. EMPTY최상위 필드나 금액 계산을 바꾸는 변경은 아님.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py L13",
+    "tests_at_version": [
+      "tests/test_categorize.py:CategoryFixedFormatTest.test_fixed_true_saved_and_loaded",
+      "tests/test_categorize.py:CategoryFixedFormatTest.test_fixed_false_saved_and_loaded",
+      "tests/test_categorize.py:CategoryFixedFormatTest.test_old_expense_without_fixed_reads_as_false"
+    ],
+    "tests_added_ids": "test_fixed_true_saved_and_loaded; test_fixed_false_saved_and_loaded; test_old_expense_without_fixed_reads_as_false",
+    "reviews": [
+      {
+        "pr": 28,
+        "reviewer": "Jxnznx",
+        "sha": "d0a8cdda5ce708b6c5a0818a88e938d8860089fc",
+        "state": "CHANGES_REQUESTED",
+        "results": [],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/28#pullrequestreview-6003807648"
+      },
+      {
+        "pr": 28,
+        "reviewer": "Jxnznx",
+        "sha": "76decb79ac50985afec67e9fe8186d5de2380ed1",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 93 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/28#pullrequestreview-6004490212"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "f84266ccf12483c05c0a691662a025c528acee8a",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T16:12:32+09:00",
+    "committer_date": "2026-11-21T16:12:32+09:00",
+    "parents": "922f08ed749f10bb25f26977675dd47deb78d211",
+    "title": "공통(ledger): duplicates 구현 및 규격 확정",
+    "prs": "29",
+    "merge": "False",
+    "rule": "1·6-1",
+    "audit_conclusion": "duplicates의 날짜/금액/낸 사람 비교와 삭제 제외. 번호 순 보장은후속2407에서보완.",
+    "common_files": [
+      "moim/common/ledger.py"
+    ],
+    "function_lines": "moim/common/ledger.py:duplicates(13, 29)",
+    "tests_at_version": [
+      "tests/test_transfer_io.py:TestLedgerDuplicates.test_duplicates_basic_and_deleted",
+      "tests/test_transfer_io.py:TestLedgerDuplicates.test_duplicates_exclude_id"
+    ],
+    "tests_added_ids": "test_duplicates_basic_and_deleted; test_duplicates_exclude_id",
+    "reviews": [
+      {
+        "pr": 29,
+        "reviewer": "Jxnznx",
+        "sha": "f84266ccf12483c05c0a691662a025c528acee8a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 40 tests, OK (skipped=24)",
+          "2. **[수정 요청]** PR 설명 확인 방법 칸에 결과 줄을 \"Ran 40 tests, OK (skipped=24)\" 형태로 적고, \"직접 실행 예: 해당 없음(공통 함수만 구현)\" 줄을 채워 주세요(협업규칙 5절)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/29#pullrequestreview-6003937942"
+      },
+      {
+        "pr": 29,
+        "reviewer": "Jxnznx",
+        "sha": "240711d9c1613cdc7de970cc11c19407ba46200a",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 41 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/29#pullrequestreview-6004126206"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "240711d9c1613cdc7de970cc11c19407ba46200a",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T16:52:17+09:00",
+    "committer_date": "2026-11-21T16:52:17+09:00",
+    "parents": "f84266ccf12483c05c0a691662a025c528acee8a",
+    "title": "fix(common): ledger.duplicates 번호순 정렬 반환 및 테스트 보강",
+    "prs": "29",
+    "merge": "False",
+    "rule": "1·6-1",
+    "audit_conclusion": "duplicates 결과 번호를 정렬하고 문자열 금액/date 입력 테스트 보완. 중복 판단 조건 자체와 정렬 출력을 구분.",
+    "common_files": [
+      "moim/common/ledger.py"
+    ],
+    "function_lines": "moim/common/ledger.py:duplicates(13, 29)",
+    "tests_at_version": [
+      "tests/test_transfer_io.py:TestLedgerDuplicates.test_duplicates_sorted_and_deleted",
+      "tests/test_transfer_io.py:TestLedgerDuplicates.test_duplicates_exclude_id",
+      "tests/test_transfer_io.py:TestLedgerDuplicates.test_duplicates_string_amount_and_date_obj"
+    ],
+    "tests_added_ids": "test_duplicates_sorted_and_deleted; test_duplicates_string_amount_and_date_obj",
+    "reviews": [
+      {
+        "pr": 29,
+        "reviewer": "Jxnznx",
+        "sha": "240711d9c1613cdc7de970cc11c19407ba46200a",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 41 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/29#pullrequestreview-6004126206"
+      },
+      {
+        "pr": 29,
+        "reviewer": "Jxnznx",
+        "sha": "f84266ccf12483c05c0a691662a025c528acee8a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 40 tests, OK (skipped=24)",
+          "2. **[수정 요청]** PR 설명 확인 방법 칸에 결과 줄을 \"Ran 40 tests, OK (skipped=24)\" 형태로 적고, \"직접 실행 예: 해당 없음(공통 함수만 구현)\" 줄을 채워 주세요(협업규칙 5절)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/29#pullrequestreview-6003937942"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "df0305b8bd527b125d9bde4ad0afb498eef9d80f",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T17:10:53+09:00",
+    "committer_date": "2026-11-21T17:10:53+09:00",
+    "parents": "d0e61a54c5f1c92ee1eb2cf60ba9e30dad3b8a53",
+    "title": "feat(common): queries.is_member_active 대리 구현 및 테스트 추가",
+    "prs": "30",
+    "merge": "False",
+    "rule": "4",
+    "audit_conclusion": "가입일<=on<=탈퇴일, 미등록 False. active_members와ledger.validate의 직접 의존. 구현자는오재원이며본인코드실적에포함하지않음.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:is_member_active(37, 47)",
+    "tests_at_version": [
+      "tests/test_budget.py:TestIsMemberActive.test_boundaries_from_spec",
+      "tests/test_budget.py:TestIsMemberActive.test_unknown_and_active_member"
+    ],
+    "tests_added_ids": "test_boundaries_from_spec; test_unknown_and_active_member",
+    "reviews": [
+      {
+        "pr": 30,
+        "reviewer": "Jxnznx",
+        "sha": "df0305b8bd527b125d9bde4ad0afb498eef9d80f",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 87 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/30#pullrequestreview-6004198072"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "60f85fdc027cc548659d625ad54fbc1ed5cfaed3",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-21T17:24:55+09:00",
+    "committer_date": "2026-11-21T17:24:55+09:00",
+    "parents": "e161fc66698e1ef97d4214a20e7e1310cab1aac6",
+    "title": "fix(common): person_paid 리뷰 반영 및 테스트 구조 정리",
+    "prs": "23",
+    "merge": "False",
+    "rule": "1·3·6-1",
+    "audit_conclusion": "person_paid에서 기간 내 기록만 합계하고 조회 결과/옛 자료 테스트를 정리. 금액 읽기 정규화의 후속fefa를 별도로 기록.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:person_paid(32, 38)",
+    "tests_at_version": [
+      "tests/test_report.py:TestPersonPaid.test_person_paid_includes_boundaries_and_excludes_deleted",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_with_date_objects",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_spec_example_f3",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_legacy_store_without_expenses_key",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_empty_when_no_matching_expenses"
+    ],
+    "tests_added_ids": "test_person_paid_with_date_objects; test_person_paid_spec_example_f3; test_person_paid_legacy_store_without_expenses_key; test_person_paid_empty_when_no_matching_expenses",
+    "reviews": [
+      {
+        "pr": 23,
+        "reviewer": "KDH-ai111",
+        "sha": "60f85fdc027cc548659d625ad54fbc1ed5cfaed3",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "compileall 통과 / check_imports 통과 / unittest → Ran 90 tests, OK (skipped=29)",
+          "1. [수정 요청] PR 설명: 옛 설명 아래에 11-21 판이 덧붙어 있고 [cite: …] 흔적이 아직 남아 있습니다. 옛 판은 지우고 흔적도 지워 주세요. 결과 줄도 main 과 합친 뒤 실제 값(Ran 90 tests, OK (skipped=29))으로 바꿔 주세요."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6004299158"
+      },
+      {
+        "pr": 23,
+        "reviewer": "Jxnznx",
+        "sha": "8b935936bf390317f8826e6433cd7f215c6ee3be",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → 브랜치 단독 Ran 37 tests, OK (skipped=24)",
+          "main 과 합친 상태(충돌 없음) → Ran 40 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6003355971"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "76e876e5928f62d77932cb5ee574e8adc00b5650",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T18:25:09+09:00",
+    "committer_date": "2026-11-21T18:25:09+09:00",
+    "parents": "91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "title": "feat(common): dates.month_key 및 queries.period_total 구현",
+    "prs": "34",
+    "merge": "False",
+    "rule": "1·3",
+    "audit_conclusion": "month_key와period_total을같이구현한초기이력. 후속8a180에서period_total을분리하고4fee에서별도도입한경위를함께정리.",
+    "common_files": [
+      "moim/common/dates.py",
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/dates.py:month_key(52, 54); moim/common/queries.py:period_total(17, 26)",
+    "tests_at_version": [
+      "tests/test_transfer_io.py:TestCommonQueriesAndDates.test_month_key",
+      "tests/test_transfer_io.py:TestCommonQueriesAndDates.test_period_total"
+    ],
+    "tests_added_ids": "test_duplicates_empty; test_month_key; test_period_total; test_is_member_active_extra_cases",
+    "reviews": [
+      {
+        "pr": 34,
+        "reviewer": "Jxnznx",
+        "sha": "8a180ef64b32fceae50782884787e51a8cb2b534",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 93 tests, OK (skipped=24)",
+          "main(eaf7116)과 합친 상태: 충돌 없음, Ran 136 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/34#pullrequestreview-6005461312"
+      },
+      {
+        "pr": 34,
+        "reviewer": "Jxnznx",
+        "sha": "0c206262653050703afa8bfd8cc7c82008b53c68",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 160 tests, OK (skipped=24)",
+          "main(419010a, #43 포함)과 합친 상태: 충돌 없음, Ran 162 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/34#pullrequestreview-6006727095"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "8a180ef64b32fceae50782884787e51a8cb2b534",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T18:30:50+09:00",
+    "committer_date": "2026-11-21T18:30:50+09:00",
+    "parents": "72e5ec8037017521d5233eb7e39a28a2bf47789d",
+    "title": "chore(common): period_total 변경 분리",
+    "prs": "34",
+    "merge": "False",
+    "rule": "범위 분리",
+    "audit_conclusion": "period_total 본문을 미구현으로 돌려 month_key와 분리한 이력. 이SHA의period_total을적합한완성구현으로판정하지않음.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:period_total(17, 19)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 34,
+        "reviewer": "Jxnznx",
+        "sha": "8a180ef64b32fceae50782884787e51a8cb2b534",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 93 tests, OK (skipped=24)",
+          "main(eaf7116)과 합친 상태: 충돌 없음, Ran 136 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/34#pullrequestreview-6005461312"
+      },
+      {
+        "pr": 34,
+        "reviewer": "Jxnznx",
+        "sha": "0c206262653050703afa8bfd8cc7c82008b53c68",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 160 tests, OK (skipped=24)",
+          "main(419010a, #43 포함)과 합친 상태: 충돌 없음, Ran 162 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/34#pullrequestreview-6006727095"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "4fee825e936ec5f32506e79be56e9e6c4a856c33",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T18:37:57+09:00",
+    "committer_date": "2026-11-21T18:37:57+09:00",
+    "parents": "91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "title": "feat(common): queries.period_total 구현 및 테스트 추가",
+    "prs": "36",
+    "merge": "False",
+    "rule": "1·3·6-1",
+    "audit_conclusion": "period_total은expenses_in을거쳐삭제제외·기간필터후money.to_won합계.기능5의월사용액·잔고·예측·제안에영향.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:period_total(17, 26)",
+    "tests_at_version": [
+      "tests/test_transfer_io.py:TestCommonQueries.test_period_total"
+    ],
+    "tests_added_ids": "test_duplicates_empty; test_period_total",
+    "reviews": [
+      {
+        "pr": 36,
+        "reviewer": "Jxnznx",
+        "sha": "4fee825e936ec5f32506e79be56e9e6c4a856c33",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 92 tests, OK (skipped=24)",
+          "main(eaf7116)과 합친 상태: 충돌 없음, Ran 135 tests, OK (skipped=24)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/36#pullrequestreview-6005759354"
+      },
+      {
+        "pr": 36,
+        "reviewer": "Jxnznx",
+        "sha": "481728a852fafca2175294bfad37dda70560152d",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 91 tests, OK (skipped=24)",
+          "main(2750044)과 합친 상태: 충돌 없음, Ran 159 tests, OK (skipped=24)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/36#pullrequestreview-6006580773"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "27759f4faf0003fc839923b338d97b8fa8b28a06",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-21T18:38:29+09:00",
+    "committer_date": "2026-11-21T18:38:29+09:00",
+    "parents": "91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "title": "feat(common): 시작과 끝을 포함하는 달 목록 구현",
+    "prs": "35",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "달 목록 최초 구현. 양 끝·연도 경계 처리; 인자 예외는52010a136에서보완.",
+    "common_files": [
+      "moim/common/dates.py"
+    ],
+    "function_lines": "moim/common/dates.py:months_between(64, 80)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 35,
+        "reviewer": "wodnjs126",
+        "sha": "3973419ba128d866f20c6515c1cbe807354d6312",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 97 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/35#pullrequestreview-6004544054"
+      },
+      {
+        "pr": 35,
+        "reviewer": "Jxnznx",
+        "sha": "3973419ba128d866f20c6515c1cbe807354d6312",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 97 tests, OK (skipped=24), test_months_between 7개 모두 ok",
+          "main(eaf7116)과 합친 상태: 충돌 없음, Ran 140 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/35#pullrequestreview-6005640453"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "3973419ba128d866f20c6515c1cbe807354d6312",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-21T18:50:37+09:00",
+    "committer_date": "2026-11-21T18:50:37+09:00",
+    "parents": "fa97a677c508ed5dfeb6a46b51c4b5c1b51f1b12",
+    "title": "fix(common): 달 목록 파일의 줄바꿈만 LF로 정리",
+    "prs": "35",
+    "merge": "False",
+    "rule": "형식",
+    "audit_conclusion": "CRLF/LF 줄바꿈 정리. -w 비교로 계산 본문 변화와 구분한다.",
+    "common_files": [
+      "moim/common/dates.py"
+    ],
+    "function_lines": "moim/common/dates.py L1",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 35,
+        "reviewer": "wodnjs126",
+        "sha": "3973419ba128d866f20c6515c1cbe807354d6312",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 97 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/35#pullrequestreview-6004544054"
+      },
+      {
+        "pr": 35,
+        "reviewer": "Jxnznx",
+        "sha": "3973419ba128d866f20c6515c1cbe807354d6312",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 97 tests, OK (skipped=24), test_months_between 7개 모두 ok",
+          "main(eaf7116)과 합친 상태: 충돌 없음, Ran 140 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/35#pullrequestreview-6005640453"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "84d3f177eac47e7a0bdad32b346fff2ce83b2518",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-21T18:51:46+09:00",
+    "committer_date": "2026-11-21T18:51:46+09:00",
+    "parents": "91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "title": "feat(common): 명부 순서를 유지하는 회원 목록 구현",
+    "prs": "37",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "명부 순서·기간 판정은공통predicate위임.빈명부날짜검사는8bcddf840에서보완.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:active_members(51, 57)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 37,
+        "reviewer": "wodnjs126",
+        "sha": "b3e7f12bd68a61695d7bafe8b9c51021b3e340f1",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 97 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/37#pullrequestreview-6004549909"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "1124bc65661a06717d11c56c303003ee71a0e4e9",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-21T18:55:11+09:00",
+    "committer_date": "2026-11-21T18:55:11+09:00",
+    "parents": "91ff6a814bfc67fc3f653d55c8e69ef5a46c0bdc",
+    "title": "feat(common): 회비 입금 payments 자료 항목 추가",
+    "prs": "38",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "payments=[]항목추가. 기존Store기본값호환알고리즘을재사용하고저장/로드테스트추가.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:EMPTY(13, 23)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 38,
+        "reviewer": "wodnjs126",
+        "sha": "91d6bef2dce39c6a1345397ed54589bbbe2d6690",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/38#pullrequestreview-6004566057"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "243a63b14b1d7a4d5a94c94dfd6653d57ad17443",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T19:37:57+09:00",
+    "committer_date": "2026-11-21T19:38:54+09:00",
+    "parents": "1d99755a5ac15f45fcf30f729840d893f46ebbcc",
+    "title": "feat(common): ledger.insert 검사·확정 기간 거부·이력 기록 구현",
+    "prs": "39",
+    "merge": "False",
+    "rule": "1·4·6·7",
+    "audit_conclusion": "ledger.insert가validate→잠금→새번호/기록순서를제공.실패시자료/번호보존·파일저장위임의계약을같은커밋테스트와대조.",
+    "common_files": [
+      "moim/common/ledger.py"
+    ],
+    "function_lines": "moim/common/ledger.py:insert(71, 96)",
+    "tests_at_version": [
+      "tests/test_insert.py:TestAdd.test_spec_example",
+      "tests/test_insert.py:TestAdd.test_ids_increase",
+      "tests/test_insert.py:TestAdd.test_date_stored_as_yyyy_mm_dd",
+      "tests/test_insert.py:TestAdd.test_tuple_members_stored_as_list",
+      "tests/test_insert.py:TestAdd.test_extra_fields_and_action",
+      "tests/test_insert.py:TestAdd.test_memo_stored_as_str",
+      "tests/test_insert.py:TestAdd.test_inputs_copied",
+      "tests/test_insert.py:TestHistoryAndSave.test_history_add"
+    ],
+    "tests_added_ids": "test_spec_example; test_ids_increase; test_date_stored_as_yyyy_mm_dd; test_tuple_members_stored_as_list; test_extra_fields_and_action; test_memo_stored_as_str; test_inputs_copied; test_history_add; test_record_failure_rolls_back; test_does_not_save; test_saved_by_caller; test_old_file_without_locks_and_history; test_locked_start_and_end; test_locked_message_uses_stored_date_form; test_outside_lock_ok; test_validate_error_adds_nothing; test_left_day_ok_day_after_rejected",
+    "reviews": [
+      {
+        "pr": 39,
+        "reviewer": "Jxnznx",
+        "sha": "e06813c69d0bc0018401153aef38659d331881af",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 112 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/39#pullrequestreview-6004836268"
+      },
+      {
+        "pr": 39,
+        "reviewer": "wodnjs126",
+        "sha": "e06813c69d0bc0018401153aef38659d331881af",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 113 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/39#pullrequestreview-6004944651"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "9b548cfafe85c1cbd17b36276045d6841458a472",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T19:37:57+09:00",
+    "committer_date": "2026-11-21T19:38:54+09:00",
+    "parents": "243a63b14b1d7a4d5a94c94dfd6653d57ad17443",
+    "title": "fix(common): PR #27 검토 반영 — 금액 형식 오류 통일, 참여자 이름 형식 검사, 테스트 이유 확인",
+    "prs": "39",
+    "merge": "False",
+    "rule": "입력검증",
+    "audit_conclusion": "validate의이름타입오류안내를보완.잘못된이름으로내부예외가새지않는테스트를추가.계산규약값변경은아님.",
+    "common_files": [
+      "moim/common/ledger.py"
+    ],
+    "function_lines": "moim/common/ledger.py:validate(7, 50)",
+    "tests_at_version": [
+      "tests/test_validate.py:TestOk.test_basic",
+      "tests/test_validate.py:TestOk.test_half_up_payer_not_member_of_expense",
+      "tests/test_validate.py:TestOk.test_half_up_boundary",
+      "tests/test_validate.py:TestOk.test_date_object_returns_string",
+      "tests/test_validate.py:TestOk.test_leap_day",
+      "tests/test_validate.py:TestOk.test_weights_ok",
+      "tests/test_validate.py:TestOk.test_does_not_save_or_change_data",
+      "tests/test_validate.py:TestOk.test_locked_period_not_checked"
+    ],
+    "tests_added_ids": "test_member_name_not_str; test_empty_dict",
+    "reviews": [
+      {
+        "pr": 39,
+        "reviewer": "Jxnznx",
+        "sha": "e06813c69d0bc0018401153aef38659d331881af",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 112 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/39#pullrequestreview-6004836268"
+      },
+      {
+        "pr": 39,
+        "reviewer": "wodnjs126",
+        "sha": "e06813c69d0bc0018401153aef38659d331881af",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 113 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/39#pullrequestreview-6004944651"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "f240a004984f2a48c26e7bade6ded0e4fb8c1894",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-21T19:39:15+09:00",
+    "committer_date": "2026-11-21T19:39:15+09:00",
+    "parents": "8d417303084e70e8e6d8cd7df9c4ba354c9229d4",
+    "title": "feat(common): insert 반환값에 category_fixed 추가 (#28 반영)",
+    "prs": "39",
+    "merge": "False",
+    "rule": "자료형식·5",
+    "audit_conclusion": "insert 반환지출에 category_fixed 필드를추가. 분류규칙 고정표시와 관련되고 금액분배값은바꾸지않음.",
+    "common_files": [
+      "moim/common/ledger.py"
+    ],
+    "function_lines": "moim/common/ledger.py:insert(73, 99)",
+    "tests_at_version": [
+      "tests/test_insert.py:TestAdd.test_spec_example",
+      "tests/test_insert.py:TestAdd.test_ids_increase",
+      "tests/test_insert.py:TestAdd.test_date_stored_as_yyyy_mm_dd",
+      "tests/test_insert.py:TestAdd.test_tuple_members_stored_as_list",
+      "tests/test_insert.py:TestAdd.test_extra_fields_and_action",
+      "tests/test_insert.py:TestAdd.test_memo_stored_as_str",
+      "tests/test_insert.py:TestAdd.test_inputs_copied",
+      "tests/test_insert.py:TestHistoryAndSave.test_history_add"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 39,
+        "reviewer": "Jxnznx",
+        "sha": "e06813c69d0bc0018401153aef38659d331881af",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 112 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/39#pullrequestreview-6004836268"
+      },
+      {
+        "pr": 39,
+        "reviewer": "wodnjs126",
+        "sha": "e06813c69d0bc0018401153aef38659d331881af",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 113 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/39#pullrequestreview-6004944651"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "a37f36b37970154b0a4e9ef1259822bd0619f2a0",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T19:43:22+09:00",
+    "committer_date": "2026-11-21T19:43:22+09:00",
+    "parents": "d0e61a54c5f1c92ee1eb2cf60ba9e30dad3b8a53",
+    "title": "feat(common): money.split 비율 분배 구현",
+    "prs": "40",
+    "merge": "False",
+    "rule": "2",
+    "audit_conclusion": "money.split의비율몫바닥값과잔여원배분을구현.낸사람우선/참여자순서·합계보존테스트존재. money.to_won을새로구현한PR로인용하면안됨.",
+    "common_files": [
+      "moim/common/money.py"
+    ],
+    "function_lines": "moim/common/money.py:split(30, 67)",
+    "tests_at_version": [
+      "tests/test_settle.py:SplitWeightsTest.test_spec_example_remainder_to_payer",
+      "tests/test_settle.py:SplitWeightsTest.test_remainder_in_member_order_when_payer_not_member",
+      "tests/test_settle.py:SplitWeightsTest.test_several_remainder_won",
+      "tests/test_settle.py:SplitWeightsTest.test_sum_always_amount",
+      "tests/test_settle.py:SplitWeightsTest.test_zero_amount",
+      "tests/test_settle.py:SplitWeightsTest.test_keys_in_member_order",
+      "tests/test_settle.py:SplitWeightsTest.test_equal_weights_same_as_none",
+      "tests/test_settle.py:SplitWeightsTest.test_extra_name_in_weights_ignored"
+    ],
+    "tests_added_ids": "test_spec_example_remainder_to_payer; test_remainder_in_member_order_when_payer_not_member; test_several_remainder_won; test_sum_always_amount; test_zero_amount; test_keys_in_member_order; test_equal_weights_same_as_none; test_extra_name_in_weights_ignored; test_missing_member_weight_raises; test_empty_weights_raises; test_zero_or_negative_weight_raises; test_non_dict_weights_raises; test_non_int_weight_raises; test_non_int_amount_raises; test_members_not_list_raises; test_duplicate_members_raises; test_tuple_members_ok; test_error_message_shows_type",
+    "reviews": [
+      {
+        "pr": 40,
+        "reviewer": "dajugeum07",
+        "sha": "6d870016885d03e57f6987f2ee609c020daf7b60",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 111 tests, OK (skipped=24)",
+          "#39·#41과 합쳐서 실행 → 충돌 없음, Ran 133 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/40#pullrequestreview-6004956149"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "66e07ad7ab0ae35759cf6fe65826c190d3d8bd34",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T20:21:54+09:00",
+    "committer_date": "2026-11-21T20:21:54+09:00",
+    "parents": "f8b383e10f0ce8e3f36abde1df7a951ae52cc2ac",
+    "title": "fix(common): queries.is_locked 가 \"locks\": null 자료 파일을 확정 기간 없음으로 처리",
+    "prs": "41",
+    "merge": "False",
+    "rule": "6·입력검증",
+    "audit_conclusion": "locks:null을빈확정목록으로처리하고목록이아닌자료를거부. 날짜 선검사는후속3aff와구분.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:is_locked(66, 76)",
+    "tests_at_version": [
+      "tests/test_settle.py:IsLockedTest.test_no_locks_is_false",
+      "tests/test_settle.py:IsLockedTest.test_start_and_end_included",
+      "tests/test_settle.py:IsLockedTest.test_outside_period",
+      "tests/test_settle.py:IsLockedTest.test_any_of_several_locks",
+      "tests/test_settle.py:IsLockedTest.test_old_file_without_locks",
+      "tests/test_settle.py:IsLockedTest.test_old_file_locks_null",
+      "tests/test_settle.py:IsLockedTest.test_locks_not_list_raises",
+      "tests/test_settle.py:IsLockedTest.test_bad_date_raises"
+    ],
+    "tests_added_ids": "test_old_file_locks_null; test_locks_not_list_raises; test_bad_date_raises",
+    "reviews": [
+      {
+        "pr": 41,
+        "reviewer": "dajugeum07",
+        "sha": "66e07ad7ab0ae35759cf6fe65826c190d3d8bd34",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 95 tests, OK (skipped=24)",
+          "#39(feat/common-insert)와 합쳐서 실행 → 충돌 없음, Ran 115 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/41#pullrequestreview-6004920460"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-21T20:27:19+09:00",
+    "committer_date": "2026-11-21T20:27:19+09:00",
+    "parents": "f8b383e10f0ce8e3f36abde1df7a951ae52cc2ac",
+    "title": "feat(common): textfmt.table 구현 및 테스트 추가",
+    "prs": "42",
+    "merge": "False",
+    "rule": "표 규격6-1",
+    "audit_conclusion": "textfmt.table 구현: width 기반 한글 폭, numeric 정렬·합계 줄을 제공. 출력 규격 대상이며 단순 참고 커밋이 아니다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/textfmt.py:table(18, 58)",
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtTable.test_table_spec_example",
+      "tests/test_report.py:TestTextfmtTable.test_table_without_total_and_numeric"
+    ],
+    "tests_added_ids": "test_table_spec_example; test_table_without_total_and_numeric",
+    "reviews": [
+      {
+        "pr": 42,
+        "reviewer": "KDH-ai111",
+        "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6005207047"
+      },
+      {
+        "pr": 42,
+        "reviewer": "wodnjs126",
+        "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 113 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6005842306"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "d63df966fa0d1c8228f7735ac12cbb58ab1e9fb9",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-21T21:15:14+09:00",
+    "committer_date": "2026-11-21T21:15:14+09:00",
+    "parents": "eaf7116e3669012f00ae686e3d83717e7dd9345d",
+    "title": "feat(common): queries.category_of 구현",
+    "prs": "43",
+    "merge": "False",
+    "rule": "5",
+    "audit_conclusion": "category_of에서없음/빈값을UNCATEGORIZED로반환하는최초구현.비문자열ValueError·앞뒤공백정리는fef/5f에서합의보완.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:category_of(22, 28)",
+    "tests_at_version": [
+      "tests/test_categorize.py:CategoryOfTest.test_category_kept",
+      "tests/test_categorize.py:CategoryOfTest.test_none_empty_missing_is_uncategorized"
+    ],
+    "tests_added_ids": "test_category_kept; test_none_empty_missing_is_uncategorized",
+    "reviews": [
+      {
+        "pr": 43,
+        "reviewer": "Jxnznx",
+        "sha": "d63df966fa0d1c8228f7735ac12cbb58ab1e9fb9",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 135 tests, OK (skipped=24), CategoryOfTest 2개 ok. CI check pass",
+          "main(2750044)과 합친 상태: 충돌 없음, Ran 160 tests, OK (skipped=24)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/43#pullrequestreview-6006409203"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "3aff3a350cf701b96f59679048d3764c38ef8c59",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T22:07:25+09:00",
+    "committer_date": "2026-11-21T22:07:25+09:00",
+    "parents": "eaf7116e3669012f00ae686e3d83717e7dd9345d",
+    "title": "fix(common): queries.is_locked 가 확정 기간이 비어있어도 잘못된 날짜를 거부",
+    "prs": "44",
+    "merge": "False",
+    "rule": "3·6·입력검증",
+    "audit_conclusion": "잠금목록이없어도날짜를먼저파싱해잘못된입력을거부.확정구간의끝일포함값을변경한사례는아님.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:is_locked(66, 77)",
+    "tests_at_version": [
+      "tests/test_settle.py:IsLockedTest.test_no_locks_is_false",
+      "tests/test_settle.py:IsLockedTest.test_start_and_end_included",
+      "tests/test_settle.py:IsLockedTest.test_outside_period",
+      "tests/test_settle.py:IsLockedTest.test_any_of_several_locks",
+      "tests/test_settle.py:IsLockedTest.test_old_file_without_locks",
+      "tests/test_settle.py:IsLockedTest.test_old_file_locks_null",
+      "tests/test_settle.py:IsLockedTest.test_locks_not_list_raises",
+      "tests/test_settle.py:IsLockedTest.test_bad_date_raises"
+    ],
+    "tests_added_ids": "test_bad_date_raises_without_locks; test_bad_date_raises_with_locks_null; test_date_object_accepted",
+    "reviews": [
+      {
+        "pr": 44,
+        "reviewer": "dajugeum07",
+        "sha": "338151922cd896b534c50821eb7d44d1cf3ed1d7",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 137 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/44#pullrequestreview-6005775539"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "4e4fb0ef1162898292d7c80109dfaa95a3188515",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T22:36:23+09:00",
+    "committer_date": "2026-11-21T22:36:23+09:00",
+    "parents": "eaf7116e3669012f00ae686e3d83717e7dd9345d",
+    "title": "feat(common): queries.expense_shares 구현",
+    "prs": "45",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "원단위int지출을split에전달한최초구현. 문자열호환검사는실패하여18f6f922e에서보완.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:expense_shares(56, 59)",
+    "tests_at_version": [
+      "tests/test_settle.py:ExpenseSharesTest.test_spec_example",
+      "tests/test_settle.py:ExpenseSharesTest.test_weights_used",
+      "tests/test_settle.py:ExpenseSharesTest.test_same_as_money_split",
+      "tests/test_settle.py:ExpenseSharesTest.test_old_expense_without_weights_key",
+      "tests/test_settle.py:ExpenseSharesTest.test_payer_not_member",
+      "tests/test_settle.py:ExpenseSharesTest.test_sum_equals_amount",
+      "tests/test_settle.py:ExpenseSharesTest.test_does_not_change_expense",
+      "tests/test_settle.py:ExpenseSharesTest.test_bad_weights_raise"
+    ],
+    "tests_added_ids": "test_spec_example; test_weights_used; test_same_as_money_split; test_old_expense_without_weights_key; test_payer_not_member; test_sum_equals_amount; test_does_not_change_expense; test_bad_weights_raise",
+    "reviews": [
+      {
+        "pr": 45,
+        "reviewer": "dajugeum07",
+        "sha": "c86d2ad903ce26a46939ad37b1a8d53534825a02",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 144 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/45#pullrequestreview-6005792048"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "f5aebc8423b6141248979c7359b00a38022c5c04",
+    "author": "Gain Son",
+    "author_date": "2026-11-21T22:50:47+09:00",
+    "committer_date": "2026-11-21T22:50:47+09:00",
+    "parents": "c86d2ad903ce26a46939ad37b1a8d53534825a02",
+    "title": "feat(common): queries.member_shares 구현",
+    "prs": "46",
+    "merge": "False",
+    "rule": "1·2·3·6-1",
+    "audit_conclusion": "member_shares가expenses_in/expense_shares를재사용.삭제제외·기간·지출번호오류안내및분배총합테스트를대조.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:member_shares(62, 73)",
+    "tests_at_version": [
+      "tests/test_settle.py:MemberSharesTest.test_spec_example",
+      "tests/test_settle.py:MemberSharesTest.test_period_start_end_included",
+      "tests/test_settle.py:MemberSharesTest.test_deleted_excluded",
+      "tests/test_settle.py:MemberSharesTest.test_sum_equals_period_total",
+      "tests/test_settle.py:MemberSharesTest.test_weights_and_partial_members",
+      "tests/test_settle.py:MemberSharesTest.test_only_people_who_owe",
+      "tests/test_settle.py:MemberSharesTest.test_empty_period",
+      "tests/test_settle.py:MemberSharesTest.test_old_expense_without_weights_or_deleted"
+    ],
+    "tests_added_ids": "test_spec_example; test_period_start_end_included; test_deleted_excluded; test_sum_equals_period_total; test_weights_and_partial_members; test_only_people_who_owe; test_empty_period; test_old_expense_without_weights_or_deleted; test_broken_expense_error_has_id; test_bad_period_raises",
+    "reviews": [
+      {
+        "pr": 46,
+        "reviewer": "dajugeum07",
+        "sha": "3eb0a39aed14c4e198aa0487f60731171b364187",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 158 tests, OK (skipped=24)",
+          "#36(period_total)과 합쳐서 실행 → 충돌 없음, Ran 160 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/46#pullrequestreview-6005919722"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "01361c6791610e8c784230a80ba32f143ab2188d",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-21T23:40:59+09:00",
+    "committer_date": "2026-11-21T23:40:59+09:00",
+    "parents": "7a22f21e6203d0cba7cbb587e4eee62f6e08e772",
+    "title": "fix(common): #36 PR에서 duplicates 테스트 변경 제거",
+    "prs": "38",
+    "merge": "False",
+    "rule": "규약1·3·6-1",
+    "audit_conclusion": "제목과 달리 period_total을 임시 구현한 변경. expenses_in 또는 대체 필터로 기간/삭제 제외 후 to_won 합계. #36 변경 분리 과정의 일시 구현.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:period_total(17, 26)",
+    "tests_at_version": [
+      "tests/test_transfer_io.py:TestCommonQueries.test_period_total"
+    ],
+    "tests_added_ids": "test_period_total",
+    "reviews": [
+      {
+        "pr": 38,
+        "reviewer": "wodnjs126",
+        "sha": "91d6bef2dce39c6a1345397ed54589bbbe2d6690",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/38#pullrequestreview-6004566057"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "91d6bef2dce39c6a1345397ed54589bbbe2d6690",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-22T01:17:30+09:00",
+    "committer_date": "2026-11-22T01:17:30+09:00",
+    "parents": "01361c6791610e8c784230a80ba32f143ab2188d",
+    "title": "Revert \"fix(common): #36 PR에서 duplicates 테스트 변경 제거\"",
+    "prs": "38",
+    "merge": "False",
+    "rule": "미구현 복귀",
+    "audit_conclusion": "01361c679의 period_total 구현을 되돌려 NotImplementedError로 복귀. 완성 구현의 적합 판정이 아니다.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:period_total(17, 19)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 38,
+        "reviewer": "wodnjs126",
+        "sha": "91d6bef2dce39c6a1345397ed54589bbbe2d6690",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/38#pullrequestreview-6004566057"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "2d7d2bc1a8aa08bda754251055a56e5640d447ec",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-22T01:26:17+09:00",
+    "committer_date": "2026-11-22T01:26:17+09:00",
+    "parents": "fe6f626f8189cdb3e71b9f347d04097464d459f7",
+    "title": "fix(common): MONTH_FORMAT 적용 및 month_key 경계값 테스트 보강",
+    "prs": "34",
+    "merge": "False",
+    "rule": "3",
+    "audit_conclusion": "month_key에MONTH_FORMAT상수적용및윤년/잘못된날짜경계테스트.달표기형식을유지.",
+    "common_files": [
+      "moim/common/dates.py"
+    ],
+    "function_lines": "moim/common/dates.py:month_key(52, 54)",
+    "tests_at_version": [
+      "tests/test_transfer_io.py:TestCommonDates.test_month_key"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 34,
+        "reviewer": "Jxnznx",
+        "sha": "8a180ef64b32fceae50782884787e51a8cb2b534",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 93 tests, OK (skipped=24)",
+          "main(eaf7116)과 합친 상태: 충돌 없음, Ran 136 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/34#pullrequestreview-6005461312"
+      },
+      {
+        "pr": 34,
+        "reviewer": "Jxnznx",
+        "sha": "0c206262653050703afa8bfd8cc7c82008b53c68",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 160 tests, OK (skipped=24)",
+          "main(419010a, #43 포함)과 합친 상태: 충돌 없음, Ran 162 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/34#pullrequestreview-6006727095"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "764b9b468d59cbc39c6397cc12d7bd3e4d3ed7fc",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-22T09:03:40+09:00",
+    "committer_date": "2026-11-22T09:03:40+09:00",
+    "parents": "2034ec942f45f189e7f8d0d8d4abe339f6924857",
+    "title": "fix(common): textfmt.table 정수 쉼표 일괄 적용, 기존 테스트 유지 및 규격 확정",
+    "prs": "42",
+    "merge": "False",
+    "rule": "표 규격6-1",
+    "audit_conclusion": "표의 정수값에 money.fmt와 numeric 열 정렬을 적용하고 기존 호출 형식을 유지. 금액 계산과 표시를 구분한다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/textfmt.py:table(18, 54)",
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtTable.test_table_spec_example",
+      "tests/test_report.py:TestTextfmtTable.test_table_without_total_and_numeric",
+      "tests/test_report.py:TestTextfmtTable.test_table_formats_int_even_when_not_in_numeric"
+    ],
+    "tests_added_ids": "test_table_formats_int_even_when_not_in_numeric",
+    "reviews": [
+      {
+        "pr": 42,
+        "reviewer": "KDH-ai111",
+        "sha": "764b9b468d59cbc39c6397cc12d7bd3e4d3ed7fc",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "$env:PYTHONPATH=\".\"; python tests/test_report.py -v → Ran 3 tests (TestTextfmtTable 만 있음)",
+          "고치는 방법: test_report.py 에 main 판 TestExpensesIn 을 그대로 두고 TestTextfmtTable 만 추가해 주세요. 고친 뒤 파일 직접 실행 시 Ran 4 tests (TestExpensesIn 1 + TestTextfmtTable 3) 가 나와야 합니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6010588509"
+      },
+      {
+        "pr": 42,
+        "reviewer": "KDH-ai111",
+        "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6005207047"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "cc0fa62dc1f0bd75b7b1bd8230aec95519365b73",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-22T09:20:30+09:00",
+    "committer_date": "2026-11-22T09:20:30+09:00",
+    "parents": "18e16f227b5acd1ef3fc10e161ab2db026f17ae0",
+    "title": "fix(common): person_paid 합산 정리, 규격 보완 및 경계 테스트 추가",
+    "prs": "23",
+    "merge": "False",
+    "rule": "1·3·6-1",
+    "audit_conclusion": "person_paid의 삭제 지출만 있는 회원·미지출 회원 제외 테스트와 기존 자료 호환 검사를 확인하였다. 공통 함수의 계산 로직은 변경하지 않고 테스트와 규격 문서를 보완하였다.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py L37",
+    "tests_at_version": [
+      "tests/test_report.py:TestPersonPaid.test_person_paid_excludes_person_with_only_deleted_expenses",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_excludes_member_who_did_not_pay",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_legacy_store_without_expenses_key"
+    ],
+    "tests_added_ids": "test_person_paid_excludes_person_with_only_deleted_expenses; test_person_paid_excludes_member_who_did_not_pay",
+    "reviews": [
+      {
+        "pr": 23,
+        "reviewer": "Jxnznx",
+        "sha": "cc0fa62dc1f0bd75b7b1bd8230aec95519365b73",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 97 tests, OK (skipped=24)",
+          "main(8b3a1cf)과 합친 상태: 충돌 없음, Ran 169 tests, OK (skipped=24)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6011957452"
+      },
+      {
+        "pr": 23,
+        "reviewer": "Jxnznx",
+        "sha": "8b935936bf390317f8826e6433cd7f215c6ee3be",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → 브랜치 단독 Ran 37 tests, OK (skipped=24)",
+          "main 과 합친 상태(충돌 없음) → Ran 40 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6003355971"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "fef4b20c95976b3eac6c581d6a2858394038d18e",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-22T19:33:27+09:00",
+    "committer_date": "2026-11-22T19:33:27+09:00",
+    "parents": "8b3a1cf1ae574d098f46f9082c17787de19eb6c2",
+    "title": "feat(common): queries.category_totals 구현, category_of 공백 분류 미분류 처리",
+    "prs": "47",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "분류자료형/금액반환의구현문제. 사후 검사비문자열·2.5원검사실패,5f1f87c77에서main전수정.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:category_of(30, 36); moim/common/queries.py:category_totals(38, 46)",
+    "tests_at_version": [
+      "tests/test_categorize.py:CategoryOfTest.test_category_kept",
+      "tests/test_categorize.py:CategoryOfTest.test_none_empty_missing_is_uncategorized",
+      "tests/test_categorize.py:CategoryOfTest.test_fixed_does_not_change_category",
+      "tests/test_categorize.py:CategoryTotalsTest.test_spec_example",
+      "tests/test_categorize.py:CategoryTotalsTest.test_period_ends_included",
+      "tests/test_categorize.py:CategoryTotalsTest.test_deleted_excluded",
+      "tests/test_categorize.py:CategoryTotalsTest.test_blank_category_counted_as_uncategorized",
+      "tests/test_categorize.py:CategoryTotalsTest.test_date_object_args"
+    ],
+    "tests_added_ids": "test_fixed_does_not_change_category; test_spec_example; test_period_ends_included; test_deleted_excluded; test_blank_category_counted_as_uncategorized; test_date_object_args; test_no_expenses_is_empty; test_amount_sum_equals_period_total",
+    "reviews": [
+      {
+        "pr": 47,
+        "reviewer": "Jxnznx",
+        "sha": "fef4b20c95976b3eac6c581d6a2858394038d18e",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 170 tests, OK (skipped=24)",
+          "git merge-tree 로 #23(person_paid)·#42(textfmt.table) 과 각각 합쳐 봄 → 둘 다 충돌 없음. #47 + #23 → Ran 177 tests, OK"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/47#pullrequestreview-6012034135"
+      },
+      {
+        "pr": 47,
+        "reviewer": "Jxnznx",
+        "sha": "5f1f87c77da7dc8dc31d3ae0fc0ee27bc86fad25",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 176 tests, OK (skipped=24)",
+          "main(fd268ec)과 합친 상태: 충돌 없음, Ran 180 tests, OK (skipped=24). #23·#42 와 각각 합쳐도 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/47#pullrequestreview-6012360795"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "5f1f87c77da7dc8dc31d3ae0fc0ee27bc86fad25",
+    "author": "DongHwi Kang",
+    "author_date": "2026-11-22T21:25:46+09:00",
+    "committer_date": "2026-11-22T21:25:46+09:00",
+    "parents": "fef4b20c95976b3eac6c581d6a2858394038d18e",
+    "title": "fix(common): category_of 형식 오류·앞뒤 공백 처리, category_totals 금액 to_won",
+    "prs": "47",
+    "merge": "False",
+    "rule": "1·5·규격0/3-3/3-4",
+    "audit_conclusion": "category_of타입검사/strip및category_totals금액to_won. 사후 검사의분류5/금액2.5검사는수정전실패·이SHA통과. main전수정.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:category_of(30, 38); moim/common/queries.py:category_totals(41, 49)",
+    "tests_at_version": [
+      "tests/test_categorize.py:CategoryOfTest.test_category_kept",
+      "tests/test_categorize.py:CategoryOfTest.test_none_empty_missing_is_uncategorized",
+      "tests/test_categorize.py:CategoryOfTest.test_surrounding_spaces_stripped",
+      "tests/test_categorize.py:CategoryOfTest.test_non_string_category_raises",
+      "tests/test_categorize.py:CategoryOfTest.test_fixed_does_not_change_category",
+      "tests/test_categorize.py:CategoryTotalsTest.test_spec_example",
+      "tests/test_categorize.py:CategoryTotalsTest.test_period_ends_included",
+      "tests/test_categorize.py:CategoryTotalsTest.test_deleted_excluded"
+    ],
+    "tests_added_ids": "test_surrounding_spaces_stripped; test_non_string_category_raises; test_fixed_does_not_change_category; test_spaces_merged_and_old_expense_without_key; test_deleted_only_category_absent; test_amount_is_int_won; test_bad_category_raises; test_date_object_args",
+    "reviews": [
+      {
+        "pr": 47,
+        "reviewer": "Jxnznx",
+        "sha": "5f1f87c77da7dc8dc31d3ae0fc0ee27bc86fad25",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 176 tests, OK (skipped=24)",
+          "main(fd268ec)과 합친 상태: 충돌 없음, Ran 180 tests, OK (skipped=24). #23·#42 와 각각 합쳐도 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/47#pullrequestreview-6012360795"
+      },
+      {
+        "pr": 47,
+        "reviewer": "Jxnznx",
+        "sha": "fef4b20c95976b3eac6c581d6a2858394038d18e",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 170 tests, OK (skipped=24)",
+          "git merge-tree 로 #23(person_paid)·#42(textfmt.table) 과 각각 합쳐 봄 → 둘 다 충돌 없음. #47 + #23 → Ran 177 tests, OK"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/47#pullrequestreview-6012034135"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "52010a136189029c12533b53bcb97632d3ae10f8",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-22T21:37:18+09:00",
+    "committer_date": "2026-11-22T21:37:18+09:00",
+    "parents": "3973419ba128d866f20c6515c1cbe807354d6312",
+    "title": "fix(common): 달 목록 입력 오류를 한국어 ValueError로 안내",
+    "prs": "35",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "잘못된 튜플/실제연월에한국어ValueError. 사후 검사해당인자검사통과.",
+    "common_files": [
+      "moim/common/dates.py"
+    ],
+    "function_lines": "moim/common/dates.py:months_between(64, 85)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 35,
+        "reviewer": "wodnjs126",
+        "sha": "3973419ba128d866f20c6515c1cbe807354d6312",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 97 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/35#pullrequestreview-6004544054"
+      },
+      {
+        "pr": 35,
+        "reviewer": "Jxnznx",
+        "sha": "3973419ba128d866f20c6515c1cbe807354d6312",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 97 tests, OK (skipped=24), test_months_between 7개 모두 ok",
+          "main(eaf7116)과 합친 상태: 충돌 없음, Ran 140 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/35#pullrequestreview-6005640453"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "8bcddf840d0dc6e99f1817a8fba4d3cda54e356c",
+    "author": "YEOM SEUNG MIN",
+    "author_date": "2026-11-22T21:41:01+09:00",
+    "committer_date": "2026-11-22T21:41:01+09:00",
+    "parents": "b3e7f12bd68a61695d7bafe8b9c51021b3e340f1",
+    "title": "fix(common): 빈 명부에서도 회원 조회 날짜 검증",
+    "prs": "37",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "빈명부에서도날짜선검사. 사후 검사빈명부오류검사통과.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:active_members(51, 58)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 37,
+        "reviewer": "wodnjs126",
+        "sha": "b3e7f12bd68a61695d7bafe8b9c51021b3e340f1",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 97 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/37#pullrequestreview-6004549909"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "234bc619a78602cb177154a26fe8c2c86b8d78f1",
+    "author": "Gain Son",
+    "author_date": "2026-11-22T21:41:08+09:00",
+    "committer_date": "2026-11-22T21:41:08+09:00",
+    "parents": "fd268ec17e8f2f017f457702bf4412250ebca573",
+    "title": "feat(common): 송금 기록 transfers 자료 항목 추가",
+    "prs": "48",
+    "merge": "False",
+    "rule": "자료형식",
+    "audit_conclusion": "EMPTY.transfers=[]추가.기존payments기본값/Store호환알고리즘을지우는변경은아님.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:EMPTY(13, 25)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "test_empty_has_transfers; test_saved_and_loaded; test_old_file_without_transfers; test_existing_transfers_kept_on_load",
+    "reviews": [
+      {
+        "pr": 48,
+        "reviewer": "dajugeum07",
+        "sha": "234bc619a78602cb177154a26fe8c2c86b8d78f1",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 170 tests, OK (skipped=24)",
+          "최신 main(#35·#37·#47 병합 후)과 합쳐서 실행 → 충돌 없음, Ran 201 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/48#pullrequestreview-6013082601"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "abdd8b4a778489525f5621edbeeb4b5451c67867",
+    "author": "Giseul Min",
+    "author_date": "2026-11-22T23:04:28+09:00",
+    "committer_date": "2026-11-22T23:04:28+09:00",
+    "parents": "0820c3c543f1ecbb197557c425bc0ceb2a0226d5",
+    "title": "fix(common): person_paid 금액 합산에 money.to_won 적용",
+    "prs": "42",
+    "merge": "False",
+    "rule": "1",
+    "audit_conclusion": "person_paid금액읽기에to_won을적용한브랜치이력.대표연관PR42는최초작성/직접검토PR임을보장하지않음.후속revert/23반영과묶어추적.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:person_paid(44, 50)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 42,
+        "reviewer": "KDH-ai111",
+        "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6005207047"
+      },
+      {
+        "pr": 42,
+        "reviewer": "wodnjs126",
+        "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 113 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6005842306"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "e81c3949a3e96eddbf900532e76a15c407fdf1ab",
+    "author": "Giseul Min",
+    "author_date": "2026-11-22T23:09:32+09:00",
+    "committer_date": "2026-11-22T23:09:32+09:00",
+    "parents": "abdd8b4a778489525f5621edbeeb4b5451c67867",
+    "title": "fix(common): textfmt.table 줄 끝 공백 제거 및 테스트 기대값 정렬",
+    "prs": "42",
+    "merge": "False",
+    "rule": "표 규격6-1",
+    "audit_conclusion": "표의 줄 끝 공백 제거 및 기대 문자열 조정. 열 정렬·공백이 실제 출력 규격에 영향을 준다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/textfmt.py:table(18, 54)",
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtTable.test_table_spec_example",
+      "tests/test_report.py:TestTextfmtTable.test_table_without_total_and_numeric",
+      "tests/test_report.py:TestTextfmtTable.test_table_formats_int_even_when_not_in_numeric"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 42,
+        "reviewer": "Jxnznx",
+        "sha": "e81c3949a3e96eddbf900532e76a15c407fdf1ab",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "브랜치 단독: compileall 통과, check_imports \"검사 통과\", Ran 169 tests, OK (skipped=24)",
+          "최신 main(58480d4)과 합친 상태: 충돌 없음, Ran 208 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6013228943"
+      },
+      {
+        "pr": 42,
+        "reviewer": "KDH-ai111",
+        "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6005207047"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "fefa289276b2888b724b65edfe31e41226957471",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T00:23:26+09:00",
+    "committer_date": "2026-11-23T00:23:26+09:00",
+    "parents": "cc0fa62dc1f0bd75b7b1bd8230aec95519365b73",
+    "title": "fix(common): person_paid에 money.to_won 적용",
+    "prs": "23",
+    "merge": "False",
+    "rule": "1",
+    "audit_conclusion": "person_paid합계에서money.to_won을적용.문자열/소수정규화가period_total과일치하도록보완한이력.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:person_paid(32, 38)",
+    "tests_at_version": [
+      "tests/test_report.py:TestPersonPaid.test_person_paid_includes_boundaries_and_excludes_deleted",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_with_date_objects",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_spec_example_f3",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_excludes_person_with_only_deleted_expenses",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_excludes_member_who_did_not_pay",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_legacy_store_without_expenses_key",
+      "tests/test_report.py:TestPersonPaid.test_person_paid_empty_when_no_matching_expenses"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 23,
+        "reviewer": "Jxnznx",
+        "sha": "fefa289276b2888b724b65edfe31e41226957471",
+        "state": "APPROVED",
+        "results": [
+          "브랜치 단독: compileall 통과, check_imports \"검사 통과\", Ran 97 tests, OK (skipped=24) — 본문과 같음",
+          "최신 main(58480d4)과 합친 상태: 충돌 없음, Ran 212 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6013206933"
+      },
+      {
+        "pr": 23,
+        "reviewer": "Jxnznx",
+        "sha": "8b935936bf390317f8826e6433cd7f215c6ee3be",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → 브랜치 단독 Ran 37 tests, OK (skipped=24)",
+          "main 과 합친 상태(충돌 없음) → Ran 40 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/23#pullrequestreview-6003355971"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "2046edc584d854af4bfbbb65708ad551b3c55682",
+    "author": "Gain Son",
+    "author_date": "2026-11-23T00:25:02+09:00",
+    "committer_date": "2026-11-23T00:25:02+09:00",
+    "parents": "19e33b9ebe9ef8bce1aad46e39e715001e292bca",
+    "title": "feat(common): store EMPTY 에 recurring 반복 지출 항목 추가",
+    "prs": "55",
+    "merge": "False",
+    "rule": "자료형식",
+    "audit_conclusion": "EMPTY.recurring추가.반복지출별목록형식과호환테스트. 기존payments항목은보존.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:EMPTY(13, 28)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "test_empty_has_recurring; test_saved_and_loaded; test_old_file_without_recurring; test_existing_recurring_kept_on_load",
+    "reviews": [
+      {
+        "pr": 55,
+        "reviewer": "dajugeum07",
+        "sha": "f568f23f8f991fc13ec3a51a633623c27ad255df",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 201 tests, OK (skipped=24)",
+          "#48(transfers)과 합쳐서 실행 → 충돌 없음, Ran 205 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/55#pullrequestreview-6013093800"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "7d05767eecced74219b6576417e101a531c7a6b3",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T08:22:54+09:00",
+    "committer_date": "2026-11-23T08:22:54+09:00",
+    "parents": "e81c3949a3e96eddbf900532e76a15c407fdf1ab",
+    "title": "Revert \"fix(common): person_paid 금액 합산에 money.to_won 적용\"",
+    "prs": "42",
+    "merge": "False",
+    "rule": "되돌림",
+    "audit_conclusion": "textfmt브랜치에섞인person_paid to_won수정을되돌림.이SHA의금액읽기상태와#23별도수정이함께추적돼야하며단독적합판정불가.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:person_paid(44, 46)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 42,
+        "reviewer": "Jxnznx",
+        "sha": "7d05767eecced74219b6576417e101a531c7a6b3",
+        "state": "COMMENTED",
+        "results": [
+          "브랜치 단독: Ran 169 tests, OK (skipped=24)",
+          "임시로 두 쪽을 모두 살려 풀어 보면 compileall·check_imports 통과, Ran 215 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6015906533"
+      },
+      {
+        "pr": 42,
+        "reviewer": "KDH-ai111",
+        "sha": "c51f92b5fabb6df5b44d880fe717f6a99549132a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 94 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/42#pullrequestreview-6005207047"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "dfe585fad867cda16946ee5249f1536c91b3f3d7",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T08:38:25+09:00",
+    "committer_date": "2026-11-23T08:38:25+09:00",
+    "parents": "34377b29a0823e6192af21531ad4597162c3fa21",
+    "title": "fix(common): expenses_in 빈 지출 시에도 시작·종료일 유효성 검사",
+    "prs": "",
+    "merge": "False",
+    "rule": "날짜 검증",
+    "audit_conclusion": "빈 지출 목록에서도 start/end를 dates.parse로 검사하도록 추가. 합계가0인 경우의 오류 검증 보완.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": [
+      "@@ -4,6 +4,7 @@ from . import dates, money  # noqa: F401"
+    ],
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 63,
+        "reviewer": "Jxnznx",
+        "sha": "dfe585fad867cda16946ee5249f1536c91b3f3d7",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "compileall 통과, check_imports \"검사 통과\", Ran 206 tests, OK (skipped=24)",
+          "main(34377b2)은 Ran 212 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/63#pullrequestreview-6015889280"
+      },
+      {
+        "pr": 63,
+        "reviewer": "Jxnznx",
+        "sha": "353f56ad50acb9f96b5b523ac0603839aa10d7f6",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 212 tests ... OK (skipped=24)",
+          "현재 main(d2f975b)과 합친 상태 → Ran 228 tests ... OK (skipped=22)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/63#pullrequestreview-6016650622"
+      }
+    ],
+    "old101": false,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "e5a55790b5cb0ccae7ad026ed6e9457e25652c2a",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T13:45:57+09:00",
+    "committer_date": "2026-11-23T13:45:57+09:00",
+    "parents": "353f56ad50acb9f96b5b523ac0603839aa10d7f6",
+    "title": "Fix indentation for expenses_in function",
+    "prs": "",
+    "merge": "False",
+    "rule": "문장/주석 위치",
+    "audit_conclusion": "커밋 제목은 indentation이지만 실제 공통 변경은 날짜 파싱문을 docstring 뒤로 이동한 것이다. 날짜 계산값 변화 없음.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": [
+      "@@ -4,8 +4,8 @@ from . import dates, money  # noqa: F401"
+    ],
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 63,
+        "reviewer": "Jxnznx",
+        "sha": "dfe585fad867cda16946ee5249f1536c91b3f3d7",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "compileall 통과, check_imports \"검사 통과\", Ran 206 tests, OK (skipped=24)",
+          "main(34377b2)은 Ran 212 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/63#pullrequestreview-6015889280"
+      },
+      {
+        "pr": 63,
+        "reviewer": "Jxnznx",
+        "sha": "353f56ad50acb9f96b5b523ac0603839aa10d7f6",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 212 tests ... OK (skipped=24)",
+          "현재 main(d2f975b)과 합친 상태 → Ran 228 tests ... OK (skipped=22)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/63#pullrequestreview-6016650622"
+      }
+    ],
+    "old101": false,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "28071977cdad7a694da984b1ddf5cf4cee0a0aab",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-23T15:37:20+09:00",
+    "committer_date": "2026-11-23T15:37:20+09:00",
+    "parents": "6295657f1405a1b8dc9f1d7fd4e3d4c5ea02421c",
+    "title": "fix(common): expenses_in 날짜 검증 로직 수정",
+    "prs": "63",
+    "merge": "False",
+    "rule": "3·입력검증",
+    "audit_conclusion": "expenses_in에서빈지출일때도start/end를선파싱. 날짜경계값을바꾼것이아닌검증누락보완.숨겨진dfe/e5경위함께표시.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:expenses_in(6, 15)",
+    "tests_at_version": [
+      "tests/test_report.py:TestExpensesIn.test_expenses_in_boundaries_and_deleted",
+      "tests/test_report.py:TestEmptyStoreDateValidation.test_expenses_in_empty_store_returns_empty_list",
+      "tests/test_report.py:TestEmptyStoreDateValidation.test_invalid_date_format_raises_value_error",
+      "tests/test_report.py:TestEmptyStoreDateValidation.test_nonexistent_leap_day_raises_value_error",
+      "tests/test_report.py:TestEmptyStoreDateValidation.test_leap_year_feb_29_is_accepted"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 63,
+        "reviewer": "Jxnznx",
+        "sha": "dfe585fad867cda16946ee5249f1536c91b3f3d7",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "compileall 통과, check_imports \"검사 통과\", Ran 206 tests, OK (skipped=24)",
+          "main(34377b2)은 Ran 212 tests, OK (skipped=24)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/63#pullrequestreview-6015889280"
+      },
+      {
+        "pr": 63,
+        "reviewer": "Jxnznx",
+        "sha": "353f56ad50acb9f96b5b523ac0603839aa10d7f6",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 212 tests ... OK (skipped=24)",
+          "현재 main(d2f975b)과 합친 상태 → Ran 228 tests ... OK (skipped=22)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/63#pullrequestreview-6016650622"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "2d2a83b06520a08994b14d45b13ff58ea0a1a7cd",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T17:46:24+09:00",
+    "committer_date": "2026-11-23T17:46:24+09:00",
+    "parents": "e0c1baeff56b1074df04984d587e922c8b40b3a8",
+    "title": "feat(common): textfmt.bar_chart 글자 막대그래프 구현 및 테스트 추가",
+    "prs": "73",
+    "merge": "False",
+    "rule": "규약1·막대 규격6-2",
+    "audit_conclusion": "bar_chart 구현. 최대값 대비 길이의 사사오입·양수 최소1칸·빈자료를 출력 규격과 대조한다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/textfmt.py:bar_chart(58, 95)",
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_spec_example",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_half_up_rounding_and_min_one_bar",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_all_zero_or_empty",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_no_trailing_newline"
+    ],
+    "tests_added_ids": "test_bar_chart_spec_example; test_bar_chart_half_up_rounding_and_min_one_bar; test_bar_chart_all_zero_or_empty; test_bar_chart_no_trailing_newline",
+    "reviews": [
+      {
+        "pr": 73,
+        "reviewer": "Jxnznx",
+        "sha": "3e46a2eb53137fc64cc8f9bdc00e7f303a9c656a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "브랜치 단독(3e46a2e): compileall 통과, check_imports \"검사 통과\", Ran 353 tests ... OK (skipped=10)",
+          "현재 main(077edb3)과 합친 상태: Ran 392 tests ... OK (skipped=8)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/73#pullrequestreview-6020037644"
+      },
+      {
+        "pr": 73,
+        "reviewer": "Jxnznx",
+        "sha": "d2efe1fde8b2b6b89a41b5900b83bc51743d9258",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 355 tests ... OK (skipped=10). PR 설명과 같습니다.",
+          "main 3105cf9와 합친 상태: Ran 441 tests ... OK (skipped=8), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/73#pullrequestreview-6023330475"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "95c58f900a609f11ec07e31b840d7da422f97305",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T20:42:59+09:00",
+    "committer_date": "2026-11-23T20:42:59+09:00",
+    "parents": "3e46a2eb53137fc64cc8f9bdc00e7f303a9c656a",
+    "title": "fix(common): bar_chart 값 열 오른쪽 정렬 및 테스트 보완",
+    "prs": "73",
+    "merge": "False",
+    "rule": "막대 규격6-2",
+    "audit_conclusion": "막대 값 오른쪽 정렬과 기대 출력 보완. 숫자 합계 계산 변경과 구분한다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/textfmt.py:bar_chart(58, 96)",
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_spec_example",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_half_up_rounding_and_min_one_bar",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_empty_and_all_zero",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_single_item_and_width_one",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_negative_values",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_invalid_arguments"
+    ],
+    "tests_added_ids": "test_bar_chart_empty_and_all_zero; test_bar_chart_single_item_and_width_one; test_bar_chart_negative_values; test_bar_chart_invalid_arguments",
+    "reviews": [
+      {
+        "pr": 73,
+        "reviewer": "Jxnznx",
+        "sha": "3e46a2eb53137fc64cc8f9bdc00e7f303a9c656a",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "브랜치 단독(3e46a2e): compileall 통과, check_imports \"검사 통과\", Ran 353 tests ... OK (skipped=10)",
+          "현재 main(077edb3)과 합친 상태: Ran 392 tests ... OK (skipped=8)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/73#pullrequestreview-6020037644"
+      },
+      {
+        "pr": 73,
+        "reviewer": "Jxnznx",
+        "sha": "d2efe1fde8b2b6b89a41b5900b83bc51743d9258",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 355 tests ... OK (skipped=10). PR 설명과 같습니다.",
+          "main 3105cf9와 합친 상태: Ran 441 tests ... OK (skipped=8), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/73#pullrequestreview-6023330475"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "6f63bb4c446b60552dd4a06d848b94878ee8b4a8",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T22:19:07+09:00",
+    "committer_date": "2026-11-23T22:19:07+09:00",
+    "parents": "da4eb4233fac7b538bfcc99e8c5cde5084533ba6",
+    "title": "feat(report): 보고서 기능·명령 및 bar_chart 구현·테스트 추가",
+    "prs": "",
+    "merge": "False",
+    "rule": "규약1·막대 규격6-2",
+    "audit_conclusion": "bar_chart 초기 구현이 포함된 브랜치 중간 커밋. 실제 막대 계산과 출력 이력으로 감사하며 기본 경로 목록에서 누락됐던 변경이다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": [
+      "@@ -55,4 +55,23 @@ def table(headers, rows, total=None, numeric=None):"
+    ],
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 77,
+        "reviewer": "KDH-ai111",
+        "sha": "fe30e2bc177c2827401b7b984608eb7d757119ed",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 449 tests, OK (skipped=4)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/77#pullrequestreview-6024482731"
+      },
+      {
+        "pr": 77,
+        "reviewer": "KDH-ai111",
+        "sha": "84c1912acd64bff42a3bd5ba044a7c76228ba81f",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 463 tests, OK (skipped=10) (main `cab53e3`은 460개·skipped=14 → 테스트 3개 추가, F3Basic 4개가 이제 실제로 돕니다)",
+          "4. [수정 요청] PR 설명 \"확인 방법\"의 결과 줄 끝에 `(※ 실제 터미널에 출력된 숫자로 맞춰 주세요)` 안내문이 남아 있습니다. 지워 주세요. 결과 숫자 `Ran 444 tests, OK (skipped=4)`도 main을 합친 `84c1912` 기준으로는 `Ran 463 tests, OK (skipped=10)`이니 함께 맞춰 주세요(`...` → Edit, 새 커밋 필요 없음)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/77#pullrequestreview-6033400034"
+      }
+    ],
+    "old101": false,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "d2ffcccce069ba5dc9f5b0494655da2cfc91a8a4",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T22:27:05+09:00",
+    "committer_date": "2026-11-23T22:27:05+09:00",
+    "parents": "3105cf901d43e8223e4a4bd59a64432215dc2bcc",
+    "title": "feat(backup): Store.save 안전 저장·백업, backups 및 recover 구현",
+    "prs": "78",
+    "merge": "False",
+    "rule": "7",
+    "audit_conclusion": "Store.save/backups/recover초기구현.정상payments저장/재로딩은사후 검사에서통과. 실패·정리순서·복구검증은후속b86/dc06/469와구분.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:Store._prune_backups(89, 101); moim/common/store.py:Store.backups(103, 114); moim/common/store.py:Store.recover(116, 140); moim/common/store.py:Store.save(63, 87)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 78,
+        "reviewer": "Jxnznx",
+        "sha": "b1a1c80984d70ab6489b315ef6a28d6a57558984",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "브랜치만: Ran 441 tests ... OK (skipped=8)",
+          "main과 합친 상태: Ran 458 tests ... OK (skipped=8)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6025264002"
+      },
+      {
+        "pr": 78,
+        "reviewer": "KDH-ai111",
+        "sha": "b95caf2b4ef86d64404913dd1be4f2ade0e70150",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8)",
+          "python -m unittest discover -s tests -p test_backup.py` → Ran 6 tests, OK"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6039641941"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "60151a7315d66237068c029c617acef82422e509",
+    "author": "Giseul Min",
+    "author_date": "2026-11-23T23:42:07+09:00",
+    "committer_date": "2026-11-23T23:42:07+09:00",
+    "parents": "3e67a3398c689a424e115863086dbddb377874b9",
+    "title": "Refactor bar_chart function validation logic",
+    "prs": "80",
+    "merge": "False",
+    "rule": "입력검증·막대 규격6-2",
+    "audit_conclusion": "bar_width 타입 검증 정리. bool을 정수 폭으로 허용하지 않는 입력 조건을 후속a018과 구분한다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/textfmt.py:bar_chart(58, 96)",
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_spec_example",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_half_up_rounding_and_min_one_bar",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_empty_and_all_zero",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_single_item_and_width_one",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_negative_values",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_invalid_arguments"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 80,
+        "reviewer": "KDH-ai111",
+        "sha": "60151a7315d66237068c029c617acef82422e509",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8)",
+          "python -m unittest discover -s tests -p test_report.py` → Ran 32 / `python tests/test_report.py` → Ran 32"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/80#pullrequestreview-6025069961"
+      },
+      {
+        "pr": 80,
+        "reviewer": "KDH-ai111",
+        "sha": "a01816bf1f066af655cf33367d825680076a6665",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8) (PR 설명과 같음)",
+          "최신 main(`b0b30da`, #77 병합 후)과 합쳐 실행 → 충돌 없음, Ran 476 tests, OK (skipped=6)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/80#pullrequestreview-6035981972"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "def5db99a19610521a326b4fb9f55bc7440b9857",
+    "author": "Gain Son",
+    "author_date": "2026-11-24T00:18:30+09:00",
+    "committer_date": "2026-11-24T00:18:30+09:00",
+    "parents": "98898f3095db8e65c3cef8e339117a4690abe816",
+    "title": "fix(common): is_locked 깨진 확정 기간 항목을 번호 붙인 ValueError 로 알림",
+    "prs": "81",
+    "merge": "False",
+    "rule": "6·입력검증",
+    "audit_conclusion": "깨진locks항목과역순기간을번호붙인ValueError로거부.앞항목이일치해도뒤의깨진항목을확인하는테스트추가.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:is_locked(106, 128)",
+    "tests_at_version": [
+      "tests/test_settle.py:IsLockedTest.test_no_locks_is_false",
+      "tests/test_settle.py:IsLockedTest.test_start_and_end_included",
+      "tests/test_settle.py:IsLockedTest.test_outside_period",
+      "tests/test_settle.py:IsLockedTest.test_any_of_several_locks",
+      "tests/test_settle.py:IsLockedTest.test_old_file_without_locks",
+      "tests/test_settle.py:IsLockedTest.test_old_file_locks_null",
+      "tests/test_settle.py:IsLockedTest.test_locks_not_list_raises",
+      "tests/test_settle.py:IsLockedTest.test_broken_lock_item_raises"
+    ],
+    "tests_added_ids": "test_broken_lock_item_raises; test_broken_item_found_even_if_earlier_lock_matches; test_reversed_lock_raises; test_single_day_lock; test_bad_date_raises",
+    "reviews": [
+      {
+        "pr": 81,
+        "reviewer": "dajugeum07",
+        "sha": "76a6ec4008b20b7a87d745222282fce7767c3356",
+        "state": "APPROVED",
+        "results": [
+          "python3 -m unittest discover -s tests → Ran 446 tests, OK (skipped=8)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/81#pullrequestreview-6024892912"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "18f6f922ed683b896722e23a55475846c357fbd0",
+    "author": "Gain Son",
+    "author_date": "2026-11-24T00:36:39+09:00",
+    "committer_date": "2026-11-24T00:36:39+09:00",
+    "parents": "98898f3095db8e65c3cef8e339117a4690abe816",
+    "title": "fix(common): expense_shares 금액을 money.to_won 으로 읽어 period_total·person_paid 와 맞춤",
+    "prs": "82",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "expense_shares금액을to_won으로정규화. 사후 검사문자열6000원분배검사통과.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:expense_shares(86, 94)",
+    "tests_at_version": [
+      "tests/test_settle.py:ExpenseSharesTest.test_spec_example",
+      "tests/test_settle.py:ExpenseSharesTest.test_weights_used",
+      "tests/test_settle.py:ExpenseSharesTest.test_same_as_money_split",
+      "tests/test_settle.py:ExpenseSharesTest.test_old_expense_without_weights_key",
+      "tests/test_settle.py:ExpenseSharesTest.test_payer_not_member",
+      "tests/test_settle.py:ExpenseSharesTest.test_sum_equals_amount",
+      "tests/test_settle.py:ExpenseSharesTest.test_does_not_change_expense",
+      "tests/test_settle.py:ExpenseSharesTest.test_bad_weights_raise"
+    ],
+    "tests_added_ids": "test_amount_read_like_period_total; test_bad_amount_raises_value_error; test_single_member_payer_outside; test_string_amount_same_as_person_paid; test_bad_amount_reported_with_id; test_period_start_end_included",
+    "reviews": [
+      {
+        "pr": 82,
+        "reviewer": "min040112",
+        "sha": "008dc6fb9a6bae7a04d01530a89070dc95a4ace5",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 447 tests, OK (skipped=8)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/82#pullrequestreview-6024867820"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "ad83a49e02cdd381dfaba56cf63a44d47d3ac1fb",
+    "author": "Giseul Min",
+    "author_date": "2026-11-24T01:01:08+09:00",
+    "committer_date": "2026-11-24T01:01:08+09:00",
+    "parents": "fe30e2bc177c2827401b7b984608eb7d757119ed",
+    "title": "fix(report): 스켈레톤 시그니처 복원 및 기본 보고서 기능으로 PR 분리",
+    "prs": "",
+    "merge": "False",
+    "rule": "형식",
+    "audit_conclusion": "실제 공통 경로 변경은 파일 끝 줄바꿈 제거. 제목의 보고서 기능 분리와 공통 코드의 실변경을 구분한다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": [
+      "@@ -93,4 +93,4 @@ def bar_chart(data, bar_width=30, char=\"#\"):"
+    ],
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_spec_example",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_half_up_rounding_and_min_one_bar",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_empty_and_all_zero",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_single_item_and_width_one",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_negative_values",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_invalid_arguments"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 77,
+        "reviewer": "KDH-ai111",
+        "sha": "fe30e2bc177c2827401b7b984608eb7d757119ed",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 449 tests, OK (skipped=4)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/77#pullrequestreview-6024482731"
+      },
+      {
+        "pr": 77,
+        "reviewer": "KDH-ai111",
+        "sha": "84c1912acd64bff42a3bd5ba044a7c76228ba81f",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 463 tests, OK (skipped=10) (main `cab53e3`은 460개·skipped=14 → 테스트 3개 추가, F3Basic 4개가 이제 실제로 돕니다)",
+          "4. [수정 요청] PR 설명 \"확인 방법\"의 결과 줄 끝에 `(※ 실제 터미널에 출력된 숫자로 맞춰 주세요)` 안내문이 남아 있습니다. 지워 주세요. 결과 숫자 `Ran 444 tests, OK (skipped=4)`도 main을 합친 `84c1912` 기준으로는 `Ran 463 tests, OK (skipped=10)`이니 함께 맞춰 주세요(`...` → Edit, 새 커밋 필요 없음)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/77#pullrequestreview-6033400034"
+      }
+    ],
+    "old101": false,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "964d19c9c3d45d9bad1c0e2b723b1e9e463f8052",
+    "author": "wodnjs126",
+    "author_date": "2026-11-24T12:15:17+09:00",
+    "committer_date": "2026-11-24T12:15:17+09:00",
+    "parents": "ed45a7a5fa882d65a8f69198cec8c82278218996",
+    "title": "feat(config): 설정 파일 기본 항목 및 JSON 검증 구현",
+    "prs": "84",
+    "merge": "False",
+    "rule": "공통설정규격8-2",
+    "audit_conclusion": "DEFAULT/경로해석·JSON타입오류구현.기능5가읽는예산/회비설정에영향하며None과0구분및중첩검사는후속942에보완.",
+    "common_files": [
+      "moim/common/config.py"
+    ],
+    "function_lines": "moim/common/config.py:DEFAULT(11, 27); moim/common/config.py:PATH_KEYS(28, 28); moim/common/config.py:load(31, 51)",
+    "tests_at_version": [
+      "tests/test_config.py:TestConfig.test_load_missing_returns_defaults_with_resolved_paths",
+      "tests/test_config.py:TestConfig.test_load_partial_and_nested_override",
+      "tests/test_config.py:TestConfig.test_load_invalid_json_raises_value_error",
+      "tests/test_config.py:TestConfig.test_load_non_dict_json_raises_value_error",
+      "tests/test_config.py:TestConfig.test_save_default_and_duplicate_error"
+    ],
+    "tests_added_ids": "test_load_missing_returns_defaults_with_resolved_paths; test_load_partial_and_nested_override; test_load_invalid_json_raises_value_error; test_load_non_dict_json_raises_value_error; test_save_default_and_duplicate_error",
+    "reviews": [
+      {
+        "pr": 84,
+        "reviewer": "Jxnznx",
+        "sha": "94299a2e3767ebbefddfaf8894396164dc565b4c",
+        "state": "APPROVED",
+        "results": [
+          "이 브랜치(head 94299a2): Ran 460 tests ... OK (skipped=8)",
+          "최신 main과 합친 상태: Ran 473 tests ... OK (skipped=10). git merge-tree로 확인한 결과 충돌은 없습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/84#pullrequestreview-6033528331"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "b950d1a767506a391b90c77870c71aaa5ea0299e",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-23T14:05:11+09:00",
+    "committer_date": "2026-11-24T12:52:38+09:00",
+    "parents": "964d19c9c3d45d9bad1c0e2b723b1e9e463f8052",
+    "title": "fix(config): JSON 줄 번호 안내 및 잘못된 경로 값 ValueError 처리 보강",
+    "prs": "84",
+    "merge": "False",
+    "rule": "설정 입력검증",
+    "audit_conclusion": "JSON줄번호와잘못된경로값ValueError안내보완.개인금액/날짜계산규약을새로정의하지않음.",
+    "common_files": [
+      "moim/common/config.py"
+    ],
+    "function_lines": "moim/common/config.py:load(31, 53)",
+    "tests_at_version": [
+      "tests/test_config.py:TestConfig.test_load_missing_returns_defaults_with_resolved_paths",
+      "tests/test_config.py:TestConfig.test_load_partial_and_nested_override",
+      "tests/test_config.py:TestConfig.test_load_invalid_json_raises_value_error",
+      "tests/test_config.py:TestConfig.test_load_non_dict_or_null_path_raises_value_error",
+      "tests/test_config.py:TestConfig.test_save_default_and_duplicate_error"
+    ],
+    "tests_added_ids": "test_load_non_dict_or_null_path_raises_value_error; test_save_default_and_duplicate_error",
+    "reviews": [
+      {
+        "pr": 84,
+        "reviewer": "Jxnznx",
+        "sha": "94299a2e3767ebbefddfaf8894396164dc565b4c",
+        "state": "APPROVED",
+        "results": [
+          "이 브랜치(head 94299a2): Ran 460 tests ... OK (skipped=8)",
+          "최신 main과 합친 상태: Ran 473 tests ... OK (skipped=10). git merge-tree로 확인한 결과 충돌은 없습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/84#pullrequestreview-6033528331"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "94299a2e3767ebbefddfaf8894396164dc565b4c",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-24T06:16:56+09:00",
+    "committer_date": "2026-11-24T12:52:38+09:00",
+    "parents": "b950d1a767506a391b90c77870c71aaa5ea0299e",
+    "title": "fix(config): 기본값·중첩 형식 검사·테스트 보강",
+    "prs": "84",
+    "merge": "False",
+    "rule": "공통설정규격8-2",
+    "audit_conclusion": "중첩설정타입·경로·깊은복사·미설정값검증을보완.예산/회비None과명시0구분을PR리뷰와대조.",
+    "common_files": [
+      "moim/common/config.py"
+    ],
+    "function_lines": "moim/common/config.py:DEFAULT(11, 27); moim/common/config.py:load(31, 55)",
+    "tests_at_version": [
+      "tests/test_config.py:TestConfig.test_load_missing_returns_defaults_with_resolved_paths",
+      "tests/test_config.py:TestConfig.test_load_partial_and_nested_override_preserves_default",
+      "tests/test_config.py:TestConfig.test_load_keeps_absolute_path",
+      "tests/test_config.py:TestConfig.test_load_example_config",
+      "tests/test_config.py:TestConfig.test_load_invalid_json_raises_value_error",
+      "tests/test_config.py:TestConfig.test_load_non_dict_json_raises_value_error",
+      "tests/test_config.py:TestConfig.test_load_non_dict_section_raises_value_error",
+      "tests/test_config.py:TestConfig.test_load_invalid_path_values_raise_value_error"
+    ],
+    "tests_added_ids": "test_load_partial_and_nested_override_preserves_default; test_load_keeps_absolute_path; test_load_example_config; test_load_non_dict_json_raises_value_error; test_load_non_dict_section_raises_value_error; test_load_invalid_path_values_raise_value_error",
+    "reviews": [
+      {
+        "pr": 84,
+        "reviewer": "Jxnznx",
+        "sha": "94299a2e3767ebbefddfaf8894396164dc565b4c",
+        "state": "APPROVED",
+        "results": [
+          "이 브랜치(head 94299a2): Ran 460 tests ... OK (skipped=8)",
+          "최신 main과 합친 상태: Ran 473 tests ... OK (skipped=10). git merge-tree로 확인한 결과 충돌은 없습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/84#pullrequestreview-6033528331"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "a01816bf1f066af655cf33367d825680076a6665",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-24T17:27:57+09:00",
+    "committer_date": "2026-11-24T17:27:57+09:00",
+    "parents": "60151a7315d66237068c029c617acef82422e509",
+    "title": "fix(common): bar_chart bar_width 타입 검사를 bool 제외 int 판별로 변경",
+    "prs": "80",
+    "merge": "False",
+    "rule": "입력검증·막대 규격6-2",
+    "audit_conclusion": "bar_width의 bool/비정수 거부와 메시지·테스트 보완. 사사오입 계산 규칙을 바꾼 변경은 아니다.",
+    "common_files": [
+      "moim/common/textfmt.py"
+    ],
+    "function_lines": "moim/common/textfmt.py:bar_chart(58, 96)",
+    "tests_at_version": [
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_spec_example",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_half_up_rounding_and_min_one_bar",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_empty_and_all_zero",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_single_item_and_width_one",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_negative_values",
+      "tests/test_report.py:TestTextfmtBarChart.test_bar_chart_invalid_arguments"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 80,
+        "reviewer": "KDH-ai111",
+        "sha": "a01816bf1f066af655cf33367d825680076a6665",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8) (PR 설명과 같음)",
+          "최신 main(`b0b30da`, #77 병합 후)과 합쳐 실행 → 충돌 없음, Ran 476 tests, OK (skipped=6)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/80#pullrequestreview-6035981972"
+      },
+      {
+        "pr": 80,
+        "reviewer": "KDH-ai111",
+        "sha": "60151a7315d66237068c029c617acef82422e509",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8)",
+          "python -m unittest discover -s tests -p test_report.py` → Ran 32 / `python tests/test_report.py` → Ran 32"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/80#pullrequestreview-6025069961"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "b86b245c8f83dc3ba338a7101c7c27290d11b3b5",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-24T17:44:44+09:00",
+    "committer_date": "2026-11-24T17:44:44+09:00",
+    "parents": "b1a1c80984d70ab6489b315ef6a28d6a57558984",
+    "title": "fix(backup): save 및 recover 처리 순서와 백업 검증 보완",
+    "prs": "78",
+    "merge": "False",
+    "rule": "7",
+    "audit_conclusion": "keep/backup명명·복구자료검증·깨진원본보존경로보완. 사후 검사정상payments영속성통과. 이SHA의모든실패경로를재실행한것은아님.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:Store.__init__(37, 44); moim/common/store.py:Store._next_broken_path(127, 137); moim/common/store.py:Store._prune_backups(0, 0); moim/common/store.py:Store.backups(115, 125); moim/common/store.py:Store.recover(139, 165); moim/common/store.py:Store.save(67, 113); moim/common/store.py:_BACKUP_NAME_RE(33, 33)",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 78,
+        "reviewer": "Jxnznx",
+        "sha": "b1a1c80984d70ab6489b315ef6a28d6a57558984",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "브랜치만: Ran 441 tests ... OK (skipped=8)",
+          "main과 합친 상태: Ran 458 tests ... OK (skipped=8)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6025264002"
+      },
+      {
+        "pr": 78,
+        "reviewer": "KDH-ai111",
+        "sha": "b95caf2b4ef86d64404913dd1be4f2ade0e70150",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8)",
+          "python -m unittest discover -s tests -p test_backup.py` → Ran 6 tests, OK"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6039641941"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "b95caf2b4ef86d64404913dd1be4f2ade0e70150",
+    "author": "Giseul Min",
+    "author_date": "2026-11-24T20:43:09+09:00",
+    "committer_date": "2026-11-24T20:43:09+09:00",
+    "parents": "4da06b9dd45c2990fbdbf7f3bef2e39de83e39a8",
+    "title": "refactor(backup): Store.save 중복 try-except 및 keep==0 백업 생성 제거",
+    "prs": "78",
+    "merge": "False",
+    "rule": "7",
+    "audit_conclusion": "Store.save의중복try및keep==0불필요백업생성정리.후속교체실패시백업보존계약과변경순서대조.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:Store.save(67, 109)",
+    "tests_at_version": [
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_save_creates_backups_and_keeps_latest_10",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_save_failure_preserves_original_file",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_recover_moves_broken_file_and_restores_latest_valid_backup",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_recover_skips_corrupted_latest_backup_and_uses_previous"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 78,
+        "reviewer": "KDH-ai111",
+        "sha": "b95caf2b4ef86d64404913dd1be4f2ade0e70150",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8)",
+          "python -m unittest discover -s tests -p test_backup.py` → Ran 6 tests, OK"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6039641941"
+      },
+      {
+        "pr": 78,
+        "reviewer": "Jxnznx",
+        "sha": "b1a1c80984d70ab6489b315ef6a28d6a57558984",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "브랜치만: Ran 441 tests ... OK (skipped=8)",
+          "main과 합친 상태: Ran 458 tests ... OK (skipped=8)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6025264002"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "4c437ed41a6f7299163d8b7a2ba59fb0e0a9392b",
+    "author": "Giseul Min",
+    "author_date": "2026-11-24T22:09:30+09:00",
+    "committer_date": "2026-11-24T22:09:30+09:00",
+    "parents": "b95caf2b4ef86d64404913dd1be4f2ade0e70150",
+    "title": "chore(backup): store.py 파일 끝 줄바꿈 추가 및 백업 없음 테스트 보강",
+    "prs": "78",
+    "merge": "False",
+    "rule": "형식·7",
+    "audit_conclusion": "store.py의 파일 끝 줄바꿈을 추가하였다. 함수의 계산 로직과 테스트 파일에는 변경이 없으므로 형식 변경으로 분류하였다.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py L190",
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 78,
+        "reviewer": "Jxnznx",
+        "sha": "b1a1c80984d70ab6489b315ef6a28d6a57558984",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "브랜치만: Ran 441 tests ... OK (skipped=8)",
+          "main과 합친 상태: Ran 458 tests ... OK (skipped=8)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6025264002"
+      },
+      {
+        "pr": 78,
+        "reviewer": "KDH-ai111",
+        "sha": "b95caf2b4ef86d64404913dd1be4f2ade0e70150",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 441 tests, OK (skipped=8)",
+          "python -m unittest discover -s tests -p test_backup.py` → Ran 6 tests, OK"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/78#pullrequestreview-6039641941"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "dc06b1bbbe944c9c8d3933baf0f6a42f1cb5f640",
+    "author": "Giseul Min",
+    "author_date": "2026-11-25T11:38:47+09:00",
+    "committer_date": "2026-11-25T11:38:47+09:00",
+    "parents": "56c25fc96dfbcb78ac8a59cd2cfeec9accc413a2",
+    "title": "refactor(backup): os.replace 이후 백업 정리 및 파일 권한 보존",
+    "prs": "92",
+    "merge": "False",
+    "rule": "7",
+    "audit_conclusion": "os.replace뒤에오래된백업정리,파일권한보존.교체실패시원본/기존백업유지테스트를대조.초기보완과후속ecfa/469를분리.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:Store.save(68, 123)",
+    "tests_at_version": [
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_first_save_creates_no_backup_and_twelve_saves_keep_ten",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_save_keep_zero_removes_existing_backups_without_creating_new",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_save_failure_preserves_original_file_and_backups",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_recover_moves_broken_file_and_restores_latest_valid_backup",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_recover_skips_invalid_shape_and_corrupted_backups",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_recover_broken_file_name_collision_appends_suffix"
+    ],
+    "tests_added_ids": "test_keep_validation_in_init; test_backups_returns_empty_when_dir_missing; test_first_save_creates_no_backup_and_twelve_saves_keep_ten; test_backups_ignores_non_matching_filenames; test_save_keep_zero_removes_existing_backups_without_creating_new; test_save_failure_preserves_original_file_and_backups; test_recover_moves_broken_file_and_restores_latest_valid_backup; test_recover_skips_invalid_shape_and_corrupted_backups; test_recover_broken_file_name_collision_appends_suffix; test_recover_raises_when_no_valid_backup_exists",
+    "reviews": [
+      {
+        "pr": 92,
+        "reviewer": "KDH-ai111",
+        "sha": "ecfa1e80550f05387692a2579dcd96fb8e6a97b7",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 494 tests, OK (skipped=6) (PR 설명의 결과와 같음)",
+          "main과 미리 합쳐 실행 → Ran 498 tests, OK (skipped=6), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/92#pullrequestreview-6058594486"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "ecfa1e80550f05387692a2579dcd96fb8e6a97b7",
+    "author": "Giseul Min",
+    "author_date": "2026-11-25T12:05:34+09:00",
+    "committer_date": "2026-11-25T12:05:34+09:00",
+    "parents": "f27850fa6fa4787cc5a34b6ec10cadfba2a50e45",
+    "title": "fix: remove newly created backup on replace failure",
+    "prs": "92",
+    "merge": "False",
+    "rule": "7",
+    "audit_conclusion": "교체실패시새로생성한백업정리경로보완.기존오래된백업보존과신규실패백업처리는별도개념.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:Store.save(68, 134)",
+    "tests_at_version": [
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_first_save_creates_no_backup_and_twelve_saves_keep_ten",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_save_keep_zero_removes_existing_backups_without_creating_new",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_save_failure_preserves_original_file_and_backups",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_replace_failure_preserves_original_and_existing_backups",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_cleanup_oserror_does_not_fail_saved_data",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_preserves_existing_file_mode_on_posix",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_recover_moves_broken_file_and_restores_latest_valid_backup",
+      "tests/test_backup.py:TestStoreBackupAndRecovery.test_recover_skips_invalid_shape_and_corrupted_backups"
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 92,
+        "reviewer": "KDH-ai111",
+        "sha": "ecfa1e80550f05387692a2579dcd96fb8e6a97b7",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 494 tests, OK (skipped=6) (PR 설명의 결과와 같음)",
+          "main과 미리 합쳐 실행 → Ran 498 tests, OK (skipped=6), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/92#pullrequestreview-6058594486"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "4692f76540c336e278fccb9f0c88717f7e935a68",
+    "author": "mgiseul-rgb",
+    "author_date": "2026-11-26T10:29:04+09:00",
+    "committer_date": "2026-11-26T10:29:04+09:00",
+    "parents": "ecfa1e80550f05387692a2579dcd96fb8e6a97b7",
+    "title": "fix(backup): os.replace 이후 백업 정리 및 교체 실패 시 백업 보존",
+    "prs": "92",
+    "merge": "False",
+    "rule": "7",
+    "audit_conclusion": "os.replace이후초과백업정리및교체실패시기존백업보존.후속다른브랜치a67의일시되돌림/9e7복구는기본101목록에숨겨져있음.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": "moim/common/store.py:Store.save(67, 122)",
+    "tests_at_version": [
+      "tests/test_backup.py:TestStoreBackupCleanup.test_save_keeps_latest_backups_after_replace",
+      "tests/test_backup.py:TestStoreBackupCleanup.test_replace_failure_preserves_original_and_existing_backups",
+      "tests/test_categorize.py:CategoryFixedFormatTest.test_fixed_true_saved_and_loaded",
+      "tests/test_categorize.py:CategoryFixedFormatTest.test_fixed_false_saved_and_loaded"
+    ],
+    "tests_added_ids": "test_save_keeps_latest_backups_after_replace; test_counts_and_amounts; test_same_as_common_function_and_period_total; test_no_expenses_is_empty; test_bad_date_raises; test_no_filters_excludes_deleted_and_sorts_by_date_then_id; test_period_boundaries_inclusive; test_start_only_without_end; test_person_matches_payer_or_member; test_amount_range_and_word_combined; test_invalid_ranges_raise_value_error; test_period_with_date_objects; test_report_search_command_month_empty_and_total; test_empty_or_whitespace_amount_and_word_are_ignored; test_invalid_amount_string_raises_value_error; test_command_search_invalid_range_raises_value_error",
+    "reviews": [
+      {
+        "pr": 92,
+        "reviewer": "KDH-ai111",
+        "sha": "ecfa1e80550f05387692a2579dcd96fb8e6a97b7",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 494 tests, OK (skipped=6) (PR 설명의 결과와 같음)",
+          "main과 미리 합쳐 실행 → Ran 498 tests, OK (skipped=6), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/92#pullrequestreview-6058594486"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "62be01f5aff721533354832eee9eb8e9acffd8e7",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-26T18:33:12+09:00",
+    "committer_date": "2026-11-26T18:33:12+09:00",
+    "parents": "a2d737bd47ce315ff7bc482e9f505f8c95b78496",
+    "title": "feat(log): get_logger 날짜별 파일 기록·폴더 생성·핸들러 중복 방지 구현",
+    "prs": "96",
+    "merge": "False",
+    "rule": "로그 규격8-1",
+    "audit_conclusion": "get_logger의 날짜별 UTF-8 덧붙임·중복 핸들러 방지. #96 본인 리뷰의 test_log.py14개 및 전체519(6skip) 기록과 연결.",
+    "common_files": [
+      "moim/common/log.py"
+    ],
+    "function_lines": "moim/common/log.py:DATEFMT(9, 9); moim/common/log.py:FORMAT(8, 8); moim/common/log.py:LOGGER_NAME(7, 7); moim/common/log.py:_MARK(10, 10); moim/common/log.py:get_logger(13, 39)",
+    "tests_at_version": [
+      "tests/test_log.py:TestGetLogger.test_returns_moim_logger",
+      "tests/test_log.py:TestGetLogger.test_creates_missing_dir_and_dated_file",
+      "tests/test_log.py:TestGetLogger.test_creates_nested_dir",
+      "tests/test_log.py:TestGetLogger.test_line_format",
+      "tests/test_log.py:TestGetLogger.test_korean_written_as_utf8",
+      "tests/test_log.py:TestGetLogger.test_called_twice_writes_one_line",
+      "tests/test_log.py:TestGetLogger.test_appends_to_existing_file",
+      "tests/test_log.py:TestGetLogger.test_other_dir_replaces_handler"
+    ],
+    "tests_added_ids": "test_returns_moim_logger; test_creates_missing_dir_and_dated_file; test_creates_nested_dir; test_line_format; test_korean_written_as_utf8; test_called_twice_writes_one_line; test_appends_to_existing_file; test_other_dir_replaces_handler; test_date_change_switches_file; test_keeps_foreign_handler; test_removes_skeleton_null_handler; test_accepts_pathlib_path; test_relative_and_absolute_same_dir_one_handler; test_debug_not_written_info_level",
+    "reviews": [
+      {
+        "pr": 96,
+        "reviewer": "min040112",
+        "sha": "62be01f5aff721533354832eee9eb8e9acffd8e7",
+        "state": "COMMENTED",
+        "results": [
+          "python -m unittest discover -s tests -p test_log.py -v` → Ran 14 tests, OK.",
+          "python -m unittest discover -s tests` → Ran 519 tests, OK (skipped=6)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/96#pullrequestreview-6072079426"
+      },
+      {
+        "pr": 96,
+        "reviewer": "Jxnznx",
+        "sha": "62be01f5aff721533354832eee9eb8e9acffd8e7",
+        "state": "APPROVED",
+        "results": [
+          "이 브랜치(head 62be01f): Ran 519 tests ... OK (skipped=6). PR 설명의 결과 줄과 같습니다.",
+          "최신 main(ba7e30e)과 합친 상태: Ran 534 tests ... OK (skipped=6). 충돌은 없습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/96#pullrequestreview-6082075512"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "a67a0e24554b949243f29ed353b3ebdd3ab82d73",
+    "author": "Giseul Min",
+    "author_date": "2026-11-26T20:19:12+09:00",
+    "committer_date": "2026-11-26T20:19:12+09:00",
+    "parents": "db58b9927ce0b9849921cd621592d39c3051d2f2",
+    "title": "refactor(report): 표·막대그래프 PR 범위 외 search 변경 분리 및 출력 일치 테스트 추가",
+    "prs": "",
+    "merge": "False",
+    "rule": "저장 규약7",
+    "audit_conclusion": "Store.save를 이전 정리 순서로 되돌림. 사후 검사 교체 실패 검사에서 기존 백업 삭제 확인(종료1), 원본 자료는 유지. main 병합 전 복구.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": [
+      "@@ -65,14 +65,13 @@ class Store:",
+      "@@ -81,44 +80,32 @@ class Store:"
+    ],
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 93,
+        "reviewer": "KDH-ai111",
+        "sha": "db58b9927ce0b9849921cd621592d39c3051d2f2",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 515 tests, OK (skipped=6) (PR 설명의 단독 결과와 같음)",
+          "지금 main(#94·#95 병합됨)과 미리 합쳐 실행 → Ran 521 tests, OK (skipped=6), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/93#pullrequestreview-6072728119"
+      },
+      {
+        "pr": 93,
+        "reviewer": "KDH-ai111",
+        "sha": "4925ca152dcb43799195059c8e708fcabf7c6df6",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → `Ran 520 tests, OK (skipped=6)` (main 513 + 새 테스트 7)",
+          "5. [참고] PR 설명 \"확인 방법\"의 결과가 `Ran 521 tests`인데, 현재 main(`db1d597`)과 합쳐 돌리면 `Ran 520 tests, OK (skipped=6)`입니다. 시간 되실 때 고쳐 주시면 됩니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/93#pullrequestreview-6074068042"
+      }
+    ],
+    "old101": false,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "9e7f219dcf7e0105b77efbfb175e0bce454d96ad",
+    "author": "Giseul Min",
+    "author_date": "2026-11-26T20:23:46+09:00",
+    "committer_date": "2026-11-26T20:23:46+09:00",
+    "parents": "6df3ebe0d1aa4441886b7801d47f51a71d251b0f",
+    "title": "fix(report): 되돌려진 store·categorize 변경을 main 상태로 복구",
+    "prs": "",
+    "merge": "False",
+    "rule": "저장 규약7",
+    "audit_conclusion": "a67에서 되돌린 Store.save를 복구. 같은 교체 실패 검사 통과(0), 최종도통과. 정상 payments 저장/재로딩도통과.",
+    "common_files": [
+      "moim/common/store.py"
+    ],
+    "function_lines": [
+      "@@ -65,13 +65,14 @@ class Store:",
+      "@@ -80,32 +81,44 @@ class Store:"
+    ],
+    "tests_at_version": [
+      "이 SHA에서 직접 연결되는 테스트 ID 미확인. 관련 PR 리뷰/후속 테스트 범위만 판단."
+    ],
+    "tests_added_ids": "",
+    "reviews": [
+      {
+        "pr": 93,
+        "reviewer": "KDH-ai111",
+        "sha": "db58b9927ce0b9849921cd621592d39c3051d2f2",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 515 tests, OK (skipped=6) (PR 설명의 단독 결과와 같음)",
+          "지금 main(#94·#95 병합됨)과 미리 합쳐 실행 → Ran 521 tests, OK (skipped=6), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/93#pullrequestreview-6072728119"
+      },
+      {
+        "pr": 93,
+        "reviewer": "KDH-ai111",
+        "sha": "4925ca152dcb43799195059c8e708fcabf7c6df6",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests` → `Ran 520 tests, OK (skipped=6)` (main 513 + 새 테스트 7)",
+          "5. [참고] PR 설명 \"확인 방법\"의 결과가 `Ran 521 tests`인데, 현재 main(`db1d597`)과 합쳐 돌리면 `Ran 520 tests, OK (skipped=6)`입니다. 시간 되실 때 고쳐 주시면 됩니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/93#pullrequestreview-6074068042"
+      }
+    ],
+    "old101": false,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "1b14cdecc4601587197b9a34f38e1f661cda0d4b",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-27T17:57:46+09:00",
+    "committer_date": "2026-11-27T17:57:46+09:00",
+    "parents": "ba7e30e76d84b16eb343ed33cda5ce3156d78484",
+    "title": "feat(common): CSV 인코딩 판별 및 열 매핑 읽기 구현",
+    "prs": "100",
+    "merge": "False",
+    "rule": "CSV규격5-1/5-2",
+    "audit_conclusion": "인코딩/열매핑/행읽기최초구현.리뷰에서enumerate기준줄번호문제확인.규약적합최종완성으로표기하지말고6ba/e9e보완전상태로분류.",
+    "common_files": [
+      "moim/common/csvio.py"
+    ],
+    "function_lines": "moim/common/csvio.py:detect_encoding(7, 19); moim/common/csvio.py:read_csv_rows(22, 55)",
+    "tests_at_version": [
+      "tests/test_csvio.py:TestCsvio.test_detect_encoding_utf8_bom_and_cp949",
+      "tests/test_csvio.py:TestCsvio.test_detect_encoding_invalid_and_missing",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_cp949_with_mapping_and_line_numbers",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_errors"
+    ],
+    "tests_added_ids": "test_detect_encoding_utf8_bom_and_cp949; test_detect_encoding_invalid_and_missing; test_read_csv_rows_cp949_with_mapping_and_line_numbers; test_read_csv_rows_errors",
+    "reviews": [
+      {
+        "pr": 100,
+        "reviewer": "Jxnznx",
+        "sha": "1b14cdecc4601587197b9a34f38e1f661cda0d4b",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "이 브랜치(head 1b14cde): Ran 524 tests ... OK (skipped=6). PR 설명의 결과 줄과 같습니다.",
+          "최신 main(0593776)과 합친 상태: Ran 538 tests ... OK (skipped=6). 충돌은 없습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/100#pullrequestreview-6095566046"
+      },
+      {
+        "pr": 100,
+        "reviewer": "min040112",
+        "sha": "1b14cdecc4601587197b9a34f38e1f661cda0d4b",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "python -m unittest discover -s tests` → Ran 524 tests, OK (skipped=6). 자동 검사 `check`도 통과했습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/100#pullrequestreview-6097014492"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "6ba51dc682522706a5505a4fcc554d3a6618f937",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-28T20:27:22+09:00",
+    "committer_date": "2026-11-28T20:27:22+09:00",
+    "parents": "1b14cdecc4601587197b9a34f38e1f661cda0d4b",
+    "title": "fix(common): csv.reader 기반 물리적 시작 줄 번호 계산 및 테스트 보강",
+    "prs": "100",
+    "merge": "False",
+    "rule": "CSV규격5-2",
+    "audit_conclusion": "물리적시작줄번호계산보완.필수mapping열검사가빠진중간버전임이#100수정요청에명시.그후e9e복원과연결.",
+    "common_files": [
+      "moim/common/csvio.py"
+    ],
+    "function_lines": "moim/common/csvio.py:detect_encoding(8, 22); moim/common/csvio.py:read_csv_rows(25, 64)",
+    "tests_at_version": [
+      "tests/test_csvio.py:TestCsvio.test_detect_encoding_utf8_bom_and_cp949",
+      "tests/test_csvio.py:TestCsvio.test_detect_encoding_invalid_and_missing",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_line_number_after_blank_line",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_line_number_after_multiline_cell",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_header_trim_reordered_columns_and_explicit_encoding",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_errors_and_missing_file"
+    ],
+    "tests_added_ids": "test_read_csv_rows_line_number_after_blank_line; test_read_csv_rows_line_number_after_multiline_cell; test_read_csv_rows_header_trim_reordered_columns_and_explicit_encoding; test_read_csv_rows_errors_and_missing_file",
+    "reviews": [
+      {
+        "pr": 100,
+        "reviewer": "dajugeum07",
+        "sha": "6ba51dc682522706a5505a4fcc554d3a6618f937",
+        "state": "APPROVED",
+        "results": [
+          "6ba51dc 기준 compileall·check_imports 통과, unittest → Ran 526 tests, OK (skipped=6)"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/100#pullrequestreview-6097613192"
+      },
+      {
+        "pr": 100,
+        "reviewer": "Jxnznx",
+        "sha": "6ba51dc682522706a5505a4fcc554d3a6618f937",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "head 6ba51dc: Ran 526 tests ... OK (skipped=6)",
+          "최신 main(a3f252a)과 합친 상태: Ran 671 tests ... OK (skipped=6)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/100#pullrequestreview-6098189832"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "d815156330deabb24ee3fe41cd4a6f401918f29f",
+    "author": "Bogeun Kim",
+    "author_date": "2026-11-28T21:35:47+09:00",
+    "committer_date": "2026-11-28T21:35:47+09:00",
+    "parents": "09f126368424b0f07e7eb5b1c2a8c3723eccdc6b",
+    "title": "fix(common): ledger.insert 가 문자열이 아닌 분류를 거부하고 앞뒤 공백을 뗌(비면 None)",
+    "prs": "133",
+    "merge": "False",
+    "rule": "5·지출규격4-3",
+    "audit_conclusion": "ledger.insert에분류타입검사·strip·빈문자열None변환추가.새번호전에거부하는테스트대조.날짜잠금/validate순서보존.",
+    "common_files": [
+      "moim/common/ledger.py"
+    ],
+    "function_lines": "moim/common/ledger.py:_clean_category(73, 80); moim/common/ledger.py:insert(83, 110)",
+    "tests_at_version": [
+      "tests/test_insert.py:TestAdd.test_spec_example",
+      "tests/test_insert.py:TestAdd.test_ids_increase",
+      "tests/test_insert.py:TestAdd.test_date_stored_as_yyyy_mm_dd",
+      "tests/test_insert.py:TestAdd.test_tuple_members_stored_as_list",
+      "tests/test_insert.py:TestAdd.test_category_given_not_fixed",
+      "tests/test_insert.py:TestAdd.test_extra_fields_and_action",
+      "tests/test_insert.py:TestAdd.test_memo_stored_as_str",
+      "tests/test_insert.py:TestAdd.test_inputs_copied"
+    ],
+    "tests_added_ids": "test_edit_category_strip_none_and_reject; test_edit_other_field_keeps_old_category; test_edit_payer_not_in_members_ok; test_strip_and_none; test_non_str_rejected_adds_nothing; test_validate_error_comes_first",
+    "reviews": [
+      {
+        "pr": 133,
+        "reviewer": "Jxnznx",
+        "sha": "efb4479dfc6f7f4c74ae83c1ec0d0bf280414c80",
+        "state": "APPROVED",
+        "results": [
+          "head efb4479: Ran 629 tests ... OK (skipped=6). PR 설명과 같습니다.",
+          "최신 main(66c106c, #131·#132 포함)과 합친 상태: Ran 650 tests ... OK (skipped=6)."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/133#pullrequestreview-6097921152"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "4e44147d0619c73d234a1a2e4b21af749000a50e",
+    "author": "Gain Son",
+    "author_date": "2026-11-29T00:22:15+09:00",
+    "committer_date": "2026-11-29T00:22:15+09:00",
+    "parents": "700352ccf82970ae882d76dedaff53b7b987673a",
+    "title": "fix(common): expense_shares 가 깨진 지출을 KeyError 대신 ValueError 로 알림",
+    "prs": "144",
+    "merge": "False",
+    "rule": "입력검증·규격0/3-8",
+    "audit_conclusion": "expense_shares의dict/필수키오류를KeyError대신ValueError로안내.금액변환/나머지순서는기존공통경로유지. #144본인실질리뷰대상.",
+    "common_files": [
+      "moim/common/queries.py"
+    ],
+    "function_lines": "moim/common/queries.py:expense_shares(86, 100)",
+    "tests_at_version": [
+      "tests/test_settle.py:ExpenseSharesTest.test_spec_example",
+      "tests/test_settle.py:ExpenseSharesTest.test_broken_expense_value_error",
+      "tests/test_settle.py:ExpenseSharesTest.test_weights_used",
+      "tests/test_settle.py:ExpenseSharesTest.test_same_as_money_split",
+      "tests/test_settle.py:ExpenseSharesTest.test_old_expense_without_weights_key",
+      "tests/test_settle.py:ExpenseSharesTest.test_payer_not_member",
+      "tests/test_settle.py:ExpenseSharesTest.test_sum_equals_amount",
+      "tests/test_settle.py:ExpenseSharesTest.test_does_not_change_expense"
+    ],
+    "tests_added_ids": "test_broken_expense_value_error; test_weights_used",
+    "reviews": [
+      {
+        "pr": 144,
+        "reviewer": "min040112",
+        "sha": "921be081abdd8048151f0c9626363b1095ebc07e",
+        "state": "APPROVED",
+        "results": [
+          "python -m unittest discover -s tests → Ran 695 tests, OK (skipped=6). 자동 검사 check 통과."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/144#pullrequestreview-6102678200"
+      },
+      {
+        "pr": 144,
+        "reviewer": "dajugeum07",
+        "sha": "921be081abdd8048151f0c9626363b1095ebc07e",
+        "state": "APPROVED",
+        "results": [
+          "compileall·check_imports 통과, unittest → Ran 695 tests, OK (skipped=6). 변경 +17 −2",
+          "#141~#147 모두 합쳐 실행 → 충돌 없음, Ran 703 tests, OK"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/144#pullrequestreview-6102701787"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "e9e9cc499d79412b138db107033f01c2b071f63d",
+    "author": "Jaewon Oh",
+    "author_date": "2026-11-30T01:23:00+09:00",
+    "committer_date": "2026-11-30T01:23:00+09:00",
+    "parents": "cb20e66d104546032182d6f400838263cac8b736",
+    "title": "fix(common): mapping 누락 열 ValueError 복원 및 경계 테스트 보강",
+    "prs": "100",
+    "merge": "False",
+    "rule": "CSV규격5-1/5-2",
+    "audit_conclusion": "필수mapping열검사와64KB인코딩/빈행/중복머리글검사보완.행열개수오류의파일전체거부계약은남고새checked함수와구분.",
+    "common_files": [
+      "moim/common/csvio.py"
+    ],
+    "function_lines": "moim/common/csvio.py:read_csv_rows(25, 70)",
+    "tests_at_version": [
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_line_number_after_blank_line",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_skips_all_empty_cells_row",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_line_number_after_multiline_cell",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_mapping_column_missing",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_bank_spec_example",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_header_trim_reordered_columns_and_explicit_encoding",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_duplicate_header_raises_value_error",
+      "tests/test_csvio.py:TestCsvio.test_read_csv_rows_errors_and_missing_file"
+    ],
+    "tests_added_ids": "test_detect_encoding_64kb_multibyte_and_truncated_utf8; test_detect_encoding_invalid_and_missing; test_read_csv_rows_skips_all_empty_cells_row; test_read_csv_rows_line_number_after_multiline_cell; test_read_csv_rows_mapping_column_missing; test_read_csv_rows_bank_spec_example; test_read_csv_rows_header_trim_reordered_columns_and_explicit_encoding; test_read_csv_rows_duplicate_header_raises_value_error; test_read_csv_rows_errors_and_missing_file",
+    "reviews": [
+      {
+        "pr": 100,
+        "reviewer": "Jxnznx",
+        "sha": "e9e9cc499d79412b138db107033f01c2b071f63d",
+        "state": "APPROVED",
+        "results": [
+          "head e9e9cc4: Ran 705 tests ... OK (skipped=6). PR 설명과 같습니다.",
+          "최신 main(558f1e8)과 합친 상태: Ran 710 tests ... OK (skipped=6), 충돌 없음"
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/100#pullrequestreview-6105473882"
+      },
+      {
+        "pr": 100,
+        "reviewer": "Jxnznx",
+        "sha": "1b14cdecc4601587197b9a34f38e1f661cda0d4b",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "이 브랜치(head 1b14cde): Ran 524 tests ... OK (skipped=6). PR 설명의 결과 줄과 같습니다.",
+          "최신 main(0593776)과 합친 상태: Ran 538 tests ... OK (skipped=6). 충돌은 없습니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/100#pullrequestreview-6095566046"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  },
+  {
+    "sha": "e99ca6d11ca58c12661e9c1b07859d86c2675409",
+    "author": "Jaewon Oh",
+    "author_date": "2026-12-01T21:37:42+09:00",
+    "committer_date": "2026-12-01T21:37:42+09:00",
+    "parents": "2dcfbf86b6d733d4da8286cdc6d7d21be311a86e",
+    "title": "feat(common): 열 개수 불일치 행을 건너뛰는 csvio.read_csv_rows_checked 구현",
+    "prs": "173",
+    "merge": "False",
+    "rule": "입력/자료 규격",
+    "audit_conclusion": "빈파일반환과5-3문서예외불일치. 기존/사후 검사테스트정상반환통과,3b8문서보완.",
+    "common_files": [
+      "moim/common/csvio.py"
+    ],
+    "function_lines": "moim/common/csvio.py:read_csv_rows(76, 82); moim/common/csvio.py:read_csv_rows_checked(25, 73)",
+    "tests_at_version": [
+      "tests/test_csvio_checked.py:TestCsvioChecked.test_read_csv_rows_checked_skips_bad_column_count_and_keeps_valid_rows",
+      "tests/test_csvio_checked.py:TestCsvioChecked.test_read_csv_rows_checked_still_raises_on_file_or_header_errors"
+    ],
+    "tests_added_ids": "test_read_csv_rows_checked_skips_bad_column_count_and_keeps_valid_rows; test_read_csv_rows_checked_still_raises_on_file_or_header_errors",
+    "reviews": [
+      {
+        "pr": 173,
+        "reviewer": "min040112",
+        "sha": "e99ca6d11ca58c12661e9c1b07859d86c2675409",
+        "state": "CHANGES_REQUESTED",
+        "results": [
+          "실행: 브랜치를 내려받아 python -m compileall -q moim tools, python tools/check_imports.py, python -m unittest discover -s tests. 브랜치와 최신 main 통합본 모두 800개 OK, 건너뜀 없음입니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/173#pullrequestreview-6131455047"
+      },
+      {
+        "pr": 173,
+        "reviewer": "min040112",
+        "sha": "3b8ac3be842afe188f5e3eb6cc8712c42fcf55fb",
+        "state": "APPROVED",
+        "results": [
+          "최신 main 통합본을 내려받아 python -m compileall -q moim tools, python tools/check_imports.py, python -m unittest discover -s tests 재실행 → 800개 OK, 건너뜀 없음. 현재 head의 check도 통과입니다."
+        ],
+        "url": "https://github.com/no-people/py_KKMOYS/pull/173#pullrequestreview-6131668101"
+      }
+    ],
+    "old101": true,
+    "verification_scope": "기존 재현/리뷰와 패치 대조. 이 SHA의 전체 검사를 별도로 실행한 결과는 아님."
+  }
+]
